@@ -38,3 +38,10 @@ describe("pickAvailableLines", () => {
     ]);
   });
 });
+
+describe("normalización del teléfono", () => {
+  it("guarda solo dígitos para que el límite por hora no se brinque con espacios", () => {
+    const r = quoteInputSchema.parse({ ...base, phone: "+52 (993) 111-2233" });
+    expect(r.phone).toBe("529931112233");
+  });
+});

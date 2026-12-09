@@ -15,7 +15,8 @@ export const quoteInputSchema = z.object({
     .refine((v) => {
       const digits = v.replace(/\D/g, "").length;
       return digits >= 8 && digits <= 15;
-    }, "Escribe un WhatsApp o teléfono válido"),
+    }, "Escribe un WhatsApp o teléfono válido")
+    .transform((v) => v.replace(/\D/g, "")),
   appliance: optionalText(120),
   postalCode: z
     .string()
