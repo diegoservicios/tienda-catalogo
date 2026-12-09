@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ApplianceArt, CATEGORY_ART } from "@/components/ApplianceArt";
 import type { Metadata } from "next";
 import { SlidersHorizontal, X } from "lucide-react";
 import { CATEGORIES, getCategory } from "@/modules/catalog/categories";
@@ -16,7 +17,9 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const sp = await searchParams;
   const cat = getCategory(one(sp.categoria) ?? "");
   const q = one(sp.q);
-  return { title: q ? `Resultados para “${q}”` : cat ? `Refacciones de ${cat.name}` : "Todas las refacciones" };
+  const marcas = many(sp.marca);
+  const brand = marcas.length === 1 ? marcas[0] : undefined;
+  return { title: q ? `Resultados para “${q}”` : cat ? `Refacciones de ${cat.name}` : brand ? `Refacciones ${brand}` : "Todas las refacciones" };
 }
 
 export default async function ProductosPage({ searchParams }: { searchParams: Promise<SP> }) {
@@ -33,7 +36,9 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
   const [products, brands] = await Promise.all([listProducts(filters), listBrands(filters.category)]);
   const cat = getCategory(filters.category ?? "");
 
-  const title = filters.q ? `Resultados para “${filters.q}”` : cat ? cat.name : "Todas las refacciones";
+  const art = cat ? CATEGORY_ART[cat.slug] : undefined;
+  const oneBrand = filters.brands?.length === 1 ? filters.brands[0] : undefined;
+  const title = filters.q ? `Resultados para “${filters.q}”` : cat ? (oneBrand ? `${cat.name} ${oneBrand}` : cat.name) : oneBrand ? `Refacciones ${oneBrand}` : "Todas las refacciones";
 
   const FilterForm = (
     <form className="space-y-6 text-sm" action="/productos">
@@ -89,7 +94,10 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
       </nav>
 
       <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-        <div>
+        <div className="relative">
+          {art && !filters.q && (
+            <ApplianceArt kind={art} className="pointer-events-none absolute left-full top-1/2 ml-6 hidden h-28 -translate-y-1/2 text-brand-500/25 sm:block" />
+          )}
           <h1 className="font-display text-4xl font-bold uppercase">{title}</h1>
           {cat && !filters.q && <p className="mt-1 text-muted">{cat.description}</p>}
           <p className="mt-1 text-sm text-muted">{products.length} producto{products.length === 1 ? "" : "s"}</p>

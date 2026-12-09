@@ -1,16 +1,25 @@
 import Link from "next/link";
 import { ArrowRight, BadgeCheck, CreditCard, PackageSearch, Search, ShieldCheck, Truck } from "lucide-react";
 import { CATEGORIES } from "@/modules/catalog/categories";
-import { countByCategory, getFeatured, listProducts } from "@/modules/catalog/repository";
+import { countByCategory, getFeatured, listBrands, listProducts } from "@/modules/catalog/repository";
+import { brandHref, brandsForHome } from "@/modules/catalog/brands";
+import { ApplianceArt, type ApplianceKind } from "@/components/ApplianceArt";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ProductCard } from "@/components/ProductCard";
 
 export default async function HomePage() {
-  const [featured, counts, inStock] = await Promise.all([
+  const [featured, counts, inStock, stockedBrands] = await Promise.all([
     getFeatured(8),
     countByCategory(),
     listProducts({ inStock: true }),
+    listBrands(),
   ]);
+  const brands = brandsForHome(stockedBrands);
+  const MAIN: { slug: string; title: string; kind: ApplianceKind; text: string; tone: string }[] = [
+    { slug: "refrigeracion", title: "Refrigeradores", kind: "refrigerador", text: "Termostatos, ventiladores, sensores, empaques y tarjetas", tone: "from-sky-brand to-brand-600" },
+    { slug: "lavadoras", title: "Lavadoras", kind: "lavadora", text: "Bombas de desagüe, motores, transmisiones y tarjetas", tone: "from-brand-600 to-brand-500" },
+    { slug: "estufas-hornos", title: "Estufas", kind: "estufa", text: "Quemadores, perillas, válvulas, encendedores y termopares", tone: "from-ink to-brand-700" },
+  ];
 
   return (
     <>
@@ -18,6 +27,12 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-700 via-brand-600 to-brand-500 text-white">
         <div aria-hidden className="absolute -right-24 -top-24 size-96 rounded-full bg-sky-brand/30 blur-3xl" />
         <div aria-hidden className="absolute -bottom-32 right-1/3 size-80 rounded-full bg-alert/25 blur-3xl" />
+        {/* Ilustraciones de fondo: lavadora, refrigerador y estufa */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto flex max-w-7xl items-end justify-between px-4 text-white/10">
+          <ApplianceArt kind="refrigerador" className="h-72 translate-y-10 sm:h-96" />
+          <ApplianceArt kind="lavadora" className="hidden h-64 translate-y-8 md:block" />
+          <ApplianceArt kind="estufa" className="h-60 translate-y-8 sm:h-80" />
+        </div>
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 lg:grid-cols-[1.2fr_1fr] lg:py-20">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium">
@@ -76,6 +91,27 @@ export default async function HomePage() {
         </ul>
       </section>
 
+      {/* APARATOS PRINCIPALES */}
+      <section className="mx-auto max-w-7xl px-4 pt-14">
+        <h2 className="font-display text-3xl font-bold uppercase">Las refacciones más buscadas</h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-3">
+          {MAIN.map((m) => (
+            <Link
+              key={m.slug}
+              href={`/productos?categoria=${m.slug}`}
+              className={`group relative flex min-h-52 flex-col justify-end overflow-hidden rounded-3xl bg-gradient-to-br ${m.tone} p-6 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg`}
+            >
+              <ApplianceArt kind={m.kind} className="absolute -right-6 -top-4 h-56 text-white/20 transition group-hover:scale-105 group-hover:text-white/30" />
+              <span className="relative font-display text-3xl font-bold uppercase">{m.title}</span>
+              <span className="relative mt-1 max-w-[16rem] text-sm text-white/85">{m.text}</span>
+              <span className="relative mt-3 inline-flex items-center gap-1 text-sm font-semibold">
+                {counts[m.slug] ?? 0} productos <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* CATEGORÍAS */}
       <section className="mx-auto max-w-7xl px-4 py-14">
         <div className="flex items-end justify-between gap-4">
@@ -98,6 +134,27 @@ export default async function HomePage() {
               <span className="text-xs text-muted">{counts[c.slug] ?? 0} productos</span>
             </Link>
           ))}
+        </div>
+      </section>
+
+      {/* MARCAS */}
+      <section className="border-y border-line bg-surface py-14">
+        <div className="mx-auto max-w-7xl px-4">
+          <h2 className="font-display text-3xl font-bold uppercase">Refacciones para todas las marcas</h2>
+          <p className="mt-1 text-muted">Elige la marca de tu aparato. Si no ves la tuya, cotízala por WhatsApp.</p>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+            {brands.map((b) => (
+              <li key={b}>
+                <Link
+                  href={brandHref(b, stockedBrands)}
+                  className="flex h-16 items-center justify-center rounded-xl border border-line bg-white px-3 text-center font-display text-xl font-bold uppercase tracking-wide text-ink/80 transition hover:border-brand-500 hover:text-brand-700 hover:shadow-md"
+                >
+                  {b}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-4 text-xs text-muted">Las marcas mencionadas pertenecen a sus respectivos dueños. Vendemos refacciones compatibles y originales; no somos distribuidores oficiales.</p>
         </div>
       </section>
 
