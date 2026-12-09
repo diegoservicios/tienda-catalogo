@@ -1,0 +1,57 @@
+"use client";
+
+import { useState } from "react";
+import { CheckCircle2 } from "lucide-react";
+import type { Product } from "@/modules/catalog/types";
+import { formatMXN, ivaIncluido } from "@/lib/format";
+import { AddToCart } from "./cart/AddToCart";
+import { DeliveryBadge } from "./DeliveryBadge";
+
+/** Precio, selector de variante, existencia y botón de compra de la ficha */
+export function PurchaseBox({ product }: { product: Product }) {
+  const [sku, setSku] = useState(product.sku);
+  const v = product.variants.find((x) => x.sku === sku) ?? product.variants[0];
+  const inStock = v.stock > 0;
+
+  return (
+    <>
+      <div className="flex items-baseline gap-3">
+        <span className="text-4xl font-bold tabular-nums">{formatMXN(v.price)}</span>
+        {v.compareAtPrice && v.compareAtPrice > v.price && <span className="text-lg text-muted line-through">{formatMXN(v.compareAtPrice)}</span>}
+      </div>
+      <p className="mt-1 text-xs text-muted">IVA incluido ({formatMXN(ivaIncluido(v.price))}). Envío se calcula con tu código postal.</p>
+
+      {product.variants.length > 1 && (
+        <fieldset className="mt-4">
+          <legend className="mb-2 text-sm font-semibold">Elige una opción</legend>
+          <div className="flex flex-wrap gap-2">
+            {product.variants.map((x) => (
+              <button
+                key={x.sku}
+                type="button"
+                onClick={() => setSku(x.sku)}
+                aria-pressed={x.sku === v.sku}
+                className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${
+                  x.sku === v.sku ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line hover:border-brand-500"
+                } ${x.stock <= 0 ? "opacity-50" : ""}`}
+              >
+                {x.title ?? x.sku}
+                <span className="block text-xs font-normal text-muted">{formatMXN(x.price)}{x.stock <= 0 ? " · agotado" : ""}</span>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      )}
+
+      <p className="mt-3 text-xs text-muted">SKU seleccionado: <span className="font-mono font-semibold text-ink">{v.sku}</span></p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <DeliveryBadge product={product} />
+        <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ${inStock ? "bg-brand-50 text-brand-700" : "bg-alert-50 text-alert"}`}>
+          {inStock ? <><CheckCircle2 className="size-3.5" /> En existencia</> : "Agotado por ahora"}
+        </span>
+      </div>
+
+      <div className="mt-5"><AddToCart key={v.sku} product={product} variant={v} /></div>
+    </>
+  );
+}

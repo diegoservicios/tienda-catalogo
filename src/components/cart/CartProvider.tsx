@@ -1,0 +1,90 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { ProductOrigin } from "@/modules/catalog/types";
+
+/** Una línea por SKU (cada variante es una línea distinta) */
+export interface CartLine {
+  sku: string;
+  slug: string;
+  title: string;
+  price: number;
+  qty: number;
+  maxQty: number;
+  origin: ProductOrigin;
+}
+
+interface CartCtx {
+  lines: CartLine[];
+  count: number;
+  subtotal: number;
+  ready: boolean;
+  add: (line: Omit<CartLine, "qty">, qty?: number) => void;
+  setQty: (sku: string, qty: number) => void;
+  remove: (sku: string) => void;
+  clear: () => void;
+}
+
+const Ctx = createContext<CartCtx | null>(null);
+const KEY = "se-cart-v2";
+
+/**
+ * Carrito del navegador. En la Etapa 6 se sincroniza con la tabla Cart del servidor
+ * y precios/existencias se vuelven a validar en el servidor antes de cobrar.
+ */
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [lines, setLines] = useState<CartLine[]>([]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) setLines(JSON.parse(raw));
+      localStorage.removeItem("se-cart-v1");
+    } catch {}
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (ready) localStorage.setItem(KEY, JSON.stringify(lines));
+  }, [lines, ready]);
+
+  const add = useCallback<CartCtx["add"]>((line, qty = 1) => {
+    setLines((prev) => {
+      const found = prev.find((l) => l.sku === line.sku);
+      if (found) {
+        return prev.map((l) => (l.sku === line.sku ? { ...l, qty: Math.min(l.qty + qty, l.maxQty) } : l));
+      }
+      return [...prev, { ...line, qty: Math.min(qty, line.maxQty) }];
+    });
+  }, []);
+
+  const setQty = useCallback((sku: string, qty: number) => {
+    setLines((prev) => prev.map((l) => (l.sku === sku ? { ...l, qty: Math.max(1, Math.min(qty, l.maxQty)) } : l)));
+  }, []);
+
+  const remove = useCallback((sku: string) => setLines((prev) => prev.filter((l) => l.sku !== sku)), []);
+  const clear = useCallback(() => setLines([]), []);
+
+  const value = useMemo(
+    () => ({
+      lines,
+      ready,
+      count: lines.reduce((n, l) => n + l.qty, 0),
+      subtotal: lines.reduce((n, l) => n + l.qty * l.price, 0),
+      add,
+      setQty,
+      remove,
+      clear,
+    }),
+    [lines, ready, add, setQty, remove, clear],
+  );
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useCart debe usarse dentro de <CartProvider>");
+  return ctx;
+}

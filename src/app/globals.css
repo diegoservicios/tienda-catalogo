@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-barlow), var(--font-inter), ui-sans-serif, sans-serif;
+}
+
+@theme {
+  /* Colores del logotipo (aproximados; se ajustan con el archivo vectorial) */
+  --color-brand-50: #ecf8f0;
+  --color-brand-100: #d2efdc;
+  --color-brand-500: #1fa34a;
+  --color-brand-600: #18893d;
+  --color-brand-700: #136e31;
+  --color-sky-brand: #2196e0;
+  --color-sky-brand-50: #eaf5fd;
+  --color-alert: #e1251b;
+  --color-alert-50: #fdeceb;
+  --color-ink: #1f2937;
+  --color-muted: #6b7280;
+  --color-line: #e5e7eb;
+  --color-surface: #f5f7f9;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+body {
+  @apply bg-white text-ink antialiased;
+}
+:focus-visible {
+  outline: 2px solid var(--color-sky-brand);
+  outline-offset: 2px;
+}

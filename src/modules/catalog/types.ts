@@ -1,0 +1,61 @@
+export type ProductOrigin = "OWN" | "MERCADOLIBRE" | "ALIEXPRESS";
+
+export type CategoryKey =
+  | "refrigeracion"
+  | "lavadoras"
+  | "estufas-hornos"
+  | "microondas"
+  | "minisplit"
+  | "ventiladores"
+  | "cocina"
+  | "calefaccion"
+  | "electronica"
+  | "insumos";
+
+export interface Category {
+  slug: CategoryKey;
+  name: string;
+  short: string;
+  description: string;
+  /** Sectores de SmartSelling que se agrupan aquí (normalizados a minúsculas) */
+  aliases: string[];
+}
+
+export interface ProductVariant {
+  sku: string;
+  title: string | null;
+  price: number;
+  compareAtPrice?: number;
+  stock: number;
+}
+
+export interface Product {
+  slug: string;
+  /** Variantes activas; sku/price/stock de abajo corresponden a la variante por defecto */
+  variants: ProductVariant[];
+  sku: string;
+  title: string;
+  description?: string;
+  category: CategoryKey;
+  brand?: string;
+  partNumbers: string[];
+  compatibleModels: string[];
+  price: number; // MXN, IVA incluido
+  compareAtPrice?: number;
+  stock: number;
+  origin: ProductOrigin;
+  images: string[];
+  featured?: boolean;
+  /** Para AliExpress: rango de días de entrega del proveedor */
+  supplierEtaDays?: [number, number];
+}
+
+export interface ProductFilters {
+  q?: string;
+  category?: string;
+  brands?: string[];
+  min?: number;
+  max?: number;
+  inStock?: boolean;
+  sort?: "relevancia" | "precio-asc" | "precio-desc" | "nombre";
+}

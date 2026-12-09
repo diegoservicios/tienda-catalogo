@@ -1,0 +1,104 @@
+import "server-only";
+import { cache } from "react";
+import { db } from "./db";
+import { DEFAULT_COMPANY, type CompanySettings } from "./settings-defaults";
+
+export { DEFAULT_COMPANY, POLICY_PAGES, type CompanySettings } from "./settings-defaults";
+
+export const getCompany = cache(async (): Promise<CompanySettings> => {
+  const row = await db.setting.findUnique({ where: { key: "company" } });
+  const v = (row?.value ?? {}) as Partial<CompanySettings>;
+  return { ...DEFAULT_COMPANY, ...v, social: { ...DEFAULT_COMPANY.social, ...(v.social ?? {}) } };
+});
+
+/** Envío provisional (hasta conectar Skydropx en la Etapa 9). Sin tarifa capturada, no se puede elegir envío. */
+export interface ShippingSettings {
+  flatRate: number | null; // precio del envío estándar (IVA incluido)
+  freeOver: number | null; // envío gratis a partir de este subtotal
+  etaText: string | null; // ej. "3 a 6 días hábiles"
+  pickupEnabled: boolean;
+  pickupInstructions: string | null;
+  reservationMinutes: number; // tiempo que se aparta el stock mientras se paga
+}
+
+export const DEFAULT_SHIPPING: ShippingSettings = {
+  flatRate: null,
+  freeOver: null,
+  etaText: null,
+  pickupEnabled: false,
+  pickupInstructions: null,
+  reservationMinutes: 60,
+};
+
+export const getShipping = cache(async (): Promise<ShippingSettings> => {
+  const row = await db.setting.findUnique({ where: { key: "shipping" } });
+  return { ...DEFAULT_SHIPPING, ...((row?.value ?? {}) as Partial<ShippingSettings>) };
+});
+
+/** Paquetería (Skydropx). Todo editable en el panel; sin remitente ni caja capturados no se cotiza. */
+export interface SkydropxSettings {
+  enabled: boolean;
+  origin: {
+    name: string; // quien envía (máx. 30)
+    company: string;
+    phone: string;
+    email: string;
+    street: string; // calle y número (máx. 45)
+    neighborhood: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    reference: string; // máx. 30
+  } | null;
+  box: { lengthCm: number; widthCm: number; heightCm: number } | null; // caja estándar
+  packagingWeightG: number; // peso de caja y relleno
+  defaultItemWeightG: number | null; // para productos sin peso capturado (vacío = no se cotiza)
+  markupPercent: number; // se suma a la tarifa de la paquetería
+  markupFixed: number; // $ por envío (empaque, manejo)
+  carriers: string[]; // vacío = todas las de tu cuenta
+  maxOptions: number;
+  consignmentNote: string | null; // código Carta Porte del contenido
+  packageType: string | null; // código de empaque (p. ej. caja de cartón)
+  printingFormat: "standard" | "thermal";
+}
+
+export const DEFAULT_SKYDROPX: SkydropxSettings = {
+  enabled: false,
+  origin: null,
+  box: null,
+  packagingWeightG: 0,
+  defaultItemWeightG: null,
+  markupPercent: 0,
+  markupFixed: 0,
+  carriers: [],
+  maxOptions: 4,
+  consignmentNote: null,
+  packageType: null,
+  printingFormat: "standard",
+};
+
+export const getSkydropxSettings = cache(async (): Promise<SkydropxSettings> => {
+  const row = await db.setting.findUnique({ where: { key: "skydropx" } });
+  return { ...DEFAULT_SKYDROPX, ...((row?.value ?? {}) as Partial<SkydropxSettings>) };
+});
+
+/** Reglas de precio para productos de AliExpress. Sin margen capturado no se importa. */
+export interface AliExpressSettings {
+  marginPercent: number | null; // sobre costo (producto + envío del proveedor)
+  maxIncreasePercent: number; // si el costo sube más que esto, el producto se pausa
+}
+
+export const DEFAULT_ALIEXPRESS: AliExpressSettings = { marginPercent: null, maxIncreasePercent: 10 };
+
+export const getAliExpressSettings = cache(async (): Promise<AliExpressSettings> => {
+  const row = await db.setting.findUnique({ where: { key: "aliexpress" } });
+  return { ...DEFAULT_ALIEXPRESS, ...((row?.value ?? {}) as Partial<AliExpressSettings>) };
+});
+
+/** Precio de venta (IVA incluido) = costo × (1 + margen), redondeado hacia arriba al peso */
+export const salePrice = (cost: number, marginPercent: number) => Math.ceil(cost * (1 + marginPercent / 100));
+
+export async function getPolicy(slug: string): Promise<string | null> {
+  const row = await db.setting.findUnique({ where: { key: `policy:${slug}` } });
+  return typeof row?.value === "string" ? row.value : null;
+}

@@ -1,0 +1,32 @@
+import type { Metadata, Viewport } from "next";
+import { Barlow_Condensed, Inter } from "next/font/google";
+import "./globals.css";
+import { CartProvider } from "@/components/cart/CartProvider";
+import { DEFAULT_COMPANY } from "@/lib/settings-defaults";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const barlow = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-barlow",
+  display: "swap",
+});
+
+const NAME = DEFAULT_COMPANY.name;
+
+export const metadata: Metadata = {
+  title: { default: `${NAME} | Refacciones para electrodomésticos`, template: `%s | ${NAME}` },
+  description: `Refacciones para ${DEFAULT_COMPANY.tagline.toLowerCase()}. Busca por número de parte o modelo y recibe en todo México.`,
+};
+
+export const viewport: Viewport = { themeColor: "#1fa34a" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es-MX" className={`${inter.variable} ${barlow.variable}`}>
+      <body className="flex min-h-dvh flex-col font-sans">
+        <CartProvider>{children}</CartProvider>
+      </body>
+    </html>
+  );
+}
