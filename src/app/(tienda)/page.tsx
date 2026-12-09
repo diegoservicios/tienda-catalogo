@@ -4,6 +4,7 @@ import { CATEGORIES } from "@/modules/catalog/categories";
 import { countByCategory, getFeatured, listBrands, listProducts } from "@/modules/catalog/repository";
 import { brandHref, brandsForHome } from "@/modules/catalog/brands";
 import { ApplianceArt, type ApplianceKind } from "@/components/ApplianceArt";
+import { DeviceFinder } from "@/components/DeviceFinder";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ProductCard } from "@/components/ProductCard";
 
@@ -90,6 +91,9 @@ export default async function HomePage() {
           ))}
         </ul>
       </section>
+
+      {/* BUSCADOR POR APARATO */}
+      <DeviceFinder brands={brands} />
 
       {/* APARATOS PRINCIPALES */}
       <section className="mx-auto max-w-7xl px-4 pt-14">

@@ -6,6 +6,9 @@ import { CATEGORIES, getCategory } from "@/modules/catalog/categories";
 import { listBrands, listProducts } from "@/modules/catalog/repository";
 import type { ProductFilters } from "@/modules/catalog/types";
 import { ProductCard } from "@/components/ProductCard";
+import { parseFinder, searchHelpMessage } from "@/modules/catalog/finder";
+import { whatsappUrl } from "@/modules/quotes/message";
+import { getCompany } from "@/lib/settings";
 
 type SP = Record<string, string | string[] | undefined>;
 
@@ -15,8 +18,10 @@ const num = (v: string | undefined) => (v && !Number.isNaN(Number(v)) ? Number(v
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
   const sp = await searchParams;
-  const cat = getCategory(one(sp.categoria) ?? "");
-  const q = one(sp.q);
+  const finder = parseFinder(sp);
+  const cat = getCategory(finder.category ?? "");
+  const q = finder.device ? undefined : finder.q;
+  if (finder.device) return { title: "Refacciones para tu aparato" };
   const marcas = many(sp.marca);
   const brand = marcas.length === 1 ? marcas[0] : undefined;
   return { title: q ? `Resultados para “${q}”` : cat ? `Refacciones de ${cat.name}` : brand ? `Refacciones ${brand}` : "Todas las refacciones" };
@@ -24,21 +29,33 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 export default async function ProductosPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
+  const finder = parseFinder(sp);
+  const device = finder.device;
   const filters: ProductFilters = {
-    q: one(sp.q),
-    category: one(sp.categoria),
+    q: finder.q,
+    category: finder.category,
     brands: many(sp.marca),
     min: num(one(sp.min)),
     max: num(one(sp.max)),
     inStock: one(sp.disponible) === "1",
     sort: (one(sp.orden) as ProductFilters["sort"]) ?? "relevancia",
   };
-  const [products, brands] = await Promise.all([listProducts(filters), listBrands(filters.category)]);
+  const [products, brands, company] = await Promise.all([listProducts(filters), listBrands(filters.category), getCompany()]);
+  const deviceCat = getCategory(device?.category ?? "");
+  const helpText = searchHelpMessage({
+    applianceName: deviceCat?.name,
+    brand: device?.brand,
+    model: device?.model,
+    part: device?.part,
+    year: device?.year,
+    query: device ? undefined : filters.q,
+  });
+  const helpHref = company.whatsapp ? whatsappUrl(company.whatsapp, helpText) : "/contacto";
   const cat = getCategory(filters.category ?? "");
 
   const art = cat ? CATEGORY_ART[cat.slug] : undefined;
   const oneBrand = filters.brands?.length === 1 ? filters.brands[0] : undefined;
-  const title = filters.q ? `Resultados para “${filters.q}”` : cat ? (oneBrand ? `${cat.name} ${oneBrand}` : cat.name) : oneBrand ? `Refacciones ${oneBrand}` : "Todas las refacciones";
+  const title = device ? "Refacciones para tu aparato" : filters.q ? `Resultados para “${filters.q}”` : cat ? (oneBrand ? `${cat.name} ${oneBrand}` : cat.name) : oneBrand ? `Refacciones ${oneBrand}` : "Todas las refacciones";
 
   const FilterForm = (
     <form className="space-y-6 text-sm" action="/productos">
@@ -117,7 +134,24 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
         </form>
       </div>
 
-      {filters.q && (
+      {device && (
+        <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700">
+          Tu aparato:{" "}
+          <strong>
+            {[
+              [deviceCat?.name, device.brand].filter(Boolean).join(" "),
+              device.model && `modelo ${device.model}`,
+              device.year,
+              device.part && `pieza ${device.part}`,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </strong>
+          <Link href="/productos" aria-label="Quitar búsqueda"><X className="size-4" /></Link>
+        </p>
+      )}
+
+      {filters.q && !device && (
         <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-sm text-brand-700">
           Búsqueda: <strong>{filters.q}</strong>
           <Link href={cat ? `/productos?categoria=${cat.slug}` : "/productos"} aria-label="Quitar búsqueda"><X className="size-4" /></Link>
@@ -136,9 +170,22 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
         <section>
           {products.length === 0 ? (
             <div className="rounded-xl border border-dashed border-line p-10 text-center">
-              <p className="text-lg font-semibold">No encontramos productos con esos filtros.</p>
-              <p className="mt-1 text-muted">Prueba con el número de parte impreso en la pieza o escríbenos para ayudarte.</p>
-              <Link href="/contacto" className="mt-4 inline-block rounded-lg bg-brand-500 px-5 py-2.5 font-semibold text-white hover:bg-brand-600">Pedir ayuda</Link>
+              <p className="text-lg font-semibold">
+                {device || filters.q ? "No encontramos esa pieza en la tienda… todavía." : "No encontramos productos con esos filtros."}
+              </p>
+              <p className="mx-auto mt-1 max-w-lg text-muted">
+                Muchas piezas las conseguimos por pedido. Mándanos tus datos por WhatsApp con una foto de la etiqueta y te decimos si la tenemos.
+              </p>
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                <a href={helpHref} className="inline-block rounded-lg bg-brand-500 px-5 py-2.5 font-semibold text-white hover:bg-brand-600">
+                  {company.whatsapp ? "Preguntar por WhatsApp" : "Pedir ayuda"}
+                </a>
+                {deviceCat && (
+                  <Link href={`/productos?categoria=${deviceCat.slug}`} className="inline-block rounded-lg border border-line px-5 py-2.5 font-semibold hover:bg-surface">
+                    Ver piezas de {deviceCat.name}
+                  </Link>
+                )}
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
