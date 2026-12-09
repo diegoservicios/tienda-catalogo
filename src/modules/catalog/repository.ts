@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import type { CategoryKey, Product, ProductFilters } from "./types";
+import { searchScore } from "./search";
 
 /**
  * Catálogo público, leído de PostgreSQL (solo productos ACTIVOS).
@@ -64,21 +65,19 @@ const loadAll = cache(async (): Promise<Product[]> => {
     });
 });
 
-const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-/** Quita espacios, guiones y puntos para comparar números de parte ("222-D6383" = "222D6383") */
-const compact = (s: string) => norm(s).replace(/[\s\-_.\/]/g, "");
-
 function score(p: Product, q: string): number {
-  const terms = norm(q).split(/\s+/).filter(Boolean);
-  const cq = compact(q);
-  let s = 0;
-  if (cq && p.variants.some((v) => compact(v.sku).includes(cq))) s += 50;
-  if (cq && p.partNumbers.some((pn) => compact(pn).includes(cq))) s += 40;
-  if (cq && p.compatibleModels.some((m) => compact(m).includes(cq))) s += 35;
-  const hay = norm([p.title, p.brand ?? "", p.description ?? "", p.category].join(" "));
-  const hits = terms.filter((t) => hay.includes(t)).length;
-  if (hits === terms.length) s += 10 + hits;
-  return s;
+  return searchScore(
+    {
+      title: p.title,
+      brand: p.brand,
+      description: p.description,
+      category: p.category,
+      skus: p.variants.map((v) => v.sku),
+      partNumbers: p.partNumbers,
+      compatibleModels: p.compatibleModels,
+    },
+    q,
+  );
 }
 
 export async function listProducts(f: ProductFilters = {}): Promise<Product[]> {
