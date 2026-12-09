@@ -1,0 +1,43 @@
+import { formatMXN } from "@/lib/format";
+
+export type QuoteLineInput = { sku: string; title: string; price: number; qty: number };
+
+export type QuoteMessageInput = {
+  folio: string;
+  name: string;
+  phone: string;
+  appliance?: string | null;
+  postalCode?: string | null;
+  notes?: string | null;
+  items: QuoteLineInput[];
+};
+
+export const formatFolio = (n: number) => `COT-${String(n).padStart(4, "0")}`;
+
+export const quoteTotal = (items: QuoteLineInput[]) =>
+  Math.round(items.reduce((sum, l) => sum + l.price * l.qty, 0) * 100) / 100;
+
+/** Texto que el cliente manda por WhatsApp al negocio */
+export function buildQuoteMessage(q: QuoteMessageInput): string {
+  const lines = q.items.map(
+    (l) => `• ${l.qty} × ${l.title} — ${l.sku} — ${formatMXN(l.price)}${l.qty > 1 ? " c/u" : ""}`,
+  );
+  const who = [
+    `Nombre: ${q.name}`,
+    `Tel: ${q.phone}`,
+    q.appliance && `Aparato: ${q.appliance}`,
+    q.postalCode && `C.P. ${q.postalCode}`,
+  ].filter(Boolean);
+
+  return [
+    `Hola, quiero cotizar (folio ${q.folio}):`,
+    ...lines,
+    `Total aprox.: ${formatMXN(quoteTotal(q.items))} (IVA incluido, sin envío)`,
+    who.join(" · "),
+    ...(q.notes ? [`Comentarios: ${q.notes}`] : []),
+  ].join("\n");
+}
+
+/** Enlace de chat directo de WhatsApp con el texto ya escrito */
+export const whatsappUrl = (number: string, text: string) =>
+  `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
