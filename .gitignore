@@ -12,3 +12,4 @@ storage
 
 # Configuracion local del editor
 .claude/
+.neon
