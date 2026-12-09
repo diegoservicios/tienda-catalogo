@@ -12,6 +12,10 @@ const barlow = Barlow_Condensed({
   display: "swap",
 });
 
+// La tienda lee precios, inventario y ajustes de la base de datos en cada visita:
+// sin esto "next build" intentaría consultar la BD al compilar (falla en Vercel).
+export const dynamic = "force-dynamic";
+
 const NAME = DEFAULT_COMPANY.name;
 
 export const metadata: Metadata = {
