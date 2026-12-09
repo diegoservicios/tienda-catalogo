@@ -180,11 +180,11 @@ export default async function HomePage() {
           <div>
             <h2 className="font-display text-3xl font-bold uppercase">¿No encuentras tu refacción?</h2>
             <p className="mt-2 max-w-2xl text-white/90">
-              Envíanos la marca, el modelo de tu aparato y una foto de la etiqueta. Te ayudamos a identificar la pieza correcta.
+              Mándanos por WhatsApp la marca, el modelo de tu aparato y una foto de la etiqueta o de la pieza. Te ayudamos a identificar la correcta.
             </p>
           </div>
-          <Link href="/contacto" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 font-semibold text-sky-brand hover:bg-sky-brand-50">
-            Pedir ayuda <ArrowRight className="size-4" />
+          <Link href="/contacto#buscar-pieza" className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 font-semibold text-sky-brand hover:bg-sky-brand-50">
+            Enviar foto por WhatsApp <ArrowRight className="size-4" />
           </Link>
         </div>
       </section>

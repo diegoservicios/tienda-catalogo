@@ -3,6 +3,7 @@ import { getCompany } from "@/lib/settings";
 import { ActionForm, Submit } from "@/components/forms";
 import { inputCls } from "@/components/input-class";
 import { sendContactAction } from "@/modules/contact/actions";
+import { PhotoHelpForm } from "./PhotoHelpForm";
 
 export const metadata: Metadata = { title: "Contacto" };
 
@@ -38,7 +39,10 @@ export default async function ContactoPage() {
         </dl>
       </div>
 
+      <div className="space-y-6">
+      {c.whatsapp && <PhotoHelpForm whatsapp={c.whatsapp} />}
       <div className="rounded-2xl border border-line p-6">
+        <h2 className="mb-4 font-display text-xl font-bold uppercase">¿Otra consulta? Déjanos un mensaje</h2>
         <ActionForm action={sendContactAction}>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-medium">Nombre<input required name="name" autoComplete="name" className={inputCls} /></label>
@@ -49,6 +53,7 @@ export default async function ContactoPage() {
           <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
           <Submit className="w-full">Enviar mensaje</Submit>
         </ActionForm>
+      </div>
       </div>
     </div>
   );

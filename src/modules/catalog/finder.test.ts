@@ -45,3 +45,12 @@ describe("searchHelpMessage", () => {
     expect(m).not.toContain("Modelo:");
   });
 });
+
+describe("searchHelpMessage con descripción de la pieza", () => {
+  it("incluye la pieza que busca y pide adjuntar la foto en el chat", () => {
+    const m = searchHelpMessage({ applianceName: "Lavadoras", brand: "Mabe", piece: "bomba de desagüe", name: "Ana" });
+    expect(m).toContain("Pieza que busco: bomba de desagüe");
+    expect(m).toContain("Nombre: Ana");
+    expect(m).toContain("foto");
+  });
+});

@@ -50,7 +50,7 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
     year: device?.year,
     query: device ? undefined : filters.q,
   });
-  const helpHref = company.whatsapp ? whatsappUrl(company.whatsapp, helpText) : "/contacto";
+  const helpHref = company.whatsapp ? whatsappUrl(company.whatsapp, helpText) : "/contacto#buscar-pieza";
   const cat = getCategory(filters.category ?? "");
 
   const art = cat ? CATEGORY_ART[cat.slug] : undefined;

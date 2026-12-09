@@ -51,6 +51,8 @@ export function searchHelpMessage(d: {
   part?: string;
   year?: string;
   query?: string;
+  piece?: string;
+  name?: string;
 }): string {
   const appliance = [d.applianceName, d.brand].filter(Boolean).join(" ");
   return [
@@ -60,6 +62,8 @@ export function searchHelpMessage(d: {
     d.year && `Año: ${d.year}`,
     d.part && `Número de parte: ${d.part}`,
     d.query && `Busqué: ${d.query}`,
+    d.piece && `Pieza que busco: ${d.piece}`,
+    d.name && `Nombre: ${d.name}`,
     "Te mando foto de la etiqueta del aparato o de la pieza.",
   ]
     .filter(Boolean)
