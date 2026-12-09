@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { setMessageStatusAction } from "@/modules/admin/actions";
+import { customerWhatsapp } from "@/modules/quotes/message";
 import { PageTitle, Pill } from "../ui";
 
 export const metadata = { title: "Mensajes" };
@@ -16,8 +17,12 @@ export default async function MensajesPage() {
               <div>
                 <p className="font-semibold">{m.name} {m.status === "NEW" && <Pill tone="brand">Nuevo</Pill>}</p>
                 <p className="text-sm text-muted">
-                  <a href={`mailto:${m.email}`} className="hover:underline">{m.email}</a>
-                  {m.phone && <> · <a href={`tel:${m.phone}`} className="hover:underline">{m.phone}</a></>}
+                  {m.phone && (
+                    <a href={`https://wa.me/${customerWhatsapp(m.phone)}`} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 hover:underline">
+                      WhatsApp {m.phone}
+                    </a>
+                  )}
+                  {m.email && <> · <a href={`mailto:${m.email}`} className="hover:underline">{m.email}</a></>}
                   {" · "}{m.createdAt.toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}
                 </p>
               </div>

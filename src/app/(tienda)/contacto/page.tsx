@@ -13,21 +13,28 @@ export default async function ContactoPage() {
       <div>
         <h1 className="font-display text-4xl font-bold uppercase">Contacto</h1>
         <p className="mt-3 text-muted">
-          ¿Necesitas ayuda para identificar una refacción? Escríbenos con la marca y el modelo de tu aparato.
+          ¿Necesitas ayuda para identificar una refacción? Escríbenos con la marca y el modelo de tu aparato y te respondemos por WhatsApp.
         </p>
         <dl className="mt-6 space-y-3 text-sm">
-          {[
-            ["Teléfono", c.phone],
-            ["WhatsApp", c.whatsapp],
-            ["Correo", c.email],
-            ["Dirección", c.address],
-            ["Horario", c.hours],
-          ].map(([k, v]) => (
-            <div key={k}>
-              <dt className="font-semibold">{k}</dt>
-              <dd className={v ? "" : "italic text-muted"}>{v ?? "Por completar"}</dd>
+          {c.whatsapp && (
+            <div>
+              <dt className="font-semibold">WhatsApp</dt>
+              <dd><a href={`https://wa.me/${c.whatsapp}`} className="font-medium text-brand-700 hover:underline">Escríbenos por WhatsApp</a></dd>
             </div>
-          ))}
+          )}
+          {(
+            [
+              ["Dirección", c.address],
+              ["Horario", c.hours],
+            ] as const
+          )
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <div key={k}>
+                <dt className="font-semibold">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
         </dl>
       </div>
 
@@ -35,9 +42,8 @@ export default async function ContactoPage() {
         <ActionForm action={sendContactAction}>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-medium">Nombre<input required name="name" autoComplete="name" className={inputCls} /></label>
-            <label className="text-sm font-medium">Teléfono<input name="phone" type="tel" autoComplete="tel" className={inputCls} /></label>
+            <label className="text-sm font-medium">WhatsApp o teléfono<input required name="phone" type="tel" autoComplete="tel" className={inputCls} /></label>
           </div>
-          <label className="block text-sm font-medium">Correo<input required name="email" type="email" autoComplete="email" className={inputCls} /></label>
           <label className="block text-sm font-medium">Marca y modelo del aparato<input name="model" className={inputCls} /></label>
           <label className="block text-sm font-medium">Mensaje<textarea required name="message" rows={5} className={inputCls} /></label>
           <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />

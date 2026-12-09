@@ -26,14 +26,16 @@ export async function Footer() {
         <div>
           <h2 className="font-display text-lg font-bold uppercase tracking-wide text-white">Contacto</h2>
           <ul className="mt-4 space-y-3 text-sm">
-            <li className="flex gap-2"><MapPin className="size-4 shrink-0 text-brand-500" /><Field value={c.address} /></li>
-            <li className="flex gap-2"><Phone className="size-4 shrink-0 text-brand-500" /><Field value={c.phone} /></li>
-            <li className="flex gap-2">
-              <MessageCircle className="size-4 shrink-0 text-brand-500" />
-              {c.whatsapp ? <a className="hover:underline" href={`https://wa.me/${c.whatsapp}`}>WhatsApp</a> : <Field value={null} />}
-            </li>
-            <li className="flex gap-2"><Mail className="size-4 shrink-0 text-brand-500" /><Field value={c.email} /></li>
-            <li className="flex gap-2"><Clock className="size-4 shrink-0 text-brand-500" /><Field value={c.hours} /></li>
+            {c.address && <li className="flex gap-2"><MapPin className="size-4 shrink-0 text-brand-500" />{c.address}</li>}
+            {c.phone && <li className="flex gap-2"><Phone className="size-4 shrink-0 text-brand-500" />{c.phone}</li>}
+            {c.whatsapp && (
+              <li className="flex gap-2">
+                <MessageCircle className="size-4 shrink-0 text-brand-500" />
+                <a className="hover:underline" href={`https://wa.me/${c.whatsapp}`}>WhatsApp</a>
+              </li>
+            )}
+            {c.email && <li className="flex gap-2"><Mail className="size-4 shrink-0 text-brand-500" />{c.email}</li>}
+            {c.hours && <li className="flex gap-2"><Clock className="size-4 shrink-0 text-brand-500" />{c.hours}</li>}
           </ul>
         </div>
 
