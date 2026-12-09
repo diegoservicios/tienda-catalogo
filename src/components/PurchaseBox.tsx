@@ -5,6 +5,7 @@ import { CheckCircle2 } from "lucide-react";
 import type { Product } from "@/modules/catalog/types";
 import { formatMXN, ivaIncluido } from "@/lib/format";
 import { AddToCart } from "./cart/AddToCart";
+import { AddToQuote } from "./quote/AddToQuote";
 import { DeliveryBadge } from "./DeliveryBadge";
 
 /** Precio, selector de variante, existencia y botón de compra de la ficha */
@@ -51,7 +52,10 @@ export function PurchaseBox({ product }: { product: Product }) {
         </span>
       </div>
 
-      <div className="mt-5"><AddToCart key={v.sku} product={product} variant={v} /></div>
+      <div className="mt-5 space-y-2">
+        <AddToCart key={v.sku} product={product} variant={v} />
+        <AddToQuote key={`q-${v.sku}`} product={product} variant={v} />
+      </div>
     </>
   );
 }

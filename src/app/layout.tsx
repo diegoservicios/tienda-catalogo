@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/cart/CartProvider";
+import { QuoteProvider } from "@/components/quote/QuoteProvider";
 import { DEFAULT_COMPANY } from "@/lib/settings-defaults";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -29,7 +30,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es-MX" className={`${inter.variable} ${barlow.variable}`}>
       <body className="flex min-h-dvh flex-col font-sans">
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          <QuoteProvider>{children}</QuoteProvider>
+        </CartProvider>
       </body>
     </html>
   );

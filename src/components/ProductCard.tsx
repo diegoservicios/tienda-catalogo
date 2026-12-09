@@ -3,6 +3,7 @@ import type { Product } from "@/modules/catalog/types";
 import { formatMXN } from "@/lib/format";
 import { ProductImage } from "./ProductImage";
 import { AddToCart } from "./cart/AddToCart";
+import { AddToQuote } from "./quote/AddToQuote";
 import { DeliveryBadge } from "./DeliveryBadge";
 
 export function ProductCard({ product }: { product: Product }) {
@@ -39,6 +40,7 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
           <DeliveryBadge product={product} />
           <AddToCart product={product} compact />
+          <AddToQuote product={product} compact />
         </div>
       </div>
     </article>

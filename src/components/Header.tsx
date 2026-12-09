@@ -4,6 +4,7 @@ import { LayoutDashboard, Menu, Search, Truck, User, ShieldCheck } from "lucide-
 import { CATEGORIES } from "@/modules/catalog/categories";
 import { CategoryIcon } from "./CategoryIcon";
 import { CartButton } from "./cart/CartButton";
+import { QuoteButton } from "./quote/QuoteButton";
 import { getCompany } from "@/lib/settings";
 import { getCurrentUser } from "@/lib/auth";
 
@@ -71,6 +72,7 @@ export async function Header() {
             <User className="size-6" />
             <span className="hidden lg:inline">{user ? (user.name?.split(" ")[0] ?? "Mi cuenta") : "Ingresar"}</span>
           </Link>
+          <QuoteButton />
           <CartButton />
         </nav>
       </div>
