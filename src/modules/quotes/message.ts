@@ -41,3 +41,9 @@ export function buildQuoteMessage(q: QuoteMessageInput): string {
 /** Enlace de chat directo de WhatsApp con el texto ya escrito */
 export const whatsappUrl = (number: string, text: string) =>
   `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+
+/** Número del cliente para wa.me: a uno mexicano de 10 dígitos le antepone la lada 52 */
+export function customerWhatsapp(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.length === 10 ? `52${digits}` : digits;
+}

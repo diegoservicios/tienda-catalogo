@@ -7,6 +7,7 @@ import {
   ExternalLink,
   LayoutDashboard,
   LogOut,
+  FileText,
   Mail,
   Package,
   PlugZap,
@@ -25,6 +26,7 @@ const NAV = [
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/inventario", label: "Inventario", icon: Boxes },
   { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList },
+  { href: "/admin/cotizaciones", label: "Cotizaciones", icon: FileText, badge: "quotes" },
   { href: "/admin/mensajes", label: "Mensajes", icon: Mail, badge: "messages" },
   { href: "/admin/mercadolibre", label: "Mercado Libre", icon: Download },
   { href: "/admin/aliexpress", label: "AliExpress", icon: Globe2 },
@@ -34,7 +36,11 @@ const NAV = [
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
-  const newMessages = await db.contactMessage.count({ where: { status: "NEW" } });
+  const [newMessages, newQuotes] = await Promise.all([
+    db.contactMessage.count({ where: { status: "NEW" } }),
+    db.quoteRequest.count({ where: { status: "NEW" } }),
+  ]);
+  const badges = { messages: newMessages, quotes: newQuotes };
 
   return (
     <div className="flex min-h-dvh bg-surface">
@@ -47,8 +53,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             <Link key={href} href={href} className="flex items-center gap-3 rounded-lg px-3 py-2 font-medium text-ink hover:bg-brand-50 hover:text-brand-700">
               <Icon className="size-4" />
               <span className="flex-1">{label}</span>
-              {"badge" in rest && newMessages > 0 && (
-                <span className="rounded-full bg-alert px-1.5 text-xs font-bold text-white">{newMessages}</span>
+              {"badge" in rest && badges[rest.badge] > 0 && (
+                <span className="rounded-full bg-alert px-1.5 text-xs font-bold text-white">{badges[rest.badge]}</span>
               )}
             </Link>
           ))}

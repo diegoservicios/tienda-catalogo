@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildQuoteMessage, formatFolio, quoteTotal, whatsappUrl } from "./message";
+import { buildQuoteMessage, customerWhatsapp, formatFolio, quoteTotal, whatsappUrl } from "./message";
 
 const items = [
   { sku: "EAU63103301", title: "Bomba de desagüe LG", price: 450, qty: 2 },
@@ -51,4 +51,9 @@ describe("whatsappUrl", () => {
     expect(url.startsWith("https://wa.me/529934513689?text=")).toBe(true);
     expect(decodeURIComponent(url.split("?text=")[1])).toBe(text);
   });
+});
+
+describe("customerWhatsapp", () => {
+  it("agrega 52 a un número mexicano de 10 dígitos", () => expect(customerWhatsapp("993 111 2233")).toBe("529931112233"));
+  it("respeta números que ya traen lada de país", () => expect(customerWhatsapp("+52 993 111 2233")).toBe("529931112233"));
 });

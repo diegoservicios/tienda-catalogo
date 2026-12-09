@@ -5,7 +5,7 @@ import { Card, PageTitle, Stat } from "./ui";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const [productsActive, productsDraft, levels, ordersByStatus, paid, newMessages] = await Promise.all([
+  const [productsActive, productsDraft, levels, ordersByStatus, paid, newMessages, newQuotes] = await Promise.all([
     db.product.count({ where: { status: "ACTIVE" } }),
     db.product.count({ where: { status: "DRAFT" } }),
     db.inventoryLevel.findMany({
@@ -14,6 +14,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     db.order.groupBy({ by: ["status"], _count: true }),
     db.order.aggregate({ where: { status: { in: ["PAID", "PROCESSING", "PARTIALLY_SHIPPED", "SHIPPED", "DELIVERED", "COMPLETED"] } }, _sum: { total: true }, _count: true }),
     db.contactMessage.count({ where: { status: "NEW" } }),
+    db.quoteRequest.count({ where: { status: "NEW" } }),
   ]);
 
   const active = levels.filter((l) => l.variant.product.status === "ACTIVE");
@@ -65,6 +66,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Card>
         <Card title="Pendientes">
           <ul className="space-y-2 text-sm">
+            <li><Link href="/admin/cotizaciones" className="hover:underline">{newQuotes} cotizaciones nuevas por responder</Link></li>
             <li><Link href="/admin/mensajes" className="hover:underline">{newMessages} mensajes de contacto sin atender</Link></li>
             <li><Link href="/admin/inventario" className="hover:underline">{outOfStock.length} productos activos sin existencia</Link></li>
             <li><Link href="/admin/configuracion" className="hover:underline">Completar datos de la empresa y políticas</Link></li>

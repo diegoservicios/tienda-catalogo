@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickAvailableLines, quoteInputSchema } from "./schema";
+import { parseQuoteStatus, pickAvailableLines, quoteInputSchema } from "./schema";
 
 const base = { name: "Juan", phone: "9931112233", items: [{ sku: "A", qty: 1 }] };
 const ok = (v: unknown) => quoteInputSchema.safeParse(v).success;
@@ -43,5 +43,15 @@ describe("normalización del teléfono", () => {
   it("guarda solo dígitos para que el límite por hora no se brinque con espacios", () => {
     const r = quoteInputSchema.parse({ ...base, phone: "+52 (993) 111-2233" });
     expect(r.phone).toBe("529931112233");
+  });
+});
+
+describe("parseQuoteStatus", () => {
+  it("acepta los 4 estados", () => {
+    for (const s of ["NEW", "ANSWERED", "WON", "LOST"]) expect(parseQuoteStatus(s)).toBe(s);
+  });
+  it("rechaza cualquier otro valor", () => {
+    expect(parseQuoteStatus("DONE")).toBeNull();
+    expect(parseQuoteStatus(null)).toBeNull();
   });
 });

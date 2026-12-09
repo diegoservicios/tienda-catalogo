@@ -43,3 +43,16 @@ export function pickAvailableLines(
     return p ? [{ sku: i.sku, title: p.title, price: p.price, qty: i.qty }] : [];
   });
 }
+
+export const QUOTE_STATUSES = ["NEW", "ANSWERED", "WON", "LOST"] as const;
+export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
+export const QUOTE_STATUS_LABEL: Record<QuoteStatus, string> = {
+  NEW: "Nueva",
+  ANSWERED: "Respondida",
+  WON: "Ganada",
+  LOST: "Perdida",
+};
+
+export function parseQuoteStatus(v: unknown): QuoteStatus | null {
+  return QUOTE_STATUSES.includes(v as QuoteStatus) ? (v as QuoteStatus) : null;
+}

@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { audit, requireAdmin, requireStaff } from "@/lib/auth";
 import { POLICY_PAGES } from "@/lib/settings-defaults";
 import type { FormState } from "@/components/forms";
+import { parseQuoteStatus } from "@/modules/quotes/schema";
 
 const slugify = (s: string) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 90);
@@ -293,4 +294,13 @@ export async function setMessageStatusAction(fd: FormData) {
   const status = fd.get("status") === "DONE" ? "DONE" : "NEW";
   await db.contactMessage.update({ where: { id }, data: { status } });
   revalidatePath("/admin/mensajes");
+}
+
+export async function setQuoteStatusAction(fd: FormData) {
+  await requireStaff();
+  const id = String(fd.get("id"));
+  const status = parseQuoteStatus(fd.get("status"));
+  if (!status) return;
+  await db.quoteRequest.update({ where: { id }, data: { status } });
+  revalidatePath("/admin/cotizaciones");
 }
