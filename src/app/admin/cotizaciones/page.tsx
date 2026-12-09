@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { formatMXN } from "@/lib/format";
 import { setQuoteStatusAction } from "@/modules/admin/actions";
 import { customerWhatsapp, formatFolio, whatsappUrl } from "@/modules/quotes/message";
+import { adminQuoteQueries } from "@/modules/quotes/admin-list";
 import { QUOTE_STATUSES, QUOTE_STATUS_LABEL, parseQuoteStatus } from "@/modules/quotes/schema";
 import { PageTitle, Pill } from "../ui";
 
@@ -11,13 +12,13 @@ export const metadata = { title: "Cotizaciones" };
 const TONE = { NEW: "brand", ANSWERED: "sky", WON: "brand", LOST: "muted" } as const;
 
 export default async function CotizacionesPage() {
-  const quotes = await db.quoteRequest.findMany({
-    orderBy: [{ createdAt: "desc" }],
-    take: 100,
-    include: { items: true },
-  });
-  // Las nuevas primero, luego las demás por fecha
-  quotes.sort((a, b) => Number(b.status === "NEW") - Number(a.status === "NEW"));
+  // Todas las nuevas primero (sin límite), luego las 100 atendidas más recientes
+  const { newQuotes, otherQuotes } = adminQuoteQueries(100);
+  const [fresh, rest] = await Promise.all([
+    db.quoteRequest.findMany({ ...newQuotes, include: { items: true } }),
+    db.quoteRequest.findMany({ ...otherQuotes, include: { items: true } }),
+  ]);
+  const quotes = [...fresh, ...rest];
 
   return (
     <>

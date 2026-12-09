@@ -63,6 +63,6 @@ export async function submitQuoteAction(input: QuoteInput & { website?: string }
   });
 
   const folio = formatFolio(quote.number);
-  const text = buildQuoteMessage({ folio, name: q.name, phone: q.phone, appliance: q.appliance, postalCode: q.postalCode, notes: q.notes, items: lines });
+  const text = buildQuoteMessage({ folio, name: q.name, phone: q.phone, appliance: q.appliance, postalCode: q.postalCode, notes: q.notes, items: lines, omitted: q.items.length - lines.length });
   return { ok: true, folio, url: whatsappUrl(company.whatsapp, text) };
 }

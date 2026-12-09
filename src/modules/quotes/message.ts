@@ -10,6 +10,8 @@ export type QuoteMessageInput = {
   postalCode?: string | null;
   notes?: string | null;
   items: QuoteLineInput[];
+  /** Piezas de la lista que ya no estaban disponibles al enviar */
+  omitted?: number;
 };
 
 export const formatFolio = (n: number) => `COT-${String(n).padStart(4, "0")}`;
@@ -33,6 +35,9 @@ export function buildQuoteMessage(q: QuoteMessageInput): string {
     `Hola, quiero cotizar (folio ${q.folio}):`,
     ...lines,
     `Total aprox.: ${formatMXN(quoteTotal(q.items))} (IVA incluido, sin envío)`,
+    ...(q.omitted
+      ? [q.omitted === 1 ? "(1 pieza de mi lista ya no aparece disponible)" : `(${q.omitted} piezas de mi lista ya no aparecen disponibles)`]
+      : []),
     who.join(" · "),
     ...(q.notes ? [`Comentarios: ${q.notes}`] : []),
   ].join("\n");

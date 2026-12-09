@@ -57,3 +57,14 @@ describe("customerWhatsapp", () => {
   it("agrega 52 a un número mexicano de 10 dígitos", () => expect(customerWhatsapp("993 111 2233")).toBe("529931112233"));
   it("respeta números que ya traen lada de país", () => expect(customerWhatsapp("+52 993 111 2233")).toBe("529931112233"));
 });
+
+describe("piezas omitidas", () => {
+  it("avisa cuántas piezas de la lista ya no están disponibles", () => {
+    const m = buildQuoteMessage({ folio: "COT-0003", name: "Ana", phone: "9931112233", items: [items[0]], omitted: 2 });
+    expect(m).toContain("(2 piezas de mi lista ya no aparecen disponibles)");
+  });
+  it("usa singular con una pieza y no dice nada sin omitidas", () => {
+    expect(buildQuoteMessage({ folio: "C", name: "Ana", phone: "1", items: [items[0]], omitted: 1 })).toContain("(1 pieza de mi lista ya no aparece disponible)");
+    expect(buildQuoteMessage({ folio: "C", name: "Ana", phone: "1", items: [items[0]] })).not.toContain("disponible)");
+  });
+});
