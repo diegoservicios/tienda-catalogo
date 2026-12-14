@@ -9,7 +9,7 @@ import type { Prisma } from "@/generated/prisma/client";
  * El aviso solo dice "algo cambió": el estado real se consulta a la API de Mercado Pago.
  */
 export async function POST(req: Request) {
-  const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
+  const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET?.trim();
   if (!secret) return NextResponse.json({ error: "webhook no configurado" }, { status: 503 });
 
   const url = new URL(req.url);

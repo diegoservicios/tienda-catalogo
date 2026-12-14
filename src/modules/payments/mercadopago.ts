@@ -9,8 +9,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 const API = "https://api.mercadopago.com";
 
+/** El token tal como está en Vercel, sin espacios, saltos de línea ni "Bearer" pegados por accidente */
+function mpToken() {
+  return (process.env.MERCADOPAGO_ACCESS_TOKEN ?? "").trim().replace(/^Bearer\s+/i, "");
+}
+
 export function mpConfigured() {
-  return !!process.env.MERCADOPAGO_ACCESS_TOKEN;
+  return !!mpToken();
 }
 
 /** URL pública de la tienda (back_urls / notification_url) */
@@ -19,7 +24,7 @@ export function appUrl() {
 }
 
 async function mp<T>(path: string, init: RequestInit & { idempotencyKey?: string } = {}): Promise<T> {
-  const token = process.env.MERCADOPAGO_ACCESS_TOKEN;
+  const token = mpToken();
   if (!token) throw new Error("Mercado Pago no está configurado (MERCADOPAGO_ACCESS_TOKEN).");
   const res = await fetch(`${API}${path}`, {
     ...init,
@@ -34,7 +39,9 @@ async function mp<T>(path: string, init: RequestInit & { idempotencyKey?: string
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
     const msg = (json as { message?: string; error?: string }).message ?? (json as { error?: string }).error ?? res.status;
-    throw new Error(`Mercado Pago: ${msg}`);
+    // Detalle para diagnóstico en los registros de Vercel (la respuesta de Mercado Pago nunca incluye el token)
+    console.error("[mercadopago]", init.method ?? "GET", path.split("?")[0], res.status, JSON.stringify(json).slice(0, 1000));
+    throw new Error(`Mercado Pago (${res.status}): ${msg}`);
   }
   return json as T;
 }
