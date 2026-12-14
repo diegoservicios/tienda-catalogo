@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SupportChat } from "@/components/support/SupportChat";
+import { MotionEffects } from "@/components/MotionEffects";
 import { getCompany, getPolicy, getShipping } from "@/lib/settings";
 import { skydropxReady } from "@/modules/shipping/service";
 import type { SupportInfo } from "@/modules/support/bot";
@@ -33,6 +34,7 @@ export default async function TiendaLayout({ children }: { children: React.React
       <main className="flex-1">{children}</main>
       <Footer />
       <SupportChat info={info} whatsapp={company.whatsapp} />
+      <MotionEffects />
     </>
   );
 }

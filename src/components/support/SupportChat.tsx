@@ -104,9 +104,9 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
         <div
           role="dialog"
           aria-label="Ayuda"
-          className="fixed bottom-20 right-4 z-50 flex max-h-[min(36rem,75vh)] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl"
+          className="fixed bottom-20 right-4 z-50 flex max-h-[min(36rem,75vh)] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-fade-up flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl shadow-navy-900/25"
         >
-          <div className="flex items-center justify-between bg-brand-600 px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-gradient-to-r from-navy-900 to-navy-700 px-4 py-3 text-white">
             <div>
               <p className="font-display text-lg font-bold uppercase leading-tight">¿En qué te ayudamos?</p>
               <p className="text-xs text-white/85">Respuestas al instante · Para lo demás, WhatsApp</p>
@@ -204,7 +204,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? "Cerrar ayuda" : "Abrir ayuda"}
-        className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 font-semibold text-white shadow-lg hover:bg-brand-700"
+        className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 font-semibold text-white shadow-lg shadow-brand-700/30 hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-xl"
       >
         {open ? <X className="size-5" /> : <MessageCircle className="size-5" />}
         <span className="hidden sm:inline">{open ? "Cerrar" : "¿Ayuda?"}</span>

@@ -6,29 +6,166 @@
 }
 
 @theme {
-  /* Colores del logotipo (aproximados; se ajustan con el archivo vectorial) */
+  /* Verde del logotipo: acento (botones de acción, íconos, estados positivos) */
   --color-brand-50: #ecf8f0;
   --color-brand-100: #d2efdc;
+  --color-brand-300: #7fd9a0;
+  --color-brand-400: #3fc26c;
   --color-brand-500: #1fa34a;
   --color-brand-600: #18893d;
   --color-brand-700: #136e31;
-  --color-sky-brand: #2196e0;
-  --color-sky-brand-50: #eaf5fd;
+
+  /* Azul técnico: color base de la tienda (encabezado, portada, títulos, pie) */
+  --color-navy-50: #eef3fa;
+  --color-navy-100: #d9e4f3;
+  --color-navy-200: #b4c8e6;
+  --color-navy-300: #84a4d2;
+  --color-navy-400: #5480bd;
+  --color-navy-500: #3463a5;
+  --color-navy-600: #244e8a;
+  --color-navy-700: #1b3d6e;
+  --color-navy-800: #142e55;
+  --color-navy-900: #0e2241;
+  --color-navy-950: #08162c;
+
+  --color-sky-brand: #1f6fd6;
+  --color-sky-brand-50: #eaf2fd;
   --color-alert: #e1251b;
   --color-alert-50: #fdeceb;
-  --color-ink: #1f2937;
-  --color-muted: #6b7280;
-  --color-line: #e5e7eb;
-  --color-surface: #f5f7f9;
+  --color-ink: #0f1d33;
+  --color-muted: #5d687a;
+  --color-line: #e2e8f0;
+  --color-surface: #f3f6fb;
+
+  /* Animaciones reutilizables (clases animate-*) */
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fade-in: fade-in 0.45s ease-out backwards;
+  --animate-gradient: gradient-pan 14s ease-in-out infinite;
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-float-slow: float 14s ease-in-out infinite reverse;
+  --animate-shine: shine 3.2s ease-in-out infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes gradient-pan {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    33% { transform: translate3d(30px, -24px, 0) scale(1.06); }
+    66% { transform: translate3d(-22px, 16px, 0) scale(0.96); }
+  }
+  @keyframes shine {
+    0% { transform: translateX(-120%) skewX(-20deg); }
+    55%, 100% { transform: translateX(260%) skewX(-20deg); }
+  }
 }
 
+@layer base {
 html {
   scroll-behavior: smooth;
 }
 body {
   @apply bg-white text-ink antialiased;
 }
+h1, h2, h3 {
+  text-wrap: balance;
+}
 :focus-visible {
   outline: 2px solid var(--color-sky-brand);
   outline-offset: 2px;
+}
+::selection {
+  background: var(--color-navy-100);
+  color: var(--color-navy-900);
+}
+
+/* Transiciones suaves en todo lo que se puede tocar */
+a, button, summary, input, select, textarea {
+  transition-property: color, background-color, border-color, box-shadow, transform, opacity;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+button:not(:disabled):active,
+a.press:active {
+  transform: scale(0.97);
+}
+}
+
+@layer components {
+/* Aparición al hacer scroll. Solo se oculta si el script ya está activo (sin JS todo se ve). */
+html.reveal-on [data-reveal] {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--reveal-i, 0) * 70ms);
+}
+html.reveal-on [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Encabezado: sombra al bajar */
+header[data-scrolled="true"] {
+  box-shadow: 0 6px 24px -12px rgb(14 34 65 / 0.35);
+}
+
+/* Brillo que recorre un botón (hero) */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  animation: var(--animate-shine);
+  pointer-events: none;
+}
+
+/* Texto con degradado verde → azul claro */
+.text-gradient {
+  background: linear-gradient(90deg, var(--color-brand-300), #8fd3ff 60%, var(--color-brand-300));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-gradient);
+}
+
+/* Cuadrícula técnica tenue para fondos oscuros */
+.bg-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 30% 40%, black 30%, transparent 75%);
+}
+}
+
+/* Respeta a quien desactiva el movimiento en su dispositivo */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html.reveal-on [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  .btn-shine::after {
+    display: none;
+  }
 }

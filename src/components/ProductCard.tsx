@@ -9,9 +9,9 @@ import { DeliveryBadge } from "./DeliveryBadge";
 export function ProductCard({ product }: { product: Product }) {
   const soldOut = product.stock <= 0;
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white transition hover:-translate-y-0.5 hover:shadow-lg">
-      <Link href={`/producto/${product.slug}`} className="relative block">
-        <ProductImage product={product} className="aspect-square" />
+    <article data-reveal className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:border-navy-200 hover:shadow-xl hover:shadow-navy-900/10">
+      <Link href={`/producto/${product.slug}`} className="relative block overflow-hidden">
+        <ProductImage product={product} className="aspect-square transition-transform duration-500 ease-out group-hover:scale-105" />
         {product.compareAtPrice && product.compareAtPrice > product.price && (
           <span className="absolute left-2 top-2 rounded-md bg-alert px-2 py-0.5 text-xs font-bold text-white">
             -{Math.round((1 - product.price / product.compareAtPrice) * 100)}%
@@ -25,12 +25,12 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="text-xs font-medium uppercase tracking-wide text-muted">
           {product.brand ?? "Refacción"} · <span className="normal-case">SKU {product.sku}</span>
         </p>
-        <Link href={`/producto/${product.slug}`} className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 group-hover:text-brand-700">
+        <Link href={`/producto/${product.slug}`} className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-navy-900 group-hover:text-navy-600">
           {product.title}
         </Link>
         <div className="mt-auto space-y-2">
           <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold tabular-nums">
+            <span className="text-xl font-bold tabular-nums text-navy-900">
               {product.variants.length > 1 && <span className="text-xs font-normal text-muted">desde </span>}
               {formatMXN(Math.min(...product.variants.map((v) => v.price)))}
             </span>

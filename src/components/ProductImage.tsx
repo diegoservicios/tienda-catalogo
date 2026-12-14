@@ -17,8 +17,8 @@ export function ProductImage({ product, className = "", index = 0 }: { product: 
     );
   }
   return (
-    <div className={`grid place-items-center bg-gradient-to-br from-surface to-brand-50 ${className}`}>
-      <div className="flex flex-col items-center gap-2 text-brand-600/70">
+    <div className={`grid place-items-center bg-gradient-to-br from-surface to-navy-50 ${className}`}>
+      <div className="flex flex-col items-center gap-2 text-navy-400">
         <CategoryIcon category={product.category} className="size-16" />
         <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Foto próximamente</span>
       </div>

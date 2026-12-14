@@ -34,7 +34,7 @@ export function AddToQuote({ product, variant, compact = false }: { product: Pro
     <button
       type="button"
       onClick={onAdd}
-      className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border border-brand-500 font-semibold text-brand-700 transition hover:bg-brand-50 ${
+      className={`inline-flex w-full items-center justify-center gap-2 rounded-lg border border-navy-200 font-semibold text-navy-700 transition hover:border-navy-400 hover:bg-navy-50 ${
         compact ? "px-3 py-2 text-sm" : "px-5 py-3"
       }`}
     >

@@ -24,11 +24,11 @@ export const metadata: Metadata = {
   description: `Refacciones para ${DEFAULT_COMPANY.tagline.toLowerCase()}. Busca por número de parte o modelo y recibe en todo México.`,
 };
 
-export const viewport: Viewport = { themeColor: "#1fa34a" };
+export const viewport: Viewport = { themeColor: "#0e2241" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-MX" className={`${inter.variable} ${barlow.variable}`}>
+    <html lang="es-MX" data-scroll-behavior="smooth" className={`${inter.variable} ${barlow.variable}`}>
       <body className="flex min-h-dvh flex-col font-sans">
         <CartProvider>
           <QuoteProvider>{children}</QuoteProvider>
