@@ -71,7 +71,8 @@ export async function createPreference(p: PreferenceInput) {
 
   const body = {
     items,
-    payer: { email: p.email, name: p.name },
+    // Sin "payer": Mercado Pago pide los datos del comprador en su página. Enviar el correo de una
+    // cuenta real con credenciales de vendedor de prueba (o viceversa) bloquea el cobro (403 PolicyAgent).
     external_reference: p.orderId,
     back_urls: { success: back, pending: back, failure: back },
     // auto_return y notification_url requieren una dirección pública https (en producción)
