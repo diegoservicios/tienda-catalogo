@@ -10,6 +10,9 @@ const d = (weightG: number, l: number, w: number, h: number): Dims => ({ weightG
 
 /** Primer patrón que coincide con el título (sin acentos, minúsculas). Orden: de lo más específico a lo más general. */
 const RULES: [RegExp, Dims][] = [
+  // La pieza se nombra al inicio del título; "… para magnetrón / válvula de minisplit" no la vuelve pesada
+  [/^(\d{1,2} |kit (de )?\d{1,2} )?(tuercas?|antenas?|micas?|placas? de mica|bujes?|carbones|escobillas|tornillos?|abrazaderas?|conectores?)\b/, d(15, 6, 4, 2)],
+  [/^actuador/, d(220, 12, 8, 6)],
   [/motor.*(ventilador|evaporador|condensador).*refrig|motor ventilador/, d(480, 12, 10, 8)],
   [/motor.*plato|motor sincron/, d(150, 7, 6, 5)],
   [/motor.*(lavadora|bomba)|bomba de desague|bomba/, d(1200, 18, 12, 12)],

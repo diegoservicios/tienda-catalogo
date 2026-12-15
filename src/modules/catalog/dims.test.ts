@@ -18,6 +18,13 @@ describe("estimateDims", () => {
     const kit = estimateDims({ sku: "X", title: "Kit 5 fusibles para microondas, alto voltaje", categorySlug: "microondas" })!;
     expect(kit.weightG).toBe(one.weightG * 5);
   });
+  it("piezas chicas que mencionan el aparato no pesan como el aparato", () => {
+    const w = (title: string, categorySlug = "microondas") => estimateDims({ sku: "X", title, categorySlug })!.weightG;
+    expect(w("Antena de magnetrón con 2 micas para microondas")).toBeLessThan(100);
+    expect(w("2 placas de mica Sidelite para magnetrón de microondas")).toBeLessThan(100);
+    expect(w("Tuerca macho 1/4\" para tubería de válvula de minisplit", "minisplit")).toBe(15);
+    expect(w("Actuador de válvula para boiler, diafragma", "calefaccion")).toBe(220);
+  });
   it("sin palabra conocida usa el promedio de la categoría", () => {
     expect(estimateDims({ sku: "X", title: "Pieza rara", categorySlug: "lavadoras" })!.weightG).toBe(400);
   });
