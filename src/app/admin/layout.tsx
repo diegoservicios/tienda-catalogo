@@ -14,6 +14,7 @@ import {
   Settings,
   Download,
   Globe2,
+  Star,
 } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { logoutAction } from "@/modules/auth/actions";
@@ -28,6 +29,7 @@ const NAV = [
   { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList },
   { href: "/admin/cotizaciones", label: "Cotizaciones", icon: FileText, badge: "quotes" },
   { href: "/admin/mensajes", label: "Mensajes", icon: Mail, badge: "messages" },
+  { href: "/admin/resenas", label: "Reseñas", icon: Star },
   { href: "/admin/mercadolibre", label: "Mercado Libre", icon: Download },
   { href: "/admin/aliexpress", label: "AliExpress", icon: Globe2 },
   { href: "/admin/integraciones", label: "Integraciones", icon: PlugZap },
