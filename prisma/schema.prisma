@@ -294,6 +294,8 @@ model SupplierOffer {
   estDaysMax    Int?
   marginPercent Decimal? @db.Decimal(6, 2)
   maxCostIncreasePercent Decimal @default(10) @db.Decimal(6, 2)
+  /// true = el precio de venta ya no incluye el envío; se cobra aparte en el checkout
+  shippingSeparate Boolean @default(false)
   lastCheckedAt DateTime?
 }
 

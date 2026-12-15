@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { getAliExpressSettings, salePrice } from "@/lib/settings";
-import { aePriceWithoutShipping } from "./shipping";
+import { aeRepriceCandidate } from "./shipping";
 import { downloadImages, guessCategory, htmlToText, slugify } from "@/modules/catalog/import-utils";
 import type { Prisma } from "@/generated/prisma/client";
 import { getProduct, getShipping, type AeProduct, type AeShipping } from "./api";
@@ -127,7 +127,7 @@ export async function importProduct(opts: { productId: string; skuIds: string[];
         data: {
           variantId: v.id, supplierId: supplier, cost: s.price, shippingCost: ship.fee, currency: "MXN",
           estDaysMin: ship.minDays, estDaysMax: ship.maxDays,
-          marginPercent: settings.marginPercent!, maxCostIncreasePercent: settings.maxIncreasePercent, lastCheckedAt: new Date(),
+          marginPercent: settings.marginPercent!, maxCostIncreasePercent: settings.maxIncreasePercent, shippingSeparate: true, lastCheckedAt: new Date(),
         },
       });
     }
@@ -147,15 +147,15 @@ export async function repricePlan(): Promise<RepriceRow[]> {
   const settings = await getAliExpressSettings();
   const variants = await db.variant.findMany({
     where: { product: { origin: "ALIEXPRESS", status: { not: "ARCHIVED" } }, supplierOffers: { some: {} } },
-    include: { product: { select: { title: true } }, supplierOffers: { take: 1 } },
+    include: { product: { select: { title: true } }, supplierOffers: { take: 1, orderBy: { id: "asc" } } },
   });
   const rows: RepriceRow[] = [];
   for (const v of variants) {
     const o = v.supplierOffers[0];
     const margin = o.marginPercent != null ? Number(o.marginPercent) : settings.marginPercent;
     if (margin == null) continue;
-    const newPrice = aePriceWithoutShipping(Number(o.cost), margin);
-    if (Math.abs(newPrice - Number(v.price)) >= 1) rows.push({ variantId: v.id, sku: v.sku, title: v.title ? `${v.product.title} – ${v.title}` : v.product.title, price: Number(v.price), newPrice, shippingCost: Number(o.shippingCost) });
+    const newPrice = aeRepriceCandidate({ price: Number(v.price), cost: Number(o.cost), shippingCost: Number(o.shippingCost), marginPercent: margin, shippingSeparate: o.shippingSeparate });
+    if (newPrice != null) rows.push({ variantId: v.id, sku: v.sku, title: v.title ? `${v.product.title} – ${v.title}` : v.product.title, price: Number(v.price), newPrice, shippingCost: Number(o.shippingCost) });
   }
   return rows;
 }

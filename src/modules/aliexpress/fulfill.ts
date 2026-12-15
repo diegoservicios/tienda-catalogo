@@ -52,6 +52,7 @@ export async function aeShippingFor(lines: { variantId: string; qty: number }[])
         marginPercent: o?.marginPercent != null ? Number(o.marginPercent) : null,
         estDaysMin: o?.estDaysMin ?? null,
         estDaysMax: o?.estDaysMax ?? null,
+        shippingSeparate: o?.shippingSeparate ?? false,
       };
     }),
   );

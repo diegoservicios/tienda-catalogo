@@ -61,6 +61,7 @@ const loadAll = cache(async (): Promise<Product[]> => {
         origin: r.origin,
         images: r.images.map((i) => i.url),
         featured: r.featured,
+        aeShippingSeparate: offer?.shippingSeparate,
         supplierEtaDays: offer?.estDaysMin && offer?.estDaysMax ? [offer.estDaysMin, offer.estDaysMax] : undefined,
         ratingAvg: r.ratingAvg != null ? Number(r.ratingAvg) : undefined,
         ratingCount: r.ratingCount,

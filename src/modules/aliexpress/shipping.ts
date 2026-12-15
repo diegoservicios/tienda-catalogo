@@ -10,6 +10,8 @@ export interface AeShipLine {
   marginPercent: number | null;
   estDaysMin: number | null;
   estDaysMax: number | null;
+  /** false = producto importado con el envío dentro del precio (aún sin "Quitar el envío del precio"): no se cobra aparte */
+  shippingSeparate?: boolean;
 }
 
 export interface AeShipCharge { price: number; minDays: number | null; maxDays: number | null }
@@ -20,13 +22,24 @@ const max = (xs: (number | null)[]) => {
 };
 
 export function aeShippingCharge(lines: AeShipLine[]): AeShipCharge {
-  const raw = lines.reduce((n, l) => n + l.shippingCost * l.qty * (1 + (l.marginPercent ?? 0) / 100), 0);
+  const raw = lines.filter((l) => l.shippingSeparate !== false).reduce((n, l) => n + l.shippingCost * l.qty * (1 + (l.marginPercent ?? 0) / 100), 0);
   // El paquete llega cuando llega lo más tardado del carrito
   return { price: raw > 0 ? Math.ceil(raw - 1e-9) : 0, minDays: max(lines.map((l) => l.estDaysMin)), maxDays: max(lines.map((l) => l.estDaysMax)) };
 }
 
 /** Precio de venta de un producto de AliExpress sin envío: producto × (1 + margen), redondeado al peso. */
 export const aePriceWithoutShipping = (productCost: number, marginPercent: number) => Math.ceil(productCost * (1 + marginPercent / 100) - 1e-9);
+
+/**
+ * Precio nuevo (sin envío) para una oferta que todavía trae el envío dentro del precio, o null si no se debe tocar:
+ * ya está separada, o su precio no es el de la fórmula vieja (lo cambiaste a mano).
+ */
+export function aeRepriceCandidate(o: { price: number; cost: number; shippingCost: number; marginPercent: number; shippingSeparate: boolean }): number | null {
+  if (o.shippingSeparate) return null;
+  const old = Math.ceil((o.cost + o.shippingCost) * (1 + o.marginPercent / 100));
+  if (Math.abs(old - o.price) >= 1) return null;
+  return aePriceWithoutShipping(o.cost, o.marginPercent);
+}
 
 export const aeDaysText = (c: { minDays: number | null; maxDays: number | null }) =>
   c.maxDays ? (c.minDays && c.minDays !== c.maxDays ? `${c.minDays}–${c.maxDays} días` : `${c.maxDays} días`) : "15–30 días";

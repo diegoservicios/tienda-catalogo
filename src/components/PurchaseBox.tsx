@@ -20,7 +20,7 @@ export function PurchaseBox({ product }: { product: Product }) {
         <span className="text-4xl font-bold tabular-nums">{formatMXN(v.price)}</span>
         {v.compareAtPrice && v.compareAtPrice > v.price && <span className="text-lg text-muted line-through">{formatMXN(v.compareAtPrice)}</span>}
       </div>
-      <p className="mt-1 text-xs text-muted">IVA incluido ({formatMXN(ivaIncluido(v.price))}). {product.origin === "ALIEXPRESS" ? "El envío internacional se suma en el pago." : "Envío se calcula con tu código postal."}</p>
+      <p className="mt-1 text-xs text-muted">IVA incluido ({formatMXN(ivaIncluido(v.price))}). {product.origin === "ALIEXPRESS" ? (product.aeShippingSeparate === false ? "Envío internacional incluido." : "El envío internacional se suma en el pago.") : "Envío se calcula con tu código postal."}</p>
 
       {product.variants.length > 1 && (
         <fieldset className="mt-4">

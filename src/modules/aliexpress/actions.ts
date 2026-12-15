@@ -148,10 +148,15 @@ export async function refreshAeOrderAction(_: FormState, fd: FormData): Promise<
 export async function applyAeRepriceAction(_: FormState, fd: FormData): Promise<FormState> {
   const me = await requireAdmin();
   if (fd.get("confirm") !== "on") return { error: "Marca la casilla para confirmar el cambio de precios." };
-  const rows = await repricePlan();
+  // Sólo lo que viste en la tabla, y sólo si sigue siendo válido (no cambió el precio desde entonces)
+  const shown = new Map([...fd.entries()].filter(([k]) => k.startsWith("p_")).map(([k, v]) => [k.slice(2), Number(v)]));
+  const rows = (await repricePlan()).filter((r) => shown.get(r.variantId) === r.newPrice);
   for (const r of rows) {
-    const offer = await db.supplierOffer.findFirst({ where: { variantId: r.variantId } });
-    await db.variant.update({ where: { id: r.variantId }, data: { price: r.newPrice, ...(offer ? { cost: offer.cost } : {}) } });
+    const offer = await db.supplierOffer.findFirst({ where: { variantId: r.variantId }, orderBy: { id: "asc" } });
+    await db.$transaction([
+      db.variant.update({ where: { id: r.variantId }, data: { price: r.newPrice, ...(offer ? { cost: offer.cost } : {}) } }),
+      ...(offer ? [db.supplierOffer.update({ where: { id: offer.id }, data: { shippingSeparate: true } })] : []),
+    ]);
   }
   await audit(me.id, "aliexpress.reprice", "Variant", "bulk", undefined, { rows: rows.map((r) => ({ sku: r.sku, from: r.price, to: r.newPrice })) });
   revalidatePath("/admin/aliexpress");

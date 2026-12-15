@@ -49,6 +49,8 @@ export interface Product {
   featured?: boolean;
   /** Para AliExpress: rango de días de entrega del proveedor */
   supplierEtaDays?: [number, number];
+  /** AliExpress: el envío internacional se cobra aparte (false = ya va en el precio) */
+  aeShippingSeparate?: boolean;
   /** Reseñas visibles: promedio (1–5) y cuántas */
   ratingAvg?: number;
   ratingCount: number;

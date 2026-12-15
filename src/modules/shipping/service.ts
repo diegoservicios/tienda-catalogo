@@ -1,4 +1,5 @@
 import "server-only";
+import { estimateDims } from "@/modules/catalog/dims";
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { getShipping, getSkydropxSettings, type SkydropxSettings } from "@/lib/settings";
@@ -26,14 +27,17 @@ export async function skydropxReady(s?: SkydropxSettings) {
 
 // ───────────── Paquete ─────────────
 
-export interface ParcelItem { title: string; qty: number; weightG: number | null; lengthCm: unknown; widthCm: unknown; heightCm: unknown }
+export interface ParcelItem { title: string; categorySlug?: string | null; qty: number; weightG: number | null; lengthCm: unknown; widthCm: unknown; heightCm: unknown }
 
 /** Paquetes del pedido: el empaque más chico donde cabe todo (o varios si no cabe en uno). */
 export function buildParcels(items: ParcelItem[], s: Pick<SkydropxSettings, "boxes" | "defaultItemWeightG">): sky.Parcel[] {
   const pack: PackItem[] = items.map((i) => {
-    const w = i.weightG ?? s.defaultItemWeightG;
+    // Sin peso capturado: estimado por tipo de pieza / categoría (lo mismo que "Estimar las que faltan")
+    const est = i.weightG == null ? estimateDims({ sku: "", title: i.title, categorySlug: i.categorySlug ?? null }) : null;
+    const w = i.weightG ?? est?.weightG ?? s.defaultItemWeightG;
     if (w == null || w <= 0) throw new ShippingError(`“${i.title}” no tiene peso capturado; no podemos cotizar el envío en línea. Escríbenos y te cotizamos.`);
-    const d = [i.lengthCm, i.widthCm, i.heightCm].map(Number);
+    let d = [i.lengthCm, i.widthCm, i.heightCm].map(Number);
+    if (!d.every((n) => n > 0) && est) d = [est.lengthCm, est.widthCm, est.heightCm];
     return { title: i.title, qty: i.qty, weightG: w, dims: d.every((n) => n > 0) ? (d as [number, number, number]) : null };
   });
   try {
@@ -41,6 +45,12 @@ export function buildParcels(items: ParcelItem[], s: Pick<SkydropxSettings, "box
   } catch (e) {
     throw new ShippingError((e as Error).message);
   }
+}
+
+/** Cuántos paquetes llevaba la cotización guardada (antes era un solo objeto; ahora una lista). */
+export function packagesInQuote(parcel: unknown): number | null {
+  if (Array.isArray(parcel)) return parcel.length || null;
+  return parcel && typeof parcel === "object" ? 1 : null;
 }
 
 export const cartHash = (lines: { sku: string; qty: number }[]) => {
@@ -69,14 +79,14 @@ export async function quoteCheckout(input: { userId: string; addressId: string; 
 
   const qty = new Map<string, number>();
   for (const l of input.lines) qty.set(l.sku, (qty.get(l.sku) ?? 0) + l.qty);
-  const variants = await db.variant.findMany({ where: { sku: { in: [...qty.keys()] }, isActive: true, product: { status: "ACTIVE" } }, include: { product: true } });
+  const variants = await db.variant.findMany({ where: { sku: { in: [...qty.keys()] }, isActive: true, product: { status: "ACTIVE" } }, include: { product: { include: { category: { select: { slug: true } } } } } });
   const own = variants.filter((v) => v.product.origin !== "ALIEXPRESS");
   if (!own.length) return { none: true }; // sólo AliExpress: no hay paquete propio que enviar
 
   const address = await db.address.findFirst({ where: { id: input.addressId, userId: input.userId } });
   if (!address) throw new ShippingError("Elige una dirección de envío.");
 
-  const parcels = buildParcels(own.map((v) => ({ title: v.product.title, qty: qty.get(v.sku)!, weightG: v.weightG, lengthCm: v.lengthCm, widthCm: v.widthCm, heightCm: v.heightCm })), s);
+  const parcels = buildParcels(own.map((v) => ({ title: v.product.title, categorySlug: v.product.category?.slug, qty: qty.get(v.sku)!, weightG: v.weightG, lengthCm: v.lengthCm, widthCm: v.widthCm, heightCm: v.heightCm })), s);
   const r = await sky.quoteRates(originArea(s), areaOf(address), parcels, s.carriers);
   if (!r.rates.length) {
     throw new ShippingError(r.completed ? "Ninguna paquetería da servicio a ese código postal. Revisa la dirección o escríbenos." : "La cotización tardó demasiado. Intenta de nuevo.");
@@ -141,7 +151,7 @@ export async function createLabel(fulfillmentId: string) {
   if (!sky.skyConfigured() || !s.origin) throw new ShippingError("Configura Skydropx (credenciales y remitente) antes de generar guías.");
   const f = await db.fulfillmentOrder.findUniqueOrThrow({
     where: { id: fulfillmentId },
-    include: { order: true, items: { include: { variant: { include: { product: true } } } } },
+    include: { order: true, items: { include: { variant: { include: { product: { include: { category: { select: { slug: true } } } } } } } } },
   });
   if (f.origin === "ALIEXPRESS") throw new ShippingError("Este paquete lo envía AliExpress.");
   if (!["PAID", "PROCESSING", "PARTIALLY_SHIPPED"].includes(f.order.status)) throw new ShippingError("El pedido no está pagado.");
@@ -159,9 +169,17 @@ export async function createLabel(fulfillmentId: string) {
 
   let externalId: string | null = null;
   try {
-    const parcels = buildParcels(f.items.map((i) => ({ title: i.titleSnapshot, qty: i.quantity, weightG: i.variant.weightG, lengthCm: i.variant.lengthCm, widthCm: i.variant.widthCm, heightCm: i.variant.heightCm })), s);
+    const parcels = buildParcels(f.items.map((i) => ({ title: i.titleSnapshot, categorySlug: i.variant.product.category?.slug, qty: i.quantity, weightG: i.variant.weightG, lengthCm: i.variant.lengthCm, widthCm: i.variant.widthCm, heightCm: i.variant.heightCm })), s);
     // La tarifa que pagó el cliente se reutiliza mientras Skydropx la respete; si venció, se recotiza el mismo servicio
     let rateId = row.rateId && Date.now() - row.createdAt.getTime() < RATE_REUSE_MS ? row.rateId : null;
+    // Con la tarifa del cliente se mandan los paquetes que se cotizaron, no los que salgan hoy con otras cajas/medidas
+    let packages = parcels.length;
+    if (rateId) {
+      const quoted = row.quoteId ? await db.shippingQuote.findFirst({ where: { quotationId: row.quoteId }, select: { parcel: true } }) : null;
+      const n = packagesInQuote(quoted?.parcel);
+      if (n) packages = n;
+      else rateId = null; // sin la cotización original: se recotiza con los paquetes de hoy
+    }
     let cost = row.cost != null ? Number(row.cost) : null;
     let service = row.service;
     if (!rateId) {
@@ -179,7 +197,7 @@ export async function createLabel(fulfillmentId: string) {
       rateId,
       from: contact(o.name, o.phone, o.email, o.street, o.reference, o.company),
       to: contact(a.recipient, a.phone, f.order.email, `${a.street} ${a.extNumber}${a.intNumber ? ` int ${a.intNumber}` : ""}`, a.references),
-      packages: parcels.length,
+      packages,
       consignmentNote: s.consignmentNote,
       packageType: s.packageType,
       printingFormat: s.printingFormat,

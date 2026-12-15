@@ -10,7 +10,7 @@ export function DeliveryBadge({ product }: { product: Product }) {
     const [a, b] = product.supplierEtaDays ?? [15, 30];
     return (
       <p className="inline-flex items-center gap-1.5 rounded-md bg-sky-brand-50 px-2 py-1 text-xs font-medium text-sky-brand">
-        <Globe2 className="size-3.5" /> Importado · envío internacional aparte · llega en {a}–{b} días
+        <Globe2 className="size-3.5" /> Importado · envío internacional {product.aeShippingSeparate === false ? "incluido" : "aparte"} · llega en {a}–{b} días
       </p>
     );
   }

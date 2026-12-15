@@ -235,7 +235,7 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
         <dl className="space-y-2 border-t border-line pt-3 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatMXN(subtotal)}</dd></div>
           {hasOwn && <div className="flex justify-between"><dt>Envío{hasAe ? " desde almacén" : ""}</dt><dd className="tabular-nums">{shippingCost == null ? "Por definir" : shippingCost ? formatMXN(shippingCost) : "Gratis"}</dd></div>}
-          {hasAe && <div className="flex justify-between"><dt>Envío internacional</dt><dd className="tabular-nums">{aeCost == null ? "Calculando…" : aeCost ? formatMXN(aeCost) : "Gratis"}</dd></div>}
+          {hasAe && <div className="flex justify-between"><dt>Envío internacional</dt><dd className="tabular-nums">{aeCost == null ? "Calculando…" : aeCost ? formatMXN(aeCost) : "Incluido"}</dd></div>}
           <div className="flex justify-between text-muted"><dt>IVA incluido</dt><dd className="tabular-nums">{formatMXN(ivaIncluido(total))}</dd></div>
           <div className="flex justify-between border-t border-line pt-3 text-lg font-bold"><dt>Total</dt><dd className="tabular-nums">{formatMXN(total)}</dd></div>
         </dl>

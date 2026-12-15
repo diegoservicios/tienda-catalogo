@@ -138,6 +138,7 @@ export default async function AliExpressPage({ searchParams }: { searchParams: P
             </table>
           </div>
           <ActionForm action={applyAeRepriceAction} className="flex flex-wrap items-center gap-3">
+            {reprice.map((r) => <input key={r.variantId} type="hidden" name={`p_${r.variantId}`} value={r.newPrice} />)}
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" className="accent-brand-500" /> Confirmo el cambio de {reprice.length} precio(s)</label>
             <Submit>Actualizar precios</Submit>
           </ActionForm>
