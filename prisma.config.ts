@@ -8,6 +8,7 @@ export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: { seed: "tsx prisma/seed.ts" },
   datasource: {
-    url: process.env.DATABASE_URL ?? "postgresql://localhost:5432/placeholder",
+    // Las migraciones van por la conexión directa de Neon (sin "-pooler"); la app sigue usando DATABASE_URL tal cual
+    url: process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL?.replace("-pooler.", ".") ?? "postgresql://localhost:5432/placeholder",
   },
 });
