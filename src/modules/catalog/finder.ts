@@ -4,7 +4,7 @@
  */
 type Params = Record<string, string | string[] | undefined>;
 
-export interface DeviceSearch {
+interface DeviceSearch {
   category?: string;
   brand?: string;
   model?: string;

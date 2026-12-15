@@ -70,7 +70,7 @@ export async function saveImage(buf: Buffer, folder = "productos"): Promise<stri
 }
 
 /** Carpeta local (fuera de /public: Next solo sirve /public con lo que existía al compilar) */
-export const LOCAL_ROOT = path.join(process.cwd(), "storage", "uploads");
+const LOCAL_ROOT = path.join(process.cwd(), "storage", "uploads");
 
 /** Ruta segura dentro de LOCAL_ROOT para una URL /media/...; null si intenta salirse */
 export function localPathFor(url: string): string | null {

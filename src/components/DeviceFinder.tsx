@@ -2,7 +2,7 @@ import { Search, Tag } from "lucide-react";
 import { CATEGORIES } from "@/modules/catalog/categories";
 
 /** Dónde suele estar la etiqueta con el modelo de cada aparato */
-export const LABEL_TIPS: { name: string; tip: string }[] = [
+const LABEL_TIPS: { name: string; tip: string }[] = [
   { name: "Refrigerador", tip: "Dentro del compartimiento de alimentos, en la pared lateral o arriba; a veces atrás, abajo." },
   { name: "Lavadora", tip: "Bajo la tapa, en el marco; en carga frontal, alrededor de la puerta o atrás." },
   { name: "Estufa", tip: "Al abrir el cajón o la puerta del horno, en el marco; o en la parte trasera." },

@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { breakdown, REVIEWABLE_STATUSES } from "./rules";
 import type { ReviewSource } from "@/generated/prisma/client";
 
-export const REVIEWS_PER_PAGE = 10;
+const REVIEWS_PER_PAGE = 10;
 
 export async function reviewSummary(productId: string) {
   const rows = await db.review.findMany({ where: { productId, hidden: false }, select: { rating: true, videoUrl: true } });

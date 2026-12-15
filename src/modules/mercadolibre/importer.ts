@@ -21,7 +21,7 @@ interface MeliVariation {
   seller_custom_field?: string | null;
   picture_ids?: string[];
 }
-export interface MeliItemData {
+interface MeliItemData {
   id: string;
   title: string;
   price: number;

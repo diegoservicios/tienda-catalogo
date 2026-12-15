@@ -2,7 +2,7 @@ import { formatMXN } from "@/lib/format";
 
 export type QuoteLineInput = { sku: string; title: string; price: number; qty: number };
 
-export type QuoteMessageInput = {
+type QuoteMessageInput = {
   folio: string;
   name: string;
   phone: string;

@@ -26,7 +26,7 @@ export function aeConfig() {
 }
 
 /** Firma oficial. `apiPath` solo para APIs de sistema (p. ej. "/auth/token/create"). */
-export function signParams(params: Record<string, string>, secret: string, apiPath = "") {
+function signParams(params: Record<string, string>, secret: string, apiPath = "") {
   const base =
     apiPath +
     Object.keys(params)

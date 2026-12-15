@@ -3,7 +3,7 @@ import { inputCls } from "@/components/input-class";
 import { saveProductAction } from "@/modules/admin/actions";
 import { ORIGIN_LABEL, STATUS_LABEL } from "../ui";
 
-export interface ProductFormValues {
+interface ProductFormValues {
   id?: string;
   title?: string;
   slug?: string;

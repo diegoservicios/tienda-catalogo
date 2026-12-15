@@ -3,7 +3,7 @@
  * Columnas: sku, estrellas, texto, nombre, fecha. Encabezado opcional. Corre también en el navegador (vista previa).
  */
 
-export interface ReviewRow { sku: string; rating: number; body: string | null; authorName: string; reviewedAt: Date; externalId: string }
+interface ReviewRow { sku: string; rating: number; body: string | null; authorName: string; reviewedAt: Date; externalId: string }
 
 export const MAX_ROWS = 500;
 const DEFAULT_NAME = "Comprador de AliExpress";

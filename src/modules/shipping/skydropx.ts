@@ -193,7 +193,7 @@ export async function cancelShipment(id: string, reason: string) {
   return call<{ success?: boolean; status?: string }>("POST", `/api/v1/shipments/${encodeURIComponent(id)}/cancellations`, { reason, shipment_id: id });
 }
 
-export interface TrackEvent { status: string; description: string; location: string | null; date: Date }
+interface TrackEvent { status: string; description: string; location: string | null; date: Date }
 
 export async function tracking(trackingNumber: string, carrier: string): Promise<TrackEvent[]> {
   const qs = new URLSearchParams({ tracking_number: trackingNumber, carrier_name: carrier });

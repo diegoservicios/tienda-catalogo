@@ -13,7 +13,7 @@ export const getCompany = cache(async (): Promise<CompanySettings> => {
 });
 
 /** Envío provisional (hasta conectar Skydropx en la Etapa 9). Sin tarifa capturada, no se puede elegir envío. */
-export interface ShippingSettings {
+interface ShippingSettings {
   flatRate: number | null; // precio del envío estándar (IVA incluido)
   freeOver: number | null; // envío gratis a partir de este subtotal
   etaText: string | null; // ej. "3 a 6 días hábiles"
@@ -22,7 +22,7 @@ export interface ShippingSettings {
   reservationMinutes: number; // tiempo que se aparta el stock mientras se paga
 }
 
-export const DEFAULT_SHIPPING: ShippingSettings = {
+const DEFAULT_SHIPPING: ShippingSettings = {
   flatRate: null,
   freeOver: null,
   etaText: null,
@@ -65,7 +65,7 @@ export interface SkydropxSettings {
   printingFormat: "standard" | "thermal";
 }
 
-export const DEFAULT_SKYDROPX: SkydropxSettings = {
+const DEFAULT_SKYDROPX: SkydropxSettings = {
   enabled: false,
   origin: null,
   boxes: [], // vacío = DEFAULT_BOXES (ver withBoxes)
@@ -85,7 +85,7 @@ export const getSkydropxSettings = cache(async (): Promise<SkydropxSettings> => 
 });
 
 /** Configuraciones guardadas antes de los tipos de empaque: la caja estándar se vuelve un empaque más. */
-export function withBoxes(s: SkydropxSettings): SkydropxSettings {
+function withBoxes(s: SkydropxSettings): SkydropxSettings {
   if (Array.isArray(s.boxes) && s.boxes.length) return s;
   if (s.box) {
     const legacy: BoxType = { id: "estandar", name: "Caja estándar", ...s.box, emptyWeightG: s.packagingWeightG ?? 0, maxWeightG: 30000 };
@@ -95,12 +95,12 @@ export function withBoxes(s: SkydropxSettings): SkydropxSettings {
 }
 
 /** Reglas de precio para productos de AliExpress. Sin margen capturado no se importa. */
-export interface AliExpressSettings {
+interface AliExpressSettings {
   marginPercent: number | null; // sobre costo (producto + envío del proveedor)
   maxIncreasePercent: number; // si el costo sube más que esto, el producto se pausa
 }
 
-export const DEFAULT_ALIEXPRESS: AliExpressSettings = { marginPercent: null, maxIncreasePercent: 10 };
+const DEFAULT_ALIEXPRESS: AliExpressSettings = { marginPercent: null, maxIncreasePercent: 10 };
 
 export const getAliExpressSettings = cache(async (): Promise<AliExpressSettings> => {
   const row = await db.setting.findUnique({ where: { key: "aliexpress" } });

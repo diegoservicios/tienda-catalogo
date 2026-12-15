@@ -137,7 +137,7 @@ export async function importProduct(opts: { productId: string; skuIds: string[];
   return { productId: product.id, created: true };
 }
 
-export interface RepriceRow { variantId: string; sku: string; title: string; price: number; newPrice: number; shippingCost: number }
+interface RepriceRow { variantId: string; sku: string; title: string; price: number; newPrice: number; shippingCost: number }
 
 /**
  * Productos importados cuando el envío iba dentro del precio: precio nuevo = producto × (1 + margen).
@@ -160,7 +160,7 @@ export async function repricePlan(): Promise<RepriceRow[]> {
   return rows;
 }
 
-export interface SyncChange { product: string; sku: string; change: string }
+interface SyncChange { product: string; sku: string; change: string }
 
 /**
  * Revisa en AliExpress existencia y costo de todo lo importado.

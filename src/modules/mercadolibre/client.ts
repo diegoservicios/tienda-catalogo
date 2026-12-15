@@ -23,7 +23,7 @@ export function meliConfig() {
   return { clientId, clientSecret, redirectUri };
 }
 
-export const b64url = (b: Buffer) => b.toString("base64url");
+const b64url = (b: Buffer) => b.toString("base64url");
 
 /** state + code_verifier para el inicio del flujo; se guardan en una cookie httpOnly */
 export function newAuthRequest() {

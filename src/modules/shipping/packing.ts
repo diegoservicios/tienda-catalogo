@@ -29,7 +29,7 @@ export interface PackItem {
   dims: [number, number, number] | null; // cm, en cualquier orden
 }
 
-export interface PlannedParcel {
+interface PlannedParcel {
   box: string;
   length: number;
   width: number;

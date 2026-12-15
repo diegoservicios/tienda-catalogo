@@ -19,7 +19,7 @@ export function mpConfigured() {
 }
 
 /** URL pública de la tienda (back_urls / notification_url) */
-export function appUrl() {
+function appUrl() {
   return (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
 }
 
@@ -46,7 +46,7 @@ async function mp<T>(path: string, init: RequestInit & { idempotencyKey?: string
   return json as T;
 }
 
-export interface PreferenceInput {
+interface PreferenceInput {
   orderId: string;
   orderNumber: string;
   email: string;

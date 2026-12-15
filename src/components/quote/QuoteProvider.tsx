@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 /** Una línea por SKU. Admite piezas agotadas: la existencia se confirma por WhatsApp. */
-export interface QuoteLine {
+interface QuoteLine {
   sku: string;
   slug: string;
   title: string;

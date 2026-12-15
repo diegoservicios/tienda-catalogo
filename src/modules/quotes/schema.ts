@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { QuoteLineInput } from "./message";
 
-export const MAX_QUOTE_LINES = 30;
-export const MAX_QUOTE_QTY = 99;
+const MAX_QUOTE_LINES = 30;
+const MAX_QUOTE_QTY = 99;
 
 const optionalText = (max: number) =>
   z.string().trim().max(max).optional().transform((v) => v || undefined);
@@ -45,7 +45,7 @@ export function pickAvailableLines(
 }
 
 export const QUOTE_STATUSES = ["NEW", "ANSWERED", "WON", "LOST"] as const;
-export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
+type QuoteStatus = (typeof QUOTE_STATUSES)[number];
 export const QUOTE_STATUS_LABEL: Record<QuoteStatus, string> = {
   NEW: "Nueva",
   ANSWERED: "Respondida",

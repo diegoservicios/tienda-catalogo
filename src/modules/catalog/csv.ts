@@ -20,7 +20,7 @@ export const CSV_COLUMNS = [
   "fotos",
 ] as const;
 
-export type CsvColumn = (typeof CSV_COLUMNS)[number];
+type CsvColumn = (typeof CSV_COLUMNS)[number];
 export type CsvRow = Partial<Record<CsvColumn, string>>;
 
 export function parseCsv(text: string): { header: string[]; rows: string[][] } {

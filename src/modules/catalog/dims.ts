@@ -4,7 +4,7 @@
  * el panel los marca como "Estimado" para revisarlos.
  */
 
-export interface Dims { weightG: number; lengthCm: number; widthCm: number; heightCm: number }
+interface Dims { weightG: number; lengthCm: number; widthCm: number; heightCm: number }
 
 const d = (weightG: number, l: number, w: number, h: number): Dims => ({ weightG, lengthCm: l, widthCm: w, heightCm: h });
 

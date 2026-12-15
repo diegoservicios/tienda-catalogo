@@ -4,7 +4,7 @@
  * Sin dependencias del servidor para poder probarlo.
  */
 
-export interface AeShipLine {
+interface AeShipLine {
   qty: number;
   shippingCost: number; // por pieza, MXN
   marginPercent: number | null;

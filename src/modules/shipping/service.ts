@@ -27,7 +27,7 @@ export async function skydropxReady(s?: SkydropxSettings) {
 
 // ───────────── Paquete ─────────────
 
-export interface ParcelItem { title: string; categorySlug?: string | null; qty: number; weightG: number | null; lengthCm: unknown; widthCm: unknown; heightCm: unknown }
+interface ParcelItem { title: string; categorySlug?: string | null; qty: number; weightG: number | null; lengthCm: unknown; widthCm: unknown; heightCm: unknown }
 
 /** Paquetes del pedido: el empaque más chico donde cabe todo (o varios si no cabe en uno). */
 export function buildParcels(items: ParcelItem[], s: Pick<SkydropxSettings, "boxes" | "defaultItemWeightG">): sky.Parcel[] {
@@ -53,7 +53,7 @@ export function packagesInQuote(parcel: unknown): number | null {
   return parcel && typeof parcel === "object" ? 1 : null;
 }
 
-export const cartHash = (lines: { sku: string; qty: number }[]) => {
+const cartHash = (lines: { sku: string; qty: number }[]) => {
   const m = new Map<string, number>();
   for (const l of lines) m.set(l.sku, (m.get(l.sku) ?? 0) + l.qty);
   return createHash("sha256").update([...m].sort(([a], [b]) => a.localeCompare(b)).map(([s, q]) => `${s}:${q}`).join("|")).digest("hex");
@@ -67,7 +67,7 @@ const originArea = (s: SkydropxSettings): sky.SkyArea => ({ postalCode: s.origin
 
 // ───────────── Checkout ─────────────
 
-export interface StoredRate { id: string; carrierCode: string; carrier: string; service: string; serviceCode: string; cost: number; price: number; days: number | null }
+interface StoredRate { id: string; carrierCode: string; carrier: string; service: string; serviceCode: string; cost: number; price: number; days: number | null }
 export interface PublicRate { id: string; carrier: string; service: string; days: number | null; price: number }
 
 export async function quoteCheckout(input: { userId: string; addressId: string; lines: { sku: string; qty: number }[] }): Promise<{ none: true } | { quoteId: string; rates: PublicRate[] }> {
@@ -286,7 +286,7 @@ async function applyStatus(shipmentId: string, fulfillmentId: string, status: st
 }
 
 /** Estado del pedido según sus paquetes (no retrocede ni toca pedidos cerrados) */
-export async function syncOrderFromFulfillments(orderId: string) {
+async function syncOrderFromFulfillments(orderId: string) {
   const o = await db.order.findUniqueOrThrow({ where: { id: orderId }, include: { fulfillments: true } });
   if (!["PAID", "PROCESSING", "PARTIALLY_SHIPPED", "SHIPPED"].includes(o.status)) return;
   const active = o.fulfillments.filter((f) => f.status !== "CANCELLED");

@@ -35,7 +35,7 @@ export function parseProductId(input: string): string | null {
   return m?.[1] ?? null;
 }
 
-export interface AeSku {
+interface AeSku {
   skuId: string;
   skuAttr: string; // se usa al crear el pedido
   title: string; // "Color: Negro / Tamaño: L"
@@ -130,7 +130,7 @@ export async function getShipping(productId: string, skuId: string, quantity = 1
     .sort((a, b) => Number(b.tracking) - Number(a.tracking) || a.fee - b.fee);
 }
 
-export interface PlaceOrderInput {
+interface PlaceOrderInput {
   outOrderId: string; // idempotencia: AliExpress rechaza un segundo pedido con el mismo id
   address: { fullName: string; phone: string; street: string; street2?: string; city: string; state: string; zip: string };
   items: { productId: string; skuAttr: string; quantity: number; logistics?: string }[];
@@ -173,7 +173,7 @@ export async function placeOrder(p: PlaceOrderInput): Promise<string[]> {
   return out;
 }
 
-export interface AeOrderStatus {
+interface AeOrderStatus {
   orderStatus: string; // PLACE_ORDER_SUCCESS, WAIT_SELLER_SEND_GOODS, ..., FINISH, IN_CANCEL
   logisticsStatus: string;
   amount: number | null;
@@ -194,7 +194,7 @@ export async function getOrder(orderId: string): Promise<AeOrderStatus> {
   };
 }
 
-export interface AeTracking {
+interface AeTracking {
   number: string;
   carrier: string;
   website?: string;

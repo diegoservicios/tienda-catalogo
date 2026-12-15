@@ -77,12 +77,3 @@ export function getCategory(slug: string): Category | undefined {
   return CATEGORIES.find((c) => c.slug === slug);
 }
 
-/** Convierte un "sector" de SmartSelling/ML en una categoría de la tienda */
-export function categoryFromSector(sector: string): CategoryKey | undefined {
-  const s = sector
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .trim()
-    .toLowerCase();
-  return CATEGORIES.find((c) => c.aliases.includes(s))?.slug;
-}

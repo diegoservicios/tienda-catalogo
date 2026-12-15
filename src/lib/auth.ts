@@ -42,7 +42,7 @@ export async function destroySession() {
   jar.delete(COOKIE);
 }
 
-export type CurrentUser = { id: string; email: string; name: string | null; role: Role };
+type CurrentUser = { id: string; email: string; name: string | null; role: Role };
 
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const token = (await cookies()).get(COOKIE)?.value;

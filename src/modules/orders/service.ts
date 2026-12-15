@@ -24,7 +24,7 @@ function orderNumber() {
   return `SE-${ymd}-${randomBytes(3).toString("hex").toUpperCase()}`;
 }
 
-export interface CheckoutInput {
+interface CheckoutInput {
   userId: string;
   email: string;
   name: string;
@@ -36,7 +36,7 @@ export interface CheckoutInput {
   idempotencyKey: string;
 }
 
-export async function quoteShipping(method: "flat" | "pickup", subtotal: number) {
+async function quoteShipping(method: "flat" | "pickup", subtotal: number) {
   const s = await getShipping();
   if (method === "pickup") {
     if (!s.pickupEnabled) throw new CheckoutError("Recoger en tienda no está disponible.");
@@ -281,7 +281,7 @@ const MAP: Record<string, PaymentStatus> = {
 };
 
 /** Registra un pago consultado A Mercado Pago (nunca datos del navegador) y actualiza el pedido */
-export async function applyPayment(p: MpPayment): Promise<"approved" | "pending" | "failed" | "ignored"> {
+async function applyPayment(p: MpPayment): Promise<"approved" | "pending" | "failed" | "ignored"> {
   if (!p.external_reference) return "ignored";
   const order = await db.order.findUnique({ where: { id: p.external_reference } });
   if (!order) return "ignored";

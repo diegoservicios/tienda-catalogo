@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ProductOrigin } from "@/modules/catalog/types";
 
 /** Una línea por SKU (cada variante es una línea distinta) */
-export interface CartLine {
+interface CartLine {
   sku: string;
   slug: string;
   title: string;
