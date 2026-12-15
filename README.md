@@ -11,7 +11,7 @@ Tienda de refacciones para electrodomésticos: inventario propio (envío con Sky
 ```powershell
 npm install            # también genera el cliente de Prisma
 npm run db:dev         # inicia PostgreSQL local (Prisma dev) en segundo plano
-npm run db:migrate     # crea las tablas
+npm run db:deploy      # crea las tablas (aplica prisma/migrations)
 npm run db:seed        # categorías, almacén, productos de muestra y admin
 npm run dev            # http://localhost:3000
 ```
@@ -30,7 +30,7 @@ npm run dev            # http://localhost:3000
    - **PKCE:** actívalo.
    - **Permisos / scopes:** solo **lectura** (Usuarios y Publicaciones/Items). No hace falta escritura.
    - **Notificaciones:** déjalas vacías (no sincronizamos).
-3. Al guardar verás **App ID** y **Client Secret**. Pégalos en `tienda/.env.local`:
+3. Al guardar verás **App ID** y **Client Secret**. Pégalos en `.env.local`:
    ```
    MELI_CLIENT_ID=App ID
    MELI_CLIENT_SECRET=Client Secret
@@ -136,7 +136,7 @@ npx tsc --noEmit     # tipos
 npm run build        # compila como en Vercel
 ```
 
-**Actualizar librerías** — las versiones están fijas en `package.json` (con `^`: solo reciben arreglos compatibles). Para subir de versión mayor (p. ej. Next.js 17), hazlo a propósito en una rama: `npm install next@17`, corre las tres comprobaciones de arriba, revisa la tienda en local y luego publica.
+**Actualizar librerías** — `package-lock.json` guarda las versiones exactas probadas; Vercel instala esas mismas. `package.json` usa `^` (permite arreglos y versiones menores solo cuando alguien corre `npm install`/`npm update`). Para subir de versión mayor (p. ej. Next.js 17), hazlo a propósito en una rama: `npm install next@17`, corre las tres comprobaciones de arriba, revisa la tienda en local y luego publica.
 
 **Cambiar la base de datos**
 1. Edita `prisma/schema.prisma`.

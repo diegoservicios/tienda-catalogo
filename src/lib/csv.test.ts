@@ -25,4 +25,7 @@ describe("parseCsv del catálogo", () => {
   it("normaliza encabezados con acentos y separa filas", () => {
     expect(parseCsv("SKU;Título;Precio\nA1;Relay;99")).toEqual({ header: ["sku", "titulo", "precio"], rows: [["A1", "Relay", "99"]] });
   });
+  it("también acepta lo pegado de una hoja de cálculo (tabuladores)", () => {
+    expect(parseCsv("sku\tprecio\nA1\t99")).toEqual({ header: ["sku", "precio"], rows: [["A1", "99"]] });
+  });
 });
