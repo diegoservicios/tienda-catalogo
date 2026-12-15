@@ -29,6 +29,7 @@ model User {
   carts        Cart[]
   auditLogs    AuditLog[]
   sessions     Session[]
+  reviews      Review[]
   isActive     Boolean       @default(true)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
@@ -132,6 +133,9 @@ model Product {
   attributes   ProductAttribute[]
   compatible   CompatibleModel[]
   variants     Variant[]
+  reviews      Review[]
+  ratingAvg    Decimal?           @db.Decimal(3, 2) // promedio de reseñas visibles
+  ratingCount  Int                @default(0)
   createdAt    DateTime           @default(now())
   updatedAt    DateTime           @updatedAt
 
@@ -374,6 +378,7 @@ model OrderItem {
   fulfillmentOrderId String?
   fulfillment        FulfillmentOrder? @relation(fields: [fulfillmentOrderId], references: [id])
   returnItems        ReturnItem[]
+  review             Review?
 }
 
 enum PaymentStatus {
@@ -651,4 +656,35 @@ model QuoteRequestItem {
   title   String
   price   Decimal      @db.Decimal(12, 2)
   qty     Int
+}
+
+// ───────────── Reseñas ─────────────
+enum ReviewSource {
+  STORE
+  MERCADOLIBRE
+  ALIEXPRESS
+}
+
+/// Reseña de un producto. Las de la tienda las publica el cliente al instante (sólo con pedido entregado);
+/// las de Mercado Libre y AliExpress se importan y SIEMPRE se muestran con su origen.
+model Review {
+  id          String       @id @default(cuid())
+  productId   String
+  product     Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  source      ReviewSource
+  rating      Int // 1 a 5
+  body        String?
+  authorName  String
+  videoUrl    String?
+  userId      String?
+  user        User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  orderItemId String?      @unique // una reseña por artículo comprado
+  orderItem   OrderItem?   @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  externalId  String? // id de la reseña en Mercado Libre / AliExpress
+  hidden      Boolean      @default(false) // ocultada desde el panel
+  reviewedAt  DateTime     @default(now()) // fecha original de la reseña
+  createdAt   DateTime     @default(now())
+
+  @@unique([source, externalId])
+  @@index([productId, hidden, reviewedAt])
 }

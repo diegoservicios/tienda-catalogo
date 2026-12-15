@@ -16,7 +16,7 @@ export default async function MisPedidos() {
   const orders = await db.order.findMany({
     where: { userId: me.id },
     include: {
-      items: true,
+      items: { include: { review: { select: { id: true } }, variant: { select: { product: { select: { slug: true } } } } } },
       payments: { orderBy: { createdAt: "desc" }, take: 1 },
       fulfillments: { include: { shipments: { include: { carrier: true } } } },
     },
@@ -44,7 +44,17 @@ export default async function MisPedidos() {
             <p className="text-lg font-bold tabular-nums">{formatMXN(Number(o.total))}</p>
           </header>
           <ul className="mt-3 text-sm">
-            {o.items.map((i) => <li key={i.id}>{i.quantity} × {i.titleSnapshot}</li>)}
+            {o.items.map((i) => (
+              <li key={i.id} className="flex flex-wrap items-center justify-between gap-2">
+                <span>{i.quantity} × {i.titleSnapshot}</span>
+                {(o.status === "DELIVERED" || o.status === "COMPLETED") &&
+                  (i.review ? (
+                    <span className="text-xs text-muted">Ya la reseñaste</span>
+                  ) : (
+                    <Link href={`/producto/${i.variant.product.slug}/resena`} className="text-xs font-semibold text-sky-brand hover:underline">★ Dejar reseña</Link>
+                  ))}
+              </li>
+            ))}
           </ul>
           {o.status !== "PENDING_PAYMENT" && o.status !== "CANCELLED" && o.fulfillments.length > 0 && (
             <div className="mt-4 space-y-2">

@@ -30,6 +30,7 @@ export interface ProductVariant {
 }
 
 export interface Product {
+  id: string;
   slug: string;
   /** Variantes activas; sku/price/stock de abajo corresponden a la variante por defecto */
   variants: ProductVariant[];
@@ -48,6 +49,9 @@ export interface Product {
   featured?: boolean;
   /** Para AliExpress: rango de días de entrega del proveedor */
   supplierEtaDays?: [number, number];
+  /** Reseñas visibles: promedio (1–5) y cuántas */
+  ratingAvg?: number;
+  ratingCount: number;
 }
 
 export interface ProductFilters {

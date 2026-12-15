@@ -84,3 +84,43 @@ export async function deleteImage(url: string) {
   const file = localPathFor(url);
   if (file) await unlink(file).catch(() => {});
 }
+
+// ───────────── Videos de reseñas (Cloudinary) ─────────────
+// El video va directo del navegador a Cloudinary (Vercel no acepta cuerpos de más de ~4.5 MB).
+// El servidor sólo firma la subida y después comprueba el archivo con la API de Cloudinary.
+
+export const cloudinaryReady = () => !!process.env.CLOUDINARY_URL;
+export const cloudinaryCloudName = () => cloudinaryConfig()?.cloudName ?? null;
+
+/** Parámetros firmados para que el navegador suba UN video a la carpeta indicada (válidos ~1 h). */
+export function signVideoUpload(folder: string, allowedFormats: readonly string[]) {
+  const cfg = cloudinaryConfig();
+  if (!cfg) return null;
+  const timestamp = Math.floor(Date.now() / 1000);
+  const params = { allowed_formats: allowedFormats.join(","), folder, timestamp: String(timestamp) };
+  const toSign = Object.entries(params).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("&");
+  const signature = createHash("sha1").update(toSign + cfg.apiSecret).digest("hex");
+  return { cloudName: cfg.cloudName, apiKey: cfg.apiKey, uploadUrl: `https://api.cloudinary.com/v1_1/${cfg.cloudName}/video/upload`, signature, ...params };
+}
+
+/** Comprueba que el video exista en nuestra cuenta y no pase el límite; si lo pasa, lo borra. */
+export async function verifyVideo(publicId: string, maxBytes: number): Promise<{ ok: true } | { ok: false; error: string }> {
+  const cfg = cloudinaryConfig();
+  if (!cfg) return { ok: false, error: "La subida de videos no está activa." };
+  const auth = `Basic ${Buffer.from(`${cfg.apiKey}:${cfg.apiSecret}`).toString("base64")}`;
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/resources/video/upload/${publicId.split("/").map(encodeURIComponent).join("/")}`, { headers: { Authorization: auth }, cache: "no-store" });
+  if (!res.ok) return { ok: false, error: "No encontramos tu video. Vuelve a subirlo." };
+  const j = (await res.json()) as { bytes?: number };
+  if ((j.bytes ?? 0) > maxBytes) {
+    const timestamp = Math.floor(Date.now() / 1000);
+    const signature = createHash("sha1").update(`public_id=${publicId}&timestamp=${timestamp}${cfg.apiSecret}`).digest("hex");
+    const form = new FormData();
+    form.append("public_id", publicId);
+    form.append("timestamp", String(timestamp));
+    form.append("api_key", cfg.apiKey);
+    form.append("signature", signature);
+    await fetch(`https://api.cloudinary.com/v1_1/${cfg.cloudName}/video/destroy`, { method: "POST", body: form }).catch(() => {});
+    return { ok: false, error: `El video pasa de ${Math.round(maxBytes / 1024 / 1024)} MB.` };
+  }
+  return { ok: true };
+}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Stars } from "./reviews/Stars";
 import type { Product } from "@/modules/catalog/types";
 import { formatMXN } from "@/lib/format";
 import { ProductImage } from "./ProductImage";
@@ -28,6 +29,11 @@ export function ProductCard({ product }: { product: Product }) {
         <Link href={`/producto/${product.slug}`} className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-navy-900 group-hover:text-navy-600">
           {product.title}
         </Link>
+        {product.ratingCount > 0 && product.ratingAvg != null && (
+          <Link href={`/producto/${product.slug}#resenas`} className="flex items-center gap-1 text-xs text-muted">
+            <Stars value={product.ratingAvg} size="size-3.5" /> <span className="tabular-nums">({product.ratingCount})</span>
+          </Link>
+        )}
         <div className="mt-auto space-y-2">
           <div className="flex items-baseline gap-2">
             <span className="text-xl font-bold tabular-nums text-navy-900">

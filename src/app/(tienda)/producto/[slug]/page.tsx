@@ -8,6 +8,8 @@ import { formatMXN } from "@/lib/format";
 import { ProductImage } from "@/components/ProductImage";
 import { ProductCard } from "@/components/ProductCard";
 import { PurchaseBox } from "@/components/PurchaseBox";
+import { ReviewsSection } from "@/components/reviews/ReviewsSection";
+import { Stars } from "@/components/reviews/Stars";
 
 type Params = Promise<{ slug: string }>;
 
@@ -16,8 +18,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return p ? { title: p.title, description: `${p.title}. SKU ${p.sku}. ${formatMXN(p.price)} IVA incluido.` } : {};
 }
 
-export default async function ProductPage({ params }: { params: Params }) {
+export default async function ProductPage({ params, searchParams }: { params: Params; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const product = await getProduct((await params).slug);
+  const sp = await searchParams;
   if (!product) notFound();
   const [related, cat] = [await getRelated(product), getCategory(product.category)];
 
@@ -44,6 +47,12 @@ export default async function ProductPage({ params }: { params: Params }) {
         <div>
           <p className="text-sm font-medium uppercase tracking-wide text-muted">{product.brand ?? "Refacción"}</p>
           <h1 className="mt-1 font-display text-4xl font-bold leading-tight">{product.title}</h1>
+          {product.ratingCount > 0 && product.ratingAvg != null && (
+            <a href="#resenas" className="mt-2 inline-flex items-center gap-2 text-sm hover:underline">
+              <Stars value={product.ratingAvg} /> <strong className="tabular-nums">{product.ratingAvg.toFixed(1)}</strong>
+              <span className="text-muted">({product.ratingCount} reseña{product.ratingCount === 1 ? "" : "s"})</span>
+            </a>
+          )}
           <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
             <div><dt className="inline text-muted">SKU: </dt><dd className="inline font-semibold">{product.sku}</dd></div>
             {product.partNumbers.length > 0 && (
@@ -87,6 +96,14 @@ export default async function ProductPage({ params }: { params: Params }) {
           )}
         </div>
       </section>
+
+      <ReviewsSection
+        productId={product.id}
+        slug={product.slug}
+        page={Number(sp.resenas) || 1}
+        videoOnly={sp.video === "1"}
+        thanks={sp.gracias === "1"}
+      />
 
       {related.length > 0 && (
         <section className="mt-14">

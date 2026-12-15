@@ -45,6 +45,7 @@ const loadAll = cache(async (): Promise<Product[]> => {
       const v = r.variants.find((x) => x.sku === def.sku)!;
       const offer = v.supplierOffers[0];
       return {
+        id: r.id,
         slug: r.slug,
         variants,
         sku: v.sku,
@@ -61,6 +62,8 @@ const loadAll = cache(async (): Promise<Product[]> => {
         images: r.images.map((i) => i.url),
         featured: r.featured,
         supplierEtaDays: offer?.estDaysMin && offer?.estDaysMax ? [offer.estDaysMin, offer.estDaysMax] : undefined,
+        ratingAvg: r.ratingAvg != null ? Number(r.ratingAvg) : undefined,
+        ratingCount: r.ratingCount,
       } satisfies Product;
     });
 });

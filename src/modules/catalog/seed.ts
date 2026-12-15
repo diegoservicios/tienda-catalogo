@@ -8,7 +8,7 @@ import type { Product } from "./types";
  * y entonces este archivo se elimina y el catálogo sale de la base de datos.
  * Las descripciones y los modelos compatibles quedan vacíos a propósito: no se inventan.
  */
-export const SEED_PRODUCTS: Omit<Product, "variants">[] = [
+export const SEED_PRODUCTS: Omit<Product, "variants" | "id" | "ratingCount" | "ratingAvg">[] = [
   { slug: "relay-302wp-1ah-c-m02-12v-17a-hmic63", sku: "HMIC63", title: "Relay 302WP-1AH-C-M02 12V 17A", category: "microondas", partNumbers: ["302WP-1AH-C-M02"], compatibleModels: [], price: 1490, stock: 1, origin: "MERCADOLIBRE", images: [], featured: true },
   { slug: "modulo-ignicion-calentador-calorex-estu326", sku: "ESTU326", title: "Módulo de ignición para calentador Calorex", brand: "Calorex", category: "calefaccion", partNumbers: [], compatibleModels: [], price: 450, stock: 0, origin: "MERCADOLIBRE", images: [] },
   { slug: "capacitor-doble-5-5-uf-cbb61-vent86", sku: "VENT86", title: "Capacitor doble 5 + 5 µF CBB61", category: "ventiladores", partNumbers: ["CBB61"], compatibleModels: [], price: 95, stock: 0, origin: "MERCADOLIBRE", images: [] },
