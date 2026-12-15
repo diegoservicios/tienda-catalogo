@@ -23,6 +23,8 @@ interface CartCtx {
   setQty: (sku: string, qty: number) => void;
   remove: (sku: string) => void;
   clear: () => void;
+  /** Borra el carrito guardado en el navegador sin cambiar lo que se ve (al irse a pagar a Mercado Pago) */
+  forgetSaved: () => void;
 }
 
 const Ctx = createContext<CartCtx | null>(null);
@@ -65,6 +67,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const remove = useCallback((sku: string) => setLines((prev) => prev.filter((l) => l.sku !== sku)), []);
   const clear = useCallback(() => setLines([]), []);
+  const forgetSaved = useCallback(() => {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {}
+  }, []);
 
   const value = useMemo(
     () => ({
@@ -76,8 +83,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       setQty,
       remove,
       clear,
+      forgetSaved,
     }),
-    [lines, ready, add, setQty, remove, clear],
+    [lines, ready, add, setQty, remove, clear, forgetSaved],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
