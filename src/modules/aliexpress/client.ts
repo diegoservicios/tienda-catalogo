@@ -17,9 +17,10 @@ const AUTHORIZE = "https://api-sg.aliexpress.com/oauth/authorize";
 const PROVIDER = "aliexpress";
 
 export function aeConfig() {
-  const appKey = process.env.ALIEXPRESS_APP_KEY;
-  const appSecret = process.env.ALIEXPRESS_APP_SECRET;
-  const redirectUri = process.env.ALIEXPRESS_REDIRECT_URI;
+  // trim: al pegar en Vercel a veces se cuela un salto de línea y AliExpress no reconoce la app
+  const appKey = process.env.ALIEXPRESS_APP_KEY?.trim();
+  const appSecret = process.env.ALIEXPRESS_APP_SECRET?.trim();
+  const redirectUri = process.env.ALIEXPRESS_REDIRECT_URI?.trim();
   if (!appKey || !appSecret || !redirectUri) return null;
   return { appKey, appSecret, redirectUri };
 }
