@@ -165,6 +165,12 @@ model CompatibleModel {
   @@index([model])
 }
 
+enum DimsSource {
+  ESTIMATED
+  MERCADOLIBRE
+  MANUAL
+}
+
 model Variant {
   id              String              @id @default(cuid())
   productId       String
@@ -179,6 +185,7 @@ model Variant {
   lengthCm        Decimal?            @db.Decimal(8, 2)
   widthCm         Decimal?            @db.Decimal(8, 2)
   heightCm        Decimal?            @db.Decimal(8, 2)
+  dimsSource      DimsSource? // de dónde salieron peso y medidas
   isActive        Boolean             @default(true)
   inventory       InventoryLevel[]
   movements       InventoryMovement[]

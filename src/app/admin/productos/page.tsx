@@ -36,6 +36,9 @@ export default async function AdminProductos({ searchParams }: { searchParams: S
   return (
     <>
       <PageTitle title="Productos">
+        <Link href="/admin/productos/medidas" className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold hover:bg-surface">
+          Pesos y medidas
+        </Link>
         <Link href="/admin/productos/importar" className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold hover:bg-surface">
           <FileSpreadsheet className="size-4" /> Importar / exportar
         </Link>
