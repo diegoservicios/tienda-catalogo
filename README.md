@@ -1,26 +1,11 @@
 # Servicios Especializados: tienda online
 
-Tienda híbrida de refacciones (inventario propio + AliExpress), con el contenido importado de Mercado Libre.
-El plan completo está en `../PLAN_TECNICO_ETAPA2.md`.
+Tienda de refacciones para electrodomésticos: inventario propio (envío con Skydropx) y productos de AliExpress (envío internacional aparte), con fotos y descripciones importadas de Mercado Libre. En producción: Vercel + Neon (PostgreSQL).
 
-## Estado
-
-| Etapa | Estado |
-|---|---|
-| 3 · Frontend | ✅ Inicio, catálogo con filtros, búsqueda por SKU / no. de parte, ficha, carrito agrupado por origen |
-| 4 · Panel y cuentas | ✅ Base de datos, login seguro, roles, panel (dashboard, productos, inventario con bitácora, pedidos, mensajes, integraciones, configuración), cuenta del cliente (pedidos, direcciones, contraseña), formulario de contacto |
-| 5 · Catálogo | ✅ Fotos (subir, ordenar, portada; Cloudinary o local), variantes con selector en la ficha, importar/exportar CSV con vista previa. Falta solo conectar la cuenta de Cloudinary |
-| 6 · Pagos | ✅ Checkout con apartado de mercancía, Mercado Pago (Checkout Pro + avisos firmados), pedidos divididos por origen, detalle en panel y cuenta. Faltan tus credenciales de Mercado Pago y la tarifa de envío |
-| 7 · Importar de ML | ✅ Construido y probado con datos de ejemplo (panel → Mercado Libre). Falta conectar tu cuenta |
-| 8 · AliExpress | ✅ Importar por enlace (costo real + envío a México, margen configurable), existencia y costo revisados al cobrar, pedido al proveedor desde el panel y rastreo. Falta tu app aprobada en AliExpress |
-| 9 · Envíos | ✅ Skydropx: tarifas reales en el checkout según C.P., guía desde el pedido, etiqueta PDF, rastreo (webhook + cron). Faltan tus credenciales |
-| 11 · Reseñas y empaques | ✅ Reseñas con estrellas, comentario y video (se publican solas; el panel solo oculta), importar de Mercado Libre y pegar de AliExpress. Empaques Skydropx por volumen y peso, pesos estimados por pieza, envío de AliExpress cobrado aparte. Falta Cloudinary para los videos |
-| 10 · Producción | Vercel + Neon + dominio de HostGator |
-
-El catálogo tiene **20 artículos reales copiados de SmartSelling el 9-dic-2026**; las existencias son las de ese día.
+**Qué incluye:** catálogo con búsqueda por número de parte y por aparato, carrito, pago con Mercado Pago, envíos Skydropx con empaques calculados por volumen y peso, dropshipping de AliExpress, reseñas con video, cotización por WhatsApp, asistente de ayuda, cuenta del cliente y panel administrativo.
 
 ## Requisitos
-- Node.js 22+ y Git
+- Node.js 26 (la misma versión que usa Vercel) y Git
 
 ## Primera vez en tu computadora
 ```powershell
@@ -102,7 +87,6 @@ Cómo funciona:
 - **Surtir**: en el pedido pagado, el paquete de AliExpress muestra "Crear pedido en AliExpress" (con casilla de confirmación). El pedido se crea **sin pagar**: lo pagas tú en tu cuenta de AliExpress. Luego "Consultar estado y rastreo" trae la guía y el cliente la ve en su cuenta.
 - Si prefieres comprar a mano, registra el número de pedido de AliExpress en el mismo lugar.
 
-> Migraciones: la BD local de `prisma dev` usa la base `template1`, así que `prisma migrate dev` falla al crear su base temporal. Genera la migración con `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` y aplícala con `prisma migrate deploy`. En Neon (producción) no pasa.
 
 ## Reseñas
 
@@ -120,11 +104,44 @@ Cómo funciona:
 - Bitácora (`AuditLog`) de cambios de productos, inventario y configuración; cada ajuste de stock deja un `InventoryMovement`
 - Credenciales de integraciones solo en variables de entorno del servidor
 
-## Estructura
+## Mapa del código
+
 ```
-prisma/schema.prisma, migrations/, seed.ts
-src/app/(tienda)/   tienda pública, ingresar, registro, cuenta
-src/app/admin/      panel administrativo
-src/modules/        catalog · auth · admin · account · contact (acciones del servidor)
-src/lib/            db, auth (sesiones/roles), password, settings, format
+prisma/schema.prisma         modelo de datos (una sola fuente de verdad)
+prisma/migrations/           cambios a la base de datos, en orden
+src/app/(tienda)/            páginas públicas: inicio, catálogo, ficha, carrito, checkout, cuenta
+src/app/admin/               panel (una carpeta por sección del menú)
+src/app/api/                 webhooks (Mercado Pago, Skydropx) y tareas programadas (cron)
+src/components/              piezas visuales compartidas (tarjetas, carrito, reseñas, ayuda)
+src/lib/                     base de datos, sesiones, configuración, archivos (Cloudinary), CSV
+src/modules/<tema>/          la lógica de cada tema; las acciones del panel/tienda viven en actions.ts
+  catalog/                   productos, búsqueda, categorías, pesos y medidas estimados
+  orders/                    checkout.ts (crear pedido) · stock.ts (apartados) · payments.ts (Mercado Pago)
+  shipping/                  parcels.ts (cajas) · quote.ts (cotizar en checkout) · guides.ts (guías y rastreo)
+  aliexpress/  mercadolibre/ conexión, importación y surtido con cada plataforma
+  reviews/  quotes/  support/  reseñas · cotización por WhatsApp · asistente de ayuda
 ```
+
+Reglas de la casa:
+- El servidor es la única fuente de precios, existencias y costos de envío; el navegador solo manda qué eligió el cliente.
+- Las credenciales viven solo en variables de entorno (Vercel → Settings → Environment Variables), nunca en el código ni en el chat.
+- Archivos con `"use server"` solo exportan funciones async; lo que se comparte con el navegador va en archivos sin dependencias del servidor.
+
+## Mantenimiento
+
+**Pruebas** — antes de publicar cualquier cambio:
+```bash
+npx vitest run       # pruebas automáticas
+npx tsc --noEmit     # tipos
+npm run build        # compila como en Vercel
+```
+
+**Actualizar librerías** — las versiones están fijas en `package.json` (con `^`: solo reciben arreglos compatibles). Para subir de versión mayor (p. ej. Next.js 17), hazlo a propósito en una rama: `npm install next@17`, corre las tres comprobaciones de arriba, revisa la tienda en local y luego publica.
+
+**Cambiar la base de datos**
+1. Edita `prisma/schema.prisma`.
+2. Genera el SQL: `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` y guárdalo en `prisma/migrations/<fecha>_<nombre>/migration.sql` (en local `prisma migrate dev` falla porque `prisma dev` usa la base `template1`).
+3. `npx prisma migrate deploy` (local) y `npx prisma generate`.
+4. En producción no hay que hacer nada: al publicar, Vercel corre `prisma migrate deploy` antes de compilar (script `vercel-build`, solo en producción). Si una migración falla, el despliegue se detiene y la tienda anterior sigue en línea. Haz migraciones que solo agreguen (columnas con valor por defecto, tablas nuevas) para que la versión anterior siga funcionando mientras se publica.
+
+**Publicar** — sube a la rama `main` de GitHub; Vercel compila y publica solo. Revisa el despliegue en vercel.com → proyecto `tienda-catalogo` → Deployments. Para regresar a la versión anterior: en ese despliegue, "Instant Rollback" (no deshace migraciones de la base de datos; por eso conviene que solo agreguen).
