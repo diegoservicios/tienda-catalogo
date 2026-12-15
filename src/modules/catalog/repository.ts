@@ -3,6 +3,7 @@ import { cache } from "react";
 import { db } from "@/lib/db";
 import type { CategoryKey, Product, ProductFilters } from "./types";
 import { searchScore } from "./search";
+import { pickRelated } from "./related";
 
 /**
  * Catálogo público, leído de PostgreSQL (solo productos ACTIVOS).
@@ -91,6 +92,7 @@ export async function listProducts(f: ProductFilters = {}): Promise<Product[]> {
   if (f.min != null) items = items.filter((p) => p.price >= f.min!);
   if (f.max != null) items = items.filter((p) => p.price <= f.max!);
   if (f.inStock) items = items.filter((p) => p.stock > 0);
+  if (f.immediate) items = items.filter((p) => p.origin !== "ALIEXPRESS" && p.stock > 0);
 
   if (f.q?.trim()) {
     const scored = items.map((p) => ({ p, s: score(p, f.q!) })).filter((x) => x.s > 0);
@@ -123,10 +125,7 @@ export async function getFeatured(limit = 8): Promise<Product[]> {
 }
 
 export async function getRelated(p: Product, limit = 4): Promise<Product[]> {
-  return (await loadAll())
-    .filter((x) => x.slug !== p.slug && (x.category === p.category || (p.brand && x.brand === p.brand)))
-    .sort((a, b) => Number(b.stock > 0) - Number(a.stock > 0))
-    .slice(0, limit);
+  return pickRelated(p, await loadAll(), limit);
 }
 
 export async function listBrands(category?: string): Promise<string[]> {

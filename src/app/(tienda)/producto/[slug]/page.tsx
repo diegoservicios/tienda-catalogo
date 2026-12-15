@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { CreditCard, PackageCheck, ShieldCheck, Truck } from "lucide-react";
+import { CreditCard, Globe2, MessageCircle, PackageCheck, ShieldCheck, Truck } from "lucide-react";
+import { getCompany } from "@/lib/settings";
+import { productQuestion, whatsappUrl } from "@/modules/quotes/message";
 import { getProduct, getRelated } from "@/modules/catalog/repository";
 import { getCategory } from "@/modules/catalog/categories";
 import { formatMXN } from "@/lib/format";
@@ -10,22 +12,40 @@ import { ProductCard } from "@/components/ProductCard";
 import { PurchaseBox } from "@/components/PurchaseBox";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import { Stars } from "@/components/reviews/Stars";
+import { productJsonLd } from "@/modules/seo/product-data";
+import { siteUrl } from "@/lib/site";
+import { TrackViewItem } from "@/components/analytics/TrackEvents";
 
 type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = await getProduct((await params).slug);
-  return p ? { title: p.title, description: `${p.title}. SKU ${p.sku}. ${formatMXN(p.price)} IVA incluido.` } : {};
+  if (!p) return {};
+  const description = `${p.title}${p.partNumbers[0] ? ` (No. de parte ${p.partNumbers[0]})` : ""}. ${formatMXN(p.price)} IVA incluido. Envío a todo México.`;
+  return {
+    title: p.title,
+    description,
+    alternates: { canonical: `/producto/${p.slug}` },
+    openGraph: { title: p.title, description, url: `/producto/${p.slug}`, ...(p.images[0] ? { images: [p.images[0]] } : {}) },
+  };
 }
 
 export default async function ProductPage({ params, searchParams }: { params: Params; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const product = await getProduct((await params).slug);
   const sp = await searchParams;
   if (!product) notFound();
-  const [related, cat] = [await getRelated(product), getCategory(product.category)];
+  const [related, company] = await Promise.all([getRelated(product), getCompany()]);
+  const cat = getCategory(product.category);
+  const askUrl = company.whatsapp ? whatsappUrl(company.whatsapp, productQuestion(product, `${siteUrl()}/producto/${product.slug}`)) : "/contacto";
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
+      <TrackViewItem item={{ sku: product.sku, title: product.title, price: product.price }} />
+      {/* Ficha para Google (precio, existencia, reseñas) */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(product, siteUrl())).replace(/</g, "\\u003c") }}
+      />
       <nav className="text-sm text-muted" aria-label="Ruta">
         <Link href="/" className="hover:underline">Inicio</Link> /{" "}
         <Link href={`/productos?categoria=${product.category}`} className="hover:underline">{cat?.name}</Link> /{" "}
@@ -64,7 +84,17 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
             <PurchaseBox product={product} />
 
             <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
-              <li className="flex gap-2"><Truck className="size-4 shrink-0 text-sky-brand" /> Elige paquetería y precio de envío al pagar.</li>
+              {product.origin === "ALIEXPRESS" ? (
+                <li className="flex gap-2">
+                  <Globe2 className="size-4 shrink-0 text-amber-600" />
+                  <span>
+                    Se pide al proveedor cuando pagas. Antes de comprar, revisa la{" "}
+                    <Link href="/politicas/politica-de-devoluciones" className="font-semibold text-sky-brand hover:underline">política de devoluciones de importados</Link>.
+                  </span>
+                </li>
+              ) : (
+                <li className="flex gap-2"><Truck className="size-4 shrink-0 text-sky-brand" /> Elige paquetería y precio de envío al pagar.</li>
+              )}
               <li className="flex gap-2"><CreditCard className="size-4 shrink-0 text-sky-brand" /> Tarjeta de crédito o débito, OXXO o transferencia SPEI.</li>
               <li className="flex gap-2"><ShieldCheck className="size-4 shrink-0 text-sky-brand" /> Pago procesado de forma segura por Mercado Pago.</li>
             </ul>
@@ -77,11 +107,16 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
                 {product.compatibleModels.map((m) => <li key={m} className="rounded-md bg-white px-2 py-1 font-mono text-xs">{m}</li>)}
               </ul>
             ) : (
-              <p className="mt-2 text-ink/80">
-                Compara el número de parte con el de tu pieza original o con la etiqueta de tu aparato. ¿Dudas?{" "}
-                <Link href="/contacto" className="font-semibold text-sky-brand hover:underline">Escríbenos antes de comprar</Link>.
-              </p>
+              <p className="mt-2 text-ink/80">Compara el número de parte con el de tu pieza original o con la etiqueta de tu aparato.</p>
             )}
+            <a
+              href={askUrl}
+              target={company.whatsapp ? "_blank" : undefined}
+              rel="noopener noreferrer"
+              className="press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 py-3 font-semibold text-white shadow-lg shadow-[#25D366]/30 hover:-translate-y-0.5 hover:brightness-105 sm:w-auto"
+            >
+              <MessageCircle className="size-5" /> ¿Le queda a tu aparato? Pregúntanos por WhatsApp
+            </a>
           </div>
         </div>
       </div>
@@ -107,7 +142,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
 
       {related.length > 0 && (
         <section className="mt-14">
-          <h2 className="font-display text-2xl font-bold uppercase">Productos relacionados</h2>
+          <h2 className="font-display text-2xl font-bold uppercase">Te puede servir también</h2>
+          <p className="mt-1 text-sm text-muted">Piezas para el mismo aparato o de la misma línea.</p>
           <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
             {related.map((p) => <ProductCard key={p.slug} product={p} />)}
           </div>

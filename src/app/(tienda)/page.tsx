@@ -7,6 +7,7 @@ import { ApplianceArt, type ApplianceKind } from "@/components/ApplianceArt";
 import { DeviceFinder } from "@/components/DeviceFinder";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ProductCard } from "@/components/ProductCard";
+import { SearchSuggest } from "@/components/SearchSuggest";
 import { Feather, LogoHand } from "@/components/motion/quetzal";
 
 /** Degradados de color para íconos (se alternan para dar variedad sin perder la marca) */
@@ -35,7 +36,9 @@ export default async function HomePage() {
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-navy-950 via-navy-800 to-navy-600 bg-[length:200%_200%] text-white animate-gradient">
+      <section className="relative bg-gradient-to-br from-navy-950 via-navy-800 to-navy-600 bg-[length:200%_200%] text-white animate-gradient">
+        {/* Decoración recortada aquí (no la sección) para que las sugerencias del buscador puedan salir */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div aria-hidden className="bg-grid absolute inset-0" />
         <div aria-hidden className="absolute -right-24 -top-24 size-96 rounded-full bg-sky-brand/35 blur-3xl animate-float" />
         <div aria-hidden className="absolute -bottom-32 right-1/3 size-80 rounded-full bg-brand-500/30 blur-3xl animate-float-slow" />
@@ -65,6 +68,7 @@ export default async function HomePage() {
           <ApplianceArt kind="lavadora" className="hidden h-64 translate-y-8 md:block" />
           <ApplianceArt kind="estufa" className="h-60 translate-y-8 sm:h-80" />
         </div>
+        </div>
         <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 lg:grid-cols-[1.2fr_1fr] lg:py-20">
           <div>
             <p className="glass-dark inline-flex animate-fade-up items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium">
@@ -77,13 +81,13 @@ export default async function HomePage() {
             <p className="mt-5 max-w-xl animate-fade-up text-lg text-navy-100 [animation-delay:160ms]">
               Busca por número de parte, modelo del aparato o tipo de pieza. Pagas en línea y te lo enviamos a todo México.
             </p>
-            <form action="/productos" className="glass-dark mt-7 flex max-w-xl animate-fade-up gap-1.5 overflow-hidden rounded-2xl p-1.5 transition focus-within:ring-4 focus-within:ring-cyan-pop/40 [animation-delay:240ms]">
+            <form action="/productos" className="glass-dark relative z-20 mt-7 flex max-w-xl animate-fade-up gap-1.5 rounded-2xl p-1.5 transition focus-within:ring-4 focus-within:ring-cyan-pop/40 [animation-delay:240ms]">
               <label htmlFor="hero-q" className="sr-only">Número de parte o modelo</label>
-              <input
+              <SearchSuggest
                 id="hero-q"
-                name="q"
+                type="text"
                 placeholder="Ej. EAU63103301, SCM1110, quemador Mabe…"
-                className="min-w-0 flex-1 rounded-xl bg-white/95 px-4 py-3.5 text-ink placeholder:text-muted focus:outline-none"
+                className="w-full min-w-0 rounded-xl bg-white/95 px-4 py-3.5 text-ink placeholder:text-muted focus:outline-none"
               />
               <button className="btn-shine inline-flex items-center gap-2 rounded-xl bg-gradient-to-br from-coral-pop to-alert px-5 font-semibold text-white shadow-lg shadow-alert/40 hover:scale-[1.03] hover:brightness-110">
                 <Search className="size-5" /> <span className="hidden sm:inline">Buscar</span>

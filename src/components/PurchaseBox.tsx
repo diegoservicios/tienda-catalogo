@@ -46,7 +46,7 @@ export function PurchaseBox({ product }: { product: Product }) {
 
       <p className="mt-3 text-xs text-muted">SKU seleccionado: <span className="font-mono font-semibold text-ink">{v.sku}</span></p>
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <DeliveryBadge product={product} />
+        <DeliveryBadge product={product} size="lg" />
         <span className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium ${inStock ? "bg-brand-50 text-brand-700" : "bg-alert-50 text-alert"}`}>
           {inStock ? <><CheckCircle2 className="size-3.5" /> En existencia</> : "Agotado por ahora"}
         </span>

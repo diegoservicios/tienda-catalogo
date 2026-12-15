@@ -5,6 +5,10 @@ import { PageTitle, Pill } from "../ui";
 import type { OrderStatus } from "@/generated/prisma/client";
 import { releaseExpiredReservations } from "@/modules/orders/payments";
 import { ORDER_STATUS } from "./labels";
+import { getCompany } from "@/lib/settings";
+import { siteUrl } from "@/lib/site";
+import { customerMessage, firstName } from "@/modules/orders/notify";
+import { customerWhatsapp, whatsappUrl } from "@/modules/quotes/message";
 
 export const metadata = { title: "Pedidos" };
 
@@ -29,6 +33,22 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
     take: 100,
   });
 
+  const company = await getCompany();
+  // Recordatorio de pago por WhatsApp (pedidos sin pagar que aún tienen la pieza apartada)
+  const reminder = (o: (typeof orders)[number]) => {
+    if (o.status !== "PENDING_PAYMENT" || o.stockReleasedAt) return null;
+    const a = o.shippingAddress as Record<string, unknown>;
+    const phone = typeof a?.phone === "string" ? a.phone : null;
+    const text = customerMessage({
+      number: o.number,
+      status: o.status,
+      firstName: firstName(typeof a?.recipient === "string" ? a.recipient : null),
+      link: `${siteUrl()}/pedido/${o.id}`,
+      storeName: company.name,
+    });
+    return phone && text ? whatsappUrl(customerWhatsapp(phone), text) : null;
+  };
+
   return (
     <>
       <PageTitle title="Pedidos" />
@@ -51,7 +71,14 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
                 <td className="px-4 py-2.5 text-muted">{o.createdAt.toLocaleDateString("es-MX")}</td>
                 <td className="px-4 py-2.5">{o.email}</td>
                 <td className="px-4 py-2.5">{o.fulfillments.map((f) => f.origin === "ALIEXPRESS" ? "AliExpress" : "Almacén").join(" + ") || "—"}</td>
-                <td className="px-4 py-2.5"><Pill tone={ORDER_STATUS[o.status]?.tone}>{ORDER_STATUS[o.status]?.label ?? o.status}</Pill></td>
+                <td className="px-4 py-2.5">
+                  <Pill tone={ORDER_STATUS[o.status]?.tone}>{ORDER_STATUS[o.status]?.label ?? o.status}</Pill>
+                  {reminder(o) && (
+                    <a href={reminder(o)!} target="_blank" rel="noopener noreferrer" className="ml-2 text-xs font-semibold text-[#128C7E] hover:underline">
+                      Recordar por WhatsApp
+                    </a>
+                  )}
+                </td>
                 <td className="px-4 py-2.5 text-right font-semibold tabular-nums">{formatMXN(Number(o.total))}</td>
               </tr>
             ))}

@@ -96,6 +96,15 @@ Cómo funciona:
 - **AliExpress**: AliExpress no tiene API pública de reseñas. Copia las que quieras y pégalas en *Panel → Reseñas* (`sku, estrellas, texto, nombre, fecha`, o directo desde Excel). Se muestran como "Reseña de AliExpress".
 - **Ocultar**: en *Panel → Reseñas* puedes ocultar o volver a mostrar cualquier reseña; el promedio se recalcula.
 
+## Google, medición y avisos a clientes
+
+- **Google (búsqueda gratis)**: cada producto lleva su ficha para Google (precio, existencia, número de parte, reseñas). El mapa del sitio está en `/sitemap.xml`; dalo de alta en [Search Console](https://search.google.com/search-console) → Sitemaps.
+- **Google Merchant Center (pestaña Shopping gratis)**: la lista de productos está en `/feeds/google`. En Merchant Center → Productos → Fuentes de datos → Agregar → "Recuperación programada" con `https://TU-DOMINIO/feeds/google`. Solo incluye productos **con foto** (Google no acepta productos sin foto). El costo de envío se configura en Merchant Center.
+- **Dirección pública**: el sitemap, el feed y los enlaces de WhatsApp usan `APP_URL`; si no está, el dominio de producción de Vercel.
+- **Google Analytics y Meta Pixel**: pon `NEXT_PUBLIC_GA_ID` y/o `NEXT_PUBLIC_META_PIXEL_ID` en Vercel y vuelve a publicar. Se registran: producto visto, agregar al carrito y compra. Menciona estas cookies en tu aviso de privacidad.
+- **Avisos por WhatsApp**: en Pedidos, "Recordar por WhatsApp" (pedidos sin pagar) y en cada pedido "Avisar por WhatsApp" abren WhatsApp con el mensaje ya escrito según el estado; tú lo revisas y lo envías.
+- **Ganancia baja**: el Dashboard lista las piezas con menos de 15% de ganancia (o con pérdida). Aún no resta la comisión de Mercado Pago ni el envío al cliente.
+
 ## Seguridad implementada
 - Contraseñas con scrypt + sal; sesiones con token aleatorio en cookie httpOnly/SameSite (en BD solo su hash SHA-256)
 - Bloqueo tras 5 intentos fallidos en 15 min; al cambiar contraseña se cierran las demás sesiones

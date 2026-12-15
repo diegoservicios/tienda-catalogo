@@ -47,6 +47,15 @@ export function buildQuoteMessage(q: QuoteMessageInput): string {
 export const whatsappUrl = (number: string, text: string) =>
   `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
 
+/** Pregunta del cliente sobre un producto, ya escrita para WhatsApp */
+export function productQuestion(p: { title: string; sku: string }, url: string): string {
+  return [
+    `Hola, me interesa esta pieza: ${p.title} (SKU ${p.sku}).`,
+    "¿Le queda a mi aparato? Marca: ___  Modelo: ___",
+    url,
+  ].join("\n");
+}
+
 /** Número del cliente para wa.me: a uno mexicano de 10 dígitos le antepone la lada 52 */
 export function customerWhatsapp(phone: string): string {
   const digits = phone.replace(/\D/g, "");

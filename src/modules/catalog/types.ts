@@ -63,5 +63,7 @@ export interface ProductFilters {
   min?: number;
   max?: number;
   inStock?: boolean;
+  /** Solo inventario propio con existencia (sale de inmediato) */
+  immediate?: boolean;
   sort?: "relevancia" | "precio-asc" | "precio-desc" | "nombre";
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ApplianceArt, CATEGORY_ART } from "@/components/ApplianceArt";
 import type { Metadata } from "next";
-import { SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal, X, Zap } from "lucide-react";
 import { CATEGORIES, getCategory } from "@/modules/catalog/categories";
 import { listBrands, listProducts } from "@/modules/catalog/repository";
 import type { ProductFilters } from "@/modules/catalog/types";
@@ -38,6 +38,7 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
     min: num(one(sp.min)),
     max: num(one(sp.max)),
     inStock: one(sp.disponible) === "1",
+    immediate: one(sp.inmediato) === "1",
     sort: (one(sp.orden) as ProductFilters["sort"]) ?? "relevancia",
   };
   const [products, brands, company] = await Promise.all([listProducts(filters), listBrands(filters.category), getCompany()]);
@@ -95,6 +96,10 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
       <label className="flex items-center gap-2 font-medium">
         <input type="checkbox" name="disponible" value="1" defaultChecked={filters.inStock} className="accent-brand-500" />
         Solo con existencia
+      </label>
+      <label className="flex items-center gap-2 font-medium">
+        <input type="checkbox" name="inmediato" value="1" defaultChecked={filters.immediate} className="accent-brand-500" />
+        <span className="inline-flex items-center gap-1">Solo envío inmediato <Zap className="size-3.5 text-brand-600" /></span>
       </label>
       <input type="hidden" name="orden" value={filters.sort} />
       <div className="flex gap-2">

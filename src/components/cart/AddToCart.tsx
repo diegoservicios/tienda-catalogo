@@ -6,6 +6,7 @@ import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { flyToCart } from "@/components/motion/flyToCart";
 import { LogoHand } from "@/components/motion/quetzal";
+import { trackAddToCart } from "@/lib/track";
 import type { Product, ProductVariant } from "@/modules/catalog/types";
 
 export function AddToCart({ product, variant, compact = false }: { product: Product; variant?: ProductVariant; compact?: boolean }) {
@@ -17,6 +18,7 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
 
   const onAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
     flyToCart(e.currentTarget, "cart");
+    trackAddToCart({ sku: v.sku, title: product.title, price: v.price, quantity: qty });
     add(
       {
         sku: v.sku,

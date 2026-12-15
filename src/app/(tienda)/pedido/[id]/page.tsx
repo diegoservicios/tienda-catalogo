@@ -9,6 +9,7 @@ import { mpConfigured } from "@/modules/payments/mercadopago";
 import { syncOrderPayments } from "@/modules/orders/payments";
 import { TRACK_CUSTOMER } from "@/modules/shipping/labels";
 import { OrderActions } from "./OrderActions";
+import { TrackPurchase } from "@/components/analytics/TrackEvents";
 
 export const metadata: Metadata = { title: "Tu pedido", robots: { index: false } };
 
@@ -40,6 +41,13 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      {paid && (
+        <TrackPurchase
+          orderNumber={o.number}
+          value={Number(o.total)}
+          items={o.items.map((i) => ({ sku: i.skuSnapshot, title: i.titleSnapshot, price: Number(i.unitPrice), quantity: i.quantity }))}
+        />
+      )}
       <div className="rounded-2xl border border-line p-6 text-center">
         {paid ? <CheckCircle2 className="mx-auto size-14 text-brand-600" /> : pending ? <Clock className="mx-auto size-14 text-sky-brand" /> : <XCircle className="mx-auto size-14 text-alert" />}
         <h1 className="mt-3 font-display text-3xl font-bold uppercase">

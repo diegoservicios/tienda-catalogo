@@ -3,19 +3,18 @@ import Image from "next/image";
 import { LayoutDashboard, Menu, Search, Truck, User, ShieldCheck } from "lucide-react";
 import { CATEGORIES } from "@/modules/catalog/categories";
 import { CategoryIcon } from "./CategoryIcon";
+import { SearchSuggest } from "./SearchSuggest";
 import { CartButton } from "./cart/CartButton";
 import { QuoteButton } from "./quote/QuoteButton";
 import { getCompany } from "@/lib/settings";
 import { getCurrentUser } from "@/lib/auth";
 
-function SearchBox({ className = "" }: { className?: string }) {
+function SearchBox({ className = "", id }: { className?: string; id: string }) {
   return (
     <form action="/productos" role="search" className={`relative ${className}`}>
-      <label htmlFor="q" className="sr-only">Buscar refacciones</label>
-      <input
-        id="q"
-        name="q"
-        type="search"
+      <label htmlFor={id} className="sr-only">Buscar refacciones</label>
+      <SearchSuggest
+        id={id}
         placeholder="Busca por pieza, número de parte o modelo (ej. 222D6383P001)"
         className="w-full rounded-full border border-white/70 bg-white/55 py-2.5 pl-5 pr-12 text-sm shadow-inner shadow-navy-900/5 backdrop-blur-xl placeholder:text-muted focus:border-cyan-pop/60 focus:bg-white/90 focus:shadow-[0_0_0_4px_rgb(34_195_238/0.18)] focus:outline-none"
       />
@@ -59,7 +58,7 @@ export async function Header() {
           <Image src="/logo.jpg" alt={COMPANY.name} width={1080} height={460} priority className="h-11 w-auto sm:h-14" />
         </Link>
 
-        <SearchBox className="mx-2 hidden flex-1 md:block" />
+        <SearchBox id="q" className="mx-2 hidden flex-1 md:block" />
 
         <nav className="ml-auto flex items-center gap-1">
           {user && user.role !== "CUSTOMER" && (
@@ -78,7 +77,7 @@ export async function Header() {
       </div>
 
       <div className="px-4 pb-3 md:hidden">
-        <SearchBox />
+        <SearchBox id="q-movil" />
       </div>
 
       {/* Categorías escritorio */}

@@ -11,6 +11,10 @@ import { AliExpressBox } from "./AliExpressBox";
 import { SkydropxBox } from "./SkydropxBox";
 import { getSkydropxSettings } from "@/lib/settings";
 import * as sky from "@/modules/shipping/skydropx";
+import { getCompany } from "@/lib/settings";
+import { siteUrl } from "@/lib/site";
+import { customerMessage, firstName } from "@/modules/orders/notify";
+import { customerWhatsapp, whatsappUrl } from "@/modules/quotes/message";
 
 const PAY_TONE: Record<string, "brand" | "sky" | "alert" | "muted"> = { APPROVED: "brand", PENDING: "sky", REJECTED: "alert", CANCELLED: "muted", REFUNDED: "alert", CHARGED_BACK: "alert" };
 const btn = "rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold hover:bg-surface";
@@ -35,6 +39,18 @@ export default async function PedidoAdmin({ params }: { params: Promise<{ id: st
   const addr = o.shippingAddress as Record<string, string | null | boolean>;
   const st = ORDER_STATUS[o.status];
   const next = ({ PAID: ["PROCESSING"], PROCESSING: [], SHIPPED: ["DELIVERED"], PARTIALLY_SHIPPED: [], DELIVERED: ["COMPLETED"] } as Record<string, string[]>)[o.status] ?? [];
+  const company = await getCompany();
+  const phone = typeof addr.phone === "string" ? addr.phone : null;
+  const tracking = o.fulfillments.flatMap((f) => f.shipments).find((s) => s.trackingNumber && s.status !== "CANCELLED");
+  const waText = customerMessage({
+    number: o.number,
+    status: o.status,
+    firstName: firstName(typeof addr.recipient === "string" ? addr.recipient : o.user?.name),
+    link: `${siteUrl()}/pedido/${o.id}`,
+    tracking: tracking?.trackingNumber ? { number: tracking.trackingNumber, carrier: tracking.service } : null,
+    storeName: company.name,
+    imported: o.fulfillments.some((f) => f.origin === "ALIEXPRESS"),
+  });
   const profit = o.items.reduce((n, i) => n + (i.unitCost != null ? (Number(i.unitPrice) - Number(i.unitCost)) * i.quantity : 0), 0);
 
   return (
@@ -143,6 +159,17 @@ export default async function PedidoAdmin({ params }: { params: Promise<{ id: st
           <Card title="Cliente">
             <p className="text-sm font-semibold">{o.user?.name ?? "—"}</p>
             <p className="text-sm">{o.email}</p>
+            {phone && waText ? (
+              <a
+                href={whatsappUrl(customerWhatsapp(phone), waText)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-3 py-2 text-sm font-semibold text-white hover:brightness-95"
+              >
+                Avisar por WhatsApp
+              </a>
+            ) : null}
+            {phone && waText && <p className="mt-1 text-xs text-muted">Abre WhatsApp con el mensaje de “{ORDER_STATUS[o.status]?.label ?? o.status}” ya escrito; revísalo y envíalo.</p>}
           </Card>
           <Card title={o.shippingMethod === "pickup" ? "Recoge en tienda" : "Enviar a"}>
             {addr.pickup ? (
