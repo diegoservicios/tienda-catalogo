@@ -19,7 +19,7 @@ const checkoutSchema = z.object({
   idempotencyKey: z.string().uuid(),
 });
 
-export async function checkoutAction(input: z.infer<typeof checkoutSchema>): Promise<{ url?: string; orderId?: string; error?: string }> {
+export async function checkoutAction(input: z.infer<typeof checkoutSchema>): Promise<{ url?: string; preferenceId?: string; orderId?: string; error?: string }> {
   const me = await getCurrentUser();
   if (!me) return { error: "Inicia sesión para continuar." };
   const parsed = checkoutSchema.safeParse(input);
@@ -27,7 +27,7 @@ export async function checkoutAction(input: z.infer<typeof checkoutSchema>): Pro
   try {
     const r = await createOrder({ ...parsed.data, userId: me.id, email: me.email, name: me.name ?? "" });
     if (!r.preferenceId) return { orderId: r.orderId, error: "El pedido existe pero no tiene cobro. Revísalo en Mis pedidos." };
-    return { url: checkoutUrl(r.preferenceId), orderId: r.orderId };
+    return { url: checkoutUrl(r.preferenceId), preferenceId: r.preferenceId, orderId: r.orderId };
   } catch (e) {
     if (e instanceof CheckoutError) return { error: e.message };
     console.error(e);
@@ -44,7 +44,7 @@ export async function verifyMyPaymentAction(orderId: string) {
   revalidatePath(`/pedido/${o.id}`);
 }
 
-export async function payAgainAction(orderId: string): Promise<{ url?: string; error?: string }> {
+export async function payAgainAction(orderId: string): Promise<{ url?: string; preferenceId?: string; error?: string }> {
   const me = await getCurrentUser();
   if (!me) return { error: "Inicia sesión." };
   try {
@@ -52,7 +52,7 @@ export async function payAgainAction(orderId: string): Promise<{ url?: string; e
     if (!o) return { error: "Pedido no encontrado." };
     const fresh = o.reservedUntil && o.reservedUntil > new Date() && o.preferenceId;
     const pref = fresh ? o.preferenceId! : await renewPreference(o.id, me.id);
-    return { url: checkoutUrl(pref) };
+    return { url: checkoutUrl(pref), preferenceId: pref };
   } catch (e) {
     return { error: e instanceof CheckoutError ? e.message : "No se pudo generar el enlace de pago." };
   }

@@ -48,12 +48,13 @@ Notas: no se cambia nada en Mercado Libre. Si el SKU ya existe en la tienda, sol
 
 1. En [mercadopago.com.mx/developers](https://www.mercadopago.com.mx/developers/panel/app) → **Tus integraciones** → **Crear aplicación** (producto: *Checkout Pro*, pagos en línea).
 2. **Credenciales de prueba** → copia el *Access Token* (empieza con `APP_USR-` o `TEST-`) en `.env.local` como `MERCADOPAGO_ACCESS_TOKEN=`. No lo pegues en el chat.
+   Copia también la *Public Key* de la misma pantalla como `NEXT_PUBLIC_MERCADOPAGO_PUBLIC_KEY=`: con ella el checkout muestra el **botón oficial de Mercado Pago** (Wallet). Access Token y Public Key deben ser de la misma aplicación y ambos de prueba o ambos de producción. En Vercel, como empieza con `NEXT_PUBLIC_`, hay que **volver a publicar** después de agregarla. Sin Public Key (o si el botón no carga) se usa el botón propio de la tienda, que lleva a la misma página de pago.
 3. Reinicia la tienda. En **Panel → Configuración → Envío y pagos** captura la tarifa de envío y/o activa "recoger en tienda".
 4. Prueba con las [tarjetas de prueba](https://www.mercadopago.com.mx/developers/es/docs/checkout-pro/additional-content/your-integrations/test/cards) y un **usuario comprador de prueba** (Tus integraciones → Cuentas de prueba). Al regresar a la tienda, la página del pedido consulta el pago a Mercado Pago.
 5. **Avisos de pago (webhook)** — solo cuando la tienda tenga dirección pública https (Etapa 10): Tus integraciones → Webhooks → URL `https://TU-DOMINIO/api/webhooks/mercadopago`, evento *Pagos*. Copia la **clave secreta** en `MERCADOPAGO_WEBHOOK_SECRET` y pon `APP_URL=https://TU-DOMINIO`.
-6. Para cobrar de verdad, cambia a las **credenciales de producción**.
+6. Para cobrar de verdad, cambia a las **credenciales de producción** (Access Token **y** Public Key).
 
-Cómo funciona: el precio y la existencia se recalculan en el servidor; la mercancía se aparta (configurable, 60 min por defecto; OXXO/SPEI hasta que vence la ficha). Pago aprobado → se descuenta la existencia (movimiento *Venta web*). Sin pago a tiempo → se cancela y se libera. Un pago nunca se marca aprobado por lo que diga el navegador: siempre se consulta a la API de Mercado Pago. La tienda no recibe ni guarda datos de tarjeta.
+Cómo funciona: al tocar el botón de Mercado Pago, el servidor crea el pedido y la preferencia de pago y se la entrega al botón (`src/components/payments/MercadoPagoButton.tsx`); Mercado Pago abre su checkout con ella. El precio y la existencia se recalculan en el servidor; la mercancía se aparta (configurable, 60 min por defecto; OXXO/SPEI hasta que vence la ficha). Pago aprobado → se descuenta la existencia (movimiento *Venta web*). Sin pago a tiempo → se cancela y se libera. Un pago nunca se marca aprobado por lo que diga el navegador: siempre se consulta a la API de Mercado Pago. La tienda no recibe ni guarda datos de tarjeta.
 
 ## Conectar Skydropx (envíos)
 

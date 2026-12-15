@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Globe2, Loader2, Lock, MapPin, RefreshCw, Store, Truck } from "lucide-react";
+import { Globe2, Loader2, MapPin, RefreshCw, Store, Truck } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
+import { MercadoPagoButton, type PaymentResult } from "@/components/payments/MercadoPagoButton";
 import { formatMXN, ivaIncluido } from "@/lib/format";
 import { checkoutAction } from "@/modules/orders/actions";
 import { aeShippingAction, quoteShippingAction } from "@/modules/shipping/actions";
@@ -22,11 +23,10 @@ interface Props {
 const days = (d: number | null) => (d == null ? "" : d <= 1 ? "1 día hábil" : `${d} días hábiles`);
 
 export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: Props) {
-  const { lines, subtotal, ready, clear } = useCart();
+  const { lines, subtotal, ready, forgetSaved } = useCart();
   const home: Method | null = skydropx ? "skydropx" : shipping.flatRate != null ? "flat" : null;
   const [method, setMethod] = useState<Method>(home ?? "pickup");
   const [addressId, setAddressId] = useState<string | null>(addresses[0]?.id ?? null);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [quoting, setQuoting] = useState(false);
@@ -109,10 +109,10 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
   const needsAddress = method !== "pickup";
   const blocked = !paymentsReady || (!home && !shipping.pickupEnabled) || (needsAddress && !addressId) || shippingCost == null || aeCost == null || quoting;
 
-  async function pay() {
-    setBusy(true);
+  // Crea el pedido y la preferencia en el servidor; el botón de Mercado Pago abre el pago con ella
+  async function createPayment(): Promise<PaymentResult> {
     setError(null);
-    const r = await checkoutAction({
+    return checkoutAction({
       lines: lines.map((l) => ({ sku: l.sku, qty: l.qty })),
       addressId: needsAddress ? addressId : null,
       shippingMethod: method,
@@ -120,13 +120,6 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
       rateId: method === "skydropx" ? rateId : null,
       idempotencyKey,
     });
-    if (r.url) {
-      clear(); // el pedido ya guarda los artículos
-      window.location.href = r.url;
-      return;
-    }
-    setError(r.error ?? "No se pudo continuar.");
-    setBusy(false);
   }
 
   const option = (value: Method, icon: React.ReactNode, title: string, detail: string, price: string, disabled = false) => (
@@ -241,9 +234,8 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
         </dl>
         {error && <p role="alert" className="rounded-lg bg-alert-50 px-3 py-2 text-sm text-alert">{error}</p>}
         {!paymentsReady && <p className="rounded-lg bg-alert-50 px-3 py-2 text-sm text-alert">Los pagos en línea aún no están activos.</p>}
-        <button onClick={pay} disabled={busy || blocked} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 px-5 py-3.5 font-semibold text-white hover:bg-brand-600 disabled:opacity-50">
-          {busy ? <Loader2 className="size-4 animate-spin" /> : <Lock className="size-4" />} Pagar con Mercado Pago
-        </button>
+        {/* El pedido ya guarda los artículos: al salir a pagar se borra el carrito guardado */}
+        <MercadoPagoButton createPayment={createPayment} onLeaving={forgetSaved} onError={setError} disabled={blocked} />
         <p className="text-center text-xs text-muted">
           Te llevamos a Mercado Pago para pagar con tarjeta, OXXO o SPEI. Apartamos tu mercancía {shipping.reservationMinutes} minutos mientras pagas.
           El precio y la existencia se confirman al crear el pedido.
