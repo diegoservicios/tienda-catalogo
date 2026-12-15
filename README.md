@@ -14,6 +14,7 @@ El plan completo está en `../PLAN_TECNICO_ETAPA2.md`.
 | 7 · Importar de ML | ✅ Construido y probado con datos de ejemplo (panel → Mercado Libre). Falta conectar tu cuenta |
 | 8 · AliExpress | ✅ Importar por enlace (costo real + envío a México, margen configurable), existencia y costo revisados al cobrar, pedido al proveedor desde el panel y rastreo. Falta tu app aprobada en AliExpress |
 | 9 · Envíos | ✅ Skydropx: tarifas reales en el checkout según C.P., guía desde el pedido, etiqueta PDF, rastreo (webhook + cron). Faltan tus credenciales |
+| 11 · Reseñas y empaques | ✅ Reseñas con estrellas, comentario y video (se publican solas; el panel solo oculta), importar de Mercado Libre y pegar de AliExpress. Empaques Skydropx por volumen y peso, pesos estimados por pieza, envío de AliExpress cobrado aparte. Falta Cloudinary para los videos |
 | 10 · Producción | Vercel + Neon + dominio de HostGator |
 
 El catálogo tiene **20 artículos reales copiados de SmartSelling el 9-dic-2026**; las existencias son las de ese día.
@@ -73,14 +74,15 @@ Cómo funciona: el precio y la existencia se recalculan en el servidor; la merca
 
 1. Crea tu cuenta en [pro.skydropx.com](https://pro.skydropx.com) y recarga créditos (las guías se pagan de ahí).
 2. **Conexiones → API**: copia Client ID y Client Secret a `.env.local` (`SKYDROPX_CLIENT_ID`, `SKYDROPX_CLIENT_SECRET`). Para probar sin gastar, Skydropx tiene un ambiente *sandbox* (sb-pro.skydropx.com) con sus propias credenciales: pon esas y en `SKYDROPX_API_URL` el servidor de sandbox que indique su documentación.
-3. **Panel → Configuración → Paquetería**: datos del remitente, caja estándar, peso del empaque, margen sobre la tarifa y los códigos de **Carta Porte** y **empaque** (catálogos en help.skydropx.com → API → "Códigos Carta Porte" / "Códigos de tipos de empaques"). Activa la casilla.
-4. Captura el **peso** (y de preferencia medidas) de tus productos. Sin peso, ese carrito no se cotiza en línea.
+3. **Panel → Configuración → Paquetería**: datos del remitente, **tipos de empaque** (vienen 4 de ejemplo: sobre burbuja, caja chica, mediana y grande; cambia medidas, peso vacío y peso máximo a los tuyos), margen sobre la tarifa y los códigos de **Carta Porte** y **empaque** (catálogos en help.skydropx.com → API → "Códigos Carta Porte" / "Códigos de tipos de empaques"). Activa la casilla.
+4. **Panel → Productos → Pesos y medidas**: "Estimar las que faltan" llena peso y medidas aproximados según el tipo de pieza; "Traer de Mercado Libre" usa los datos de envío de tus publicaciones (más exactos). Corrige en la tabla lo que pesaste o mediste tú: eso queda como "Manual" y ya no se sobrescribe.
 5. Con dominio: en Skydropx **Conexiones → Webhooks** registra `https://TU-DOMINIO/api/webhooks/skydropx` con autenticación **HMAC** y copia la clave a `SKYDROPX_WEBHOOK_SECRET`. Sin webhook, el rastreo se actualiza con el botón del pedido o con el cron `/api/cron/envios`.
 
 Cómo funciona:
 - **Checkout**: al elegir dirección se cotiza con las paqueterías de tu cuenta. El cliente ve tarifa × (1 + margen) + cargo fijo. La cotización se guarda en el servidor; el navegador solo envía qué opción eligió.
 - **Envío gratis desde $X** (Configuración → Envío) hace gratis la opción más económica.
-- **Productos de AliExpress** no se cotizan: su envío ya va en el precio.
+- **Empaque**: se suma el volumen de cada pieza × cantidad (+25 % de relleno) y se elige el empaque más chico donde quepan la pieza más grande, ese volumen y el peso. Si no cabe en el más grande, se reparte en varias cajas y Skydropx cotiza todas. El peso enviado incluye el del empaque (mínimo 1 kg por caja).
+- **Productos de AliExpress** no van en tu paquete: se cobra aparte un renglón "Envío internacional" (lo que cobra AliExpress × (1 + margen)) con sus días de entrega.
 - **Guía**: en el pedido pagado → "Generar guía" (con casilla de confirmación). Usa el servicio que pagó el cliente; si pasaron más de 20 h, recotiza ese mismo servicio. Descarga la etiqueta PDF, pégala en la caja y entrega/agenda recolección en Skydropx.
 - **Rastreo**: el cliente lo ve en su pedido; el pedido pasa solo a Enviado y Entregado.
 - Puedes cancelar una guía que aún no recoge la paquetería.
@@ -95,12 +97,20 @@ Cómo funciona:
 6. Captura tu **margen** y el **tope de alza de costo**; luego pega el enlace de un producto → **Consultar** → elige variantes y envío → **Importar**. Revisa el borrador y actívalo.
 
 Cómo funciona:
-- **Precio**: (producto + envío de AliExpress a México, en pesos) × (1 + margen), redondeado al peso. Nunca se cambia solo.
+- **Precio**: producto × (1 + margen), redondeado al peso. El **envío internacional se cobra aparte** en el checkout (envío de AliExpress × (1 + margen)). Nunca se cambia solo: los productos importados antes llevan el envío dentro; bájalos con **Panel → AliExpress → Quitar el envío del precio** (muestra precio actual y nuevo antes de confirmar).
 - **Existencia y costo**: botón "Revisar existencia y costos" (y por cron en producción). Si el costo sube más que tu tope, el producto se **pausa**. Al cobrar se vuelve a consultar a AliExpress.
 - **Surtir**: en el pedido pagado, el paquete de AliExpress muestra "Crear pedido en AliExpress" (con casilla de confirmación). El pedido se crea **sin pagar**: lo pagas tú en tu cuenta de AliExpress. Luego "Consultar estado y rastreo" trae la guía y el cliente la ve en su cuenta.
 - Si prefieres comprar a mano, registra el número de pedido de AliExpress en el mismo lugar.
 
 > Migraciones: la BD local de `prisma dev` usa la base `template1`, así que `prisma migrate dev` falla al crear su base temporal. Genera la migración con `prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --script` y aplícala con `prisma migrate deploy`. En Neon (producción) no pasa.
+
+## Reseñas
+
+- **Clientes**: en *Mi cuenta → Pedidos*, cada artículo entregado tiene "Dejar reseña": estrellas (1–5), comentario y video opcional (mp4/mov/webm, hasta 50 MB). Se publica al instante como "Compra verificada". Una reseña por artículo comprado.
+- **Videos**: se suben directo del navegador a Cloudinary (carpeta `resenas`). Requiere `CLOUDINARY_URL` en Vercel; sin ella la reseña se puede dejar, pero sin video.
+- **Mercado Libre**: *Panel → Reseñas → Traer reseñas de Mercado Libre* lee las opiniones de las publicaciones vinculadas. Puedes repetirlo: no se duplican.
+- **AliExpress**: AliExpress no tiene API pública de reseñas. Copia las que quieras y pégalas en *Panel → Reseñas* (`sku, estrellas, texto, nombre, fecha`, o directo desde Excel). Se muestran como "Reseña de AliExpress".
+- **Ocultar**: en *Panel → Reseñas* puedes ocultar o volver a mostrar cualquier reseña; el promedio se recalcula.
 
 ## Seguridad implementada
 - Contraseñas con scrypt + sal; sesiones con token aleatorio en cookie httpOnly/SameSite (en BD solo su hash SHA-256)
