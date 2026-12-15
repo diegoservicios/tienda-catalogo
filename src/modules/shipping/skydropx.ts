@@ -102,9 +102,9 @@ function readRates(q: RawQuotation): Rate[] {
 }
 
 /** Crea la cotización y espera a que Skydropx termine de juntar tarifas (máx. ~12 s). */
-export async function quoteRates(from: SkyArea, to: SkyArea, parcel: Parcel, carriers: string[] = []) {
+export async function quoteRates(from: SkyArea, to: SkyArea, parcels: Parcel[], carriers: string[] = []) {
   let q = await call<RawQuotation>("POST", "/api/v1/quotations", {
-    quotation: { address_from: area(from), address_to: area(to), parcels: [parcel], ...(carriers.length ? { requested_carriers: carriers } : {}) },
+    quotation: { address_from: area(from), address_to: area(to), parcels, ...(carriers.length ? { requested_carriers: carriers } : {}) },
   });
   const deadline = Date.now() + 12_000;
   while (!q.is_completed && Date.now() < deadline) {
@@ -159,6 +159,7 @@ export async function createShipment(input: {
   from: SkyContact;
   to: SkyContact;
   declaredValue?: number;
+  packages?: number; // uno por paquete cotizado
   consignmentNote?: string | null;
   packageType?: string | null;
   printingFormat?: "standard" | "thermal";
@@ -174,13 +175,11 @@ export async function createShipment(input: {
       printing_format: input.printingFormat ?? "standard",
       address_from: contact(input.from, 30),
       address_to: contact(input.to, 40),
-      packages: [
-        {
-          package_number: "1",
-          ...(input.consignmentNote ? { consignment_note: input.consignmentNote } : {}),
-          ...(input.packageType ? { package_type: input.packageType } : {}),
-        },
-      ],
+      packages: Array.from({ length: Math.max(1, input.packages ?? 1) }, (_, i) => ({
+        package_number: String(i + 1),
+        ...(input.consignmentNote ? { consignment_note: input.consignmentNote } : {}),
+        ...(input.packageType ? { package_type: input.packageType } : {}),
+      })),
     },
   });
   return readShipment(j);

@@ -7,6 +7,7 @@ import { audit, getCurrentUser, requireAdmin, requireStaff } from "@/lib/auth";
 import type { FormState } from "@/components/forms";
 import { cancelLabel, createLabel, quoteCheckout, refreshShipment, ShippingError, type PublicRate } from "./service";
 import { SkydropxError } from "./skydropx";
+import type { BoxType } from "./packing";
 
 const friendly = (e: unknown) => (e instanceof ShippingError || e instanceof SkydropxError ? e.message : "No se pudo consultar la paquetería. Intenta de nuevo.");
 
@@ -89,13 +90,31 @@ const skySchema = z.object({
   enabled: z.preprocess((v) => v === "on", z.boolean()),
   name: text(30), company: text(60), phone: text(20), email: text(120), street: text(45),
   neighborhood: text(80), city: text(80), state: text(60), postalCode: text(5), reference: text(30),
-  lengthCm: optNum(1, 300), widthCm: optNum(1, 300), heightCm: optNum(1, 300),
-  packagingWeightG: optNum(0, 50000), defaultItemWeightG: optNum(1, 70000),
+  defaultItemWeightG: optNum(1, 70000),
   markupPercent: optNum(0, 300), markupFixed: optNum(0, 10000),
   carriers: text(200), maxOptions: optNum(1, 10),
   consignmentNote: text(20), packageType: text(10),
   printingFormat: z.enum(["standard", "thermal"]).catch("standard"),
 });
+
+const MAX_BOXES = 8;
+
+/** Filas de la tabla de empaques: box_name_N, box_l_N, box_w_N, box_h_N, box_empty_N, box_max_N (kg). */
+function readBoxes(fd: FormData): BoxType[] | string {
+  const out: BoxType[] = [];
+  for (let i = 0; i < MAX_BOXES; i++) {
+    const name = String(fd.get(`box_name_${i}`) ?? "").trim().slice(0, 40);
+    const n = (k: string) => {
+      const v = String(fd.get(`box_${k}_${i}`) ?? "").trim().replace(",", ".");
+      return v ? Number(v) : NaN;
+    };
+    const [l, w, h, empty, max] = [n("l"), n("w"), n("h"), n("empty"), n("max")];
+    if (!name && [l, w, h, max].every(Number.isNaN)) continue; // fila vacía
+    if (!name || ![l, w, h, max].every((x) => x > 0 && x <= 300)) return `Empaque ${i + 1}: captura nombre, medidas (cm) y peso máximo (kg).`;
+    out.push({ id: `b${i}`, name, lengthCm: l, widthCm: w, heightCm: h, emptyWeightG: Number.isFinite(empty) && empty >= 0 ? Math.round(empty) : 0, maxWeightG: Math.round(max * 1000) });
+  }
+  return out;
+}
 
 export async function saveSkydropxAction(_: FormState, fd: FormData): Promise<FormState> {
   const me = await requireAdmin();
@@ -107,14 +126,14 @@ export async function saveSkydropxAction(_: FormState, fd: FormData): Promise<Fo
   if (originFields.some(Boolean) && !hasOrigin) return { error: "Completa todos los datos del remitente (nombre, teléfono, correo, calle, colonia, ciudad, estado y C.P.)." };
   if (d.postalCode && !/^\d{5}$/.test(d.postalCode)) return { error: "El C.P. del remitente debe tener 5 dígitos." };
   if (d.email && !z.string().email().safeParse(d.email).success) return { error: "Correo del remitente inválido." };
-  const hasBox = d.lengthCm != null && d.widthCm != null && d.heightCm != null;
-  if (d.enabled && (!hasOrigin || !hasBox)) return { error: "Para activar las cotizaciones captura el remitente y la caja estándar." };
+  const boxes = readBoxes(fd);
+  if (typeof boxes === "string") return { error: boxes };
+  if (d.enabled && (!hasOrigin || !boxes.length)) return { error: "Para activar las cotizaciones captura el remitente y al menos un empaque." };
 
   const value = {
     enabled: d.enabled,
     origin: hasOrigin ? { name: d.name, company: d.company || d.name, phone: d.phone, email: d.email, street: d.street, neighborhood: d.neighborhood, city: d.city, state: d.state, postalCode: d.postalCode, reference: d.reference || "Sin referencias" } : null,
-    box: hasBox ? { lengthCm: d.lengthCm!, widthCm: d.widthCm!, heightCm: d.heightCm! } : null,
-    packagingWeightG: d.packagingWeightG ?? 0,
+    boxes: boxes.map((b) => ({ ...b })),
     defaultItemWeightG: d.defaultItemWeightG,
     markupPercent: d.markupPercent ?? 0,
     markupFixed: d.markupFixed ?? 0,

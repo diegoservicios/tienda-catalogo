@@ -104,19 +104,38 @@ export default async function ConfiguracionPage() {
           </div>
           <h3 className="pt-2 text-sm font-semibold uppercase text-muted">Paquete</h3>
           <p className="text-xs text-muted">
-            Se cotiza un paquete con tu caja estándar (se agranda si una pieza no cabe) y la suma de los pesos capturados en cada variante.
-            Captura el peso en tus productos; si uno no tiene peso y dejas vacío el “peso por defecto”, ese carrito no se cotiza en línea.
+            En cada pedido se suma el volumen de las piezas (con 25 % de holgura para relleno) y su peso, y se usa el empaque más chico donde cabe
+            la pieza más grande. Si no cabe en ninguno se reparte en varios. Captura peso y medidas en Productos → Pesos y medidas.
           </p>
           {noWeight > 0 && (
             <p className="rounded-lg bg-alert-50 px-3 py-2 text-sm text-alert">
-              {noWeight} variante(s) activa(s) de tu inventario no tienen peso. Captúralo en Productos (o con la plantilla CSV, columna peso_g).
+              {noWeight} variante(s) activa(s) de tu inventario no tienen peso. Captúralo en Productos → Pesos y medidas.
             </p>
           )}
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px] text-sm">
+              <thead className="text-left text-xs text-muted">
+                <tr><th className="py-1 pr-2">Empaque</th><th className="pr-2">Largo (cm)</th><th className="pr-2">Ancho (cm)</th><th className="pr-2">Alto (cm)</th><th className="pr-2">Peso vacío (g)</th><th>Peso máx. (kg)</th></tr>
+              </thead>
+              <tbody>
+                {Array.from({ length: 8 }, (_, i) => {
+                  const b = k.boxes[i];
+                  return (
+                    <tr key={i}>
+                      <td className="py-1 pr-2"><input name={`box_name_${i}`} defaultValue={b?.name ?? ""} maxLength={40} className={inputCls} placeholder={i >= k.boxes.length ? "Nuevo empaque" : undefined} /></td>
+                      <td className="pr-2"><input name={`box_l_${i}`} defaultValue={b?.lengthCm ?? ""} inputMode="decimal" className={inputCls} /></td>
+                      <td className="pr-2"><input name={`box_w_${i}`} defaultValue={b?.widthCm ?? ""} inputMode="decimal" className={inputCls} /></td>
+                      <td className="pr-2"><input name={`box_h_${i}`} defaultValue={b?.heightCm ?? ""} inputMode="decimal" className={inputCls} /></td>
+                      <td className="pr-2"><input name={`box_empty_${i}`} defaultValue={b?.emptyWeightG ?? ""} inputMode="numeric" className={inputCls} /></td>
+                      <td><input name={`box_max_${i}`} defaultValue={b ? b.maxWeightG / 1000 : ""} inputMode="decimal" className={inputCls} /></td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-muted">Para quitar un empaque borra su fila completa.</p>
           <div className="grid gap-4 sm:grid-cols-3">
-            {f("lengthCm", "Caja: largo (cm)", k.box?.lengthCm?.toString() ?? null, { inputMode: "decimal" })}
-            {f("widthCm", "Caja: ancho (cm)", k.box?.widthCm?.toString() ?? null, { inputMode: "decimal" })}
-            {f("heightCm", "Caja: alto (cm)", k.box?.heightCm?.toString() ?? null, { inputMode: "decimal" })}
-            {f("packagingWeightG", "Peso de caja y relleno (g)", String(k.packagingWeightG), { inputMode: "numeric" })}
             {f("defaultItemWeightG", "Peso por defecto si falta (g, opcional)", k.defaultItemWeightG?.toString() ?? null, { inputMode: "numeric" })}
           </div>
           <h3 className="pt-2 text-sm font-semibold uppercase text-muted">Precio al cliente</h3>

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { getShipping, getSkydropxSettings, type SkydropxSettings } from "@/lib/settings";
 import * as sky from "./skydropx";
+import { planParcels, type PackItem } from "./packing";
 import type { FulfillmentStatus, Prisma } from "@/generated/prisma/client";
 
 /**
@@ -20,26 +21,26 @@ const RATE_REUSE_MS = 20 * 3600_000; // Skydropx respeta la tarifa 24 h
 
 export async function skydropxReady(s?: SkydropxSettings) {
   const cfg = s ?? (await getSkydropxSettings());
-  return sky.skyConfigured() && cfg.enabled && !!cfg.origin && !!cfg.box;
+  return sky.skyConfigured() && cfg.enabled && !!cfg.origin && cfg.boxes.length > 0;
 }
 
 // ───────────── Paquete ─────────────
 
 export interface ParcelItem { title: string; qty: number; weightG: number | null; lengthCm: unknown; widthCm: unknown; heightCm: unknown }
 
-/** Un solo paquete: la caja estándar (agrandada si una pieza no cabe) y la suma de pesos. */
-export function buildParcel(items: ParcelItem[], s: Pick<SkydropxSettings, "box" | "packagingWeightG" | "defaultItemWeightG">): sky.Parcel {
-  if (!s.box) throw new ShippingError("Falta la caja estándar en Configuración → Paquetería.");
-  const dims = [s.box.lengthCm, s.box.widthCm, s.box.heightCm].sort((a, b) => b - a);
-  let grams = s.packagingWeightG || 0;
-  for (const i of items) {
+/** Paquetes del pedido: el empaque más chico donde cabe todo (o varios si no cabe en uno). */
+export function buildParcels(items: ParcelItem[], s: Pick<SkydropxSettings, "boxes" | "defaultItemWeightG">): sky.Parcel[] {
+  const pack: PackItem[] = items.map((i) => {
     const w = i.weightG ?? s.defaultItemWeightG;
     if (w == null || w <= 0) throw new ShippingError(`“${i.title}” no tiene peso capturado; no podemos cotizar el envío en línea. Escríbenos y te cotizamos.`);
-    grams += w * i.qty;
-    const d = [i.lengthCm, i.widthCm, i.heightCm].map(Number).filter((n) => n > 0).sort((a, b) => b - a);
-    if (d.length === 3) for (let k = 0; k < 3; k++) dims[k] = Math.max(dims[k], d[k]);
+    const d = [i.lengthCm, i.widthCm, i.heightCm].map(Number);
+    return { title: i.title, qty: i.qty, weightG: w, dims: d.every((n) => n > 0) ? (d as [number, number, number]) : null };
+  });
+  try {
+    return planParcels(pack, s.boxes).map((p) => ({ length: p.length, width: p.width, height: p.height, weight: p.weightKg }));
+  } catch (e) {
+    throw new ShippingError((e as Error).message);
   }
-  return { length: Math.ceil(dims[0]), width: Math.ceil(dims[1]), height: Math.ceil(dims[2]), weight: Math.max(1, Math.ceil(grams / 100) / 10) };
 }
 
 export const cartHash = (lines: { sku: string; qty: number }[]) => {
@@ -75,8 +76,8 @@ export async function quoteCheckout(input: { userId: string; addressId: string; 
   const address = await db.address.findFirst({ where: { id: input.addressId, userId: input.userId } });
   if (!address) throw new ShippingError("Elige una dirección de envío.");
 
-  const parcel = buildParcel(own.map((v) => ({ title: v.product.title, qty: qty.get(v.sku)!, weightG: v.weightG, lengthCm: v.lengthCm, widthCm: v.widthCm, heightCm: v.heightCm })), s);
-  const r = await sky.quoteRates(originArea(s), areaOf(address), parcel, s.carriers);
+  const parcels = buildParcels(own.map((v) => ({ title: v.product.title, qty: qty.get(v.sku)!, weightG: v.weightG, lengthCm: v.lengthCm, widthCm: v.widthCm, heightCm: v.heightCm })), s);
+  const r = await sky.quoteRates(originArea(s), areaOf(address), parcels, s.carriers);
   if (!r.rates.length) {
     throw new ShippingError(r.completed ? "Ninguna paquetería da servicio a ese código postal. Revisa la dirección o escríbenos." : "La cotización tardó demasiado. Intenta de nuevo.");
   }
@@ -99,7 +100,7 @@ export async function quoteCheckout(input: { userId: string; addressId: string; 
       addressId: address.id,
       cartHash: cartHash(input.lines),
       quotationId: r.quotationId,
-      parcel: parcel as unknown as Prisma.InputJsonValue,
+      parcel: parcels as unknown as Prisma.InputJsonValue,
       rates: rates as unknown as Prisma.InputJsonValue,
       expiresAt: new Date(Date.now() + QUOTE_TTL_MS),
     },
@@ -158,13 +159,13 @@ export async function createLabel(fulfillmentId: string) {
 
   let externalId: string | null = null;
   try {
+    const parcels = buildParcels(f.items.map((i) => ({ title: i.titleSnapshot, qty: i.quantity, weightG: i.variant.weightG, lengthCm: i.variant.lengthCm, widthCm: i.variant.widthCm, heightCm: i.variant.heightCm })), s);
     // La tarifa que pagó el cliente se reutiliza mientras Skydropx la respete; si venció, se recotiza el mismo servicio
     let rateId = row.rateId && Date.now() - row.createdAt.getTime() < RATE_REUSE_MS ? row.rateId : null;
     let cost = row.cost != null ? Number(row.cost) : null;
     let service = row.service;
     if (!rateId) {
-      const parcel = buildParcel(f.items.map((i) => ({ title: i.titleSnapshot, qty: i.quantity, weightG: i.variant.weightG, lengthCm: i.variant.lengthCm, widthCm: i.variant.widthCm, heightCm: i.variant.heightCm })), s);
-      const q = await sky.quoteRates(originArea(s), areaOf(a), parcel, s.carriers);
+      const q = await sky.quoteRates(originArea(s), areaOf(a), parcels, s.carriers);
       if (!q.rates.length) throw new ShippingError("Skydropx no devolvió tarifas para esta dirección.");
       const pick = q.rates.find((r) => serviceLabel(r) === row.service) ?? [...q.rates].sort((x, y) => x.total - y.total)[0];
       rateId = pick.id;
@@ -178,6 +179,7 @@ export async function createLabel(fulfillmentId: string) {
       rateId,
       from: contact(o.name, o.phone, o.email, o.street, o.reference, o.company),
       to: contact(a.recipient, a.phone, f.order.email, `${a.street} ${a.extNumber}${a.intNumber ? ` int ${a.intNumber}` : ""}`, a.references),
+      packages: parcels.length,
       consignmentNote: s.consignmentNote,
       packageType: s.packageType,
       printingFormat: s.printingFormat,

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { db } from "./db";
+import { DEFAULT_BOXES, type BoxType } from "@/modules/shipping/packing";
 import { DEFAULT_COMPANY, type CompanySettings } from "./settings-defaults";
 
 export { DEFAULT_COMPANY, POLICY_PAGES, type CompanySettings } from "./settings-defaults";
@@ -50,8 +51,10 @@ export interface SkydropxSettings {
     postalCode: string;
     reference: string; // máx. 30
   } | null;
-  box: { lengthCm: number; widthCm: number; heightCm: number } | null; // caja estándar
-  packagingWeightG: number; // peso de caja y relleno
+  boxes: BoxType[]; // tipos de empaque (el cálculo elige el más chico donde cabe el pedido)
+  /** @deprecated caja única anterior; se convierte en un empaque al leer */
+  box?: { lengthCm: number; widthCm: number; heightCm: number } | null;
+  packagingWeightG?: number;
   defaultItemWeightG: number | null; // para productos sin peso capturado (vacío = no se cotiza)
   markupPercent: number; // se suma a la tarifa de la paquetería
   markupFixed: number; // $ por envío (empaque, manejo)
@@ -65,8 +68,7 @@ export interface SkydropxSettings {
 export const DEFAULT_SKYDROPX: SkydropxSettings = {
   enabled: false,
   origin: null,
-  box: null,
-  packagingWeightG: 0,
+  boxes: [], // vacío = DEFAULT_BOXES (ver withBoxes)
   defaultItemWeightG: null,
   markupPercent: 0,
   markupFixed: 0,
@@ -79,8 +81,18 @@ export const DEFAULT_SKYDROPX: SkydropxSettings = {
 
 export const getSkydropxSettings = cache(async (): Promise<SkydropxSettings> => {
   const row = await db.setting.findUnique({ where: { key: "skydropx" } });
-  return { ...DEFAULT_SKYDROPX, ...((row?.value ?? {}) as Partial<SkydropxSettings>) };
+  return withBoxes({ ...DEFAULT_SKYDROPX, ...((row?.value ?? {}) as Partial<SkydropxSettings>) });
 });
+
+/** Configuraciones guardadas antes de los tipos de empaque: la caja estándar se vuelve un empaque más. */
+export function withBoxes(s: SkydropxSettings): SkydropxSettings {
+  if (Array.isArray(s.boxes) && s.boxes.length) return s;
+  if (s.box) {
+    const legacy: BoxType = { id: "estandar", name: "Caja estándar", ...s.box, emptyWeightG: s.packagingWeightG ?? 0, maxWeightG: 30000 };
+    return { ...s, boxes: [...DEFAULT_BOXES, legacy] };
+  }
+  return { ...s, boxes: DEFAULT_BOXES };
+}
 
 /** Reglas de precio para productos de AliExpress. Sin margen capturado no se importa. */
 export interface AliExpressSettings {
