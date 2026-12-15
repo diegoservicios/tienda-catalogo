@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { verifyWebhookSignature } from "@/modules/payments/mercadopago";
-import { syncPaymentById } from "@/modules/orders/service";
+import { syncPaymentById } from "@/modules/orders/payments";
 import type { Prisma } from "@/generated/prisma/client";
 
 /**

@@ -6,7 +6,7 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { formatMXN } from "@/lib/format";
 import { mpConfigured } from "@/modules/payments/mercadopago";
-import { syncOrderPayments } from "@/modules/orders/service";
+import { syncOrderPayments } from "@/modules/orders/payments";
 import { TRACK_CUSTOMER } from "@/modules/shipping/labels";
 import { OrderActions } from "./OrderActions";
 

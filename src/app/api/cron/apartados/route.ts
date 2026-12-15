@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { releaseExpiredReservations } from "@/modules/orders/service";
+import { releaseExpiredReservations } from "@/modules/orders/payments";
 
 /** Libera mercancía apartada de pedidos no pagados. En Vercel se programa con Cron (Etapa 10). */
 export async function GET(req: Request) {

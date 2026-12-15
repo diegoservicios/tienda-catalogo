@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { refreshOpenShipments } from "@/modules/shipping/service";
+import { refreshOpenShipments } from "@/modules/shipping/guides";
 
 /** Revisión periódica del rastreo de guías Skydropx (respaldo del webhook) y limpieza de cotizaciones viejas */
 export async function GET(req: Request) {

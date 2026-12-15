@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { verifyWebhook } from "@/modules/shipping/skydropx";
-import { handleWebhook } from "@/modules/shipping/service";
+import { handleWebhook } from "@/modules/shipping/guides";
 
 /**
  * Notificaciones de Skydropx (Conexiones → Webhooks, autenticación HMAC).

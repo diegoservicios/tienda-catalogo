@@ -2,10 +2,12 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import { getShipping } from "@/lib/settings";
-import { createPreference, mpConfigured, searchPayments, getPayment, type MpPayment } from "@/modules/payments/mercadopago";
+import { createPreference, mpConfigured } from "@/modules/payments/mercadopago";
 import { aeShippingFor, checkAliExpressLines } from "@/modules/aliexpress/fulfill";
-import { resolveQuotedRate, serviceLabel } from "@/modules/shipping/service";
-import type { Prisma, PaymentStatus } from "@/generated/prisma/client";
+import { resolveQuotedRate, serviceLabel } from "@/modules/shipping/quote";
+import { releaseOrderStock } from "./stock";
+import { releaseExpiredReservations } from "./payments";
+import type { Prisma } from "@/generated/prisma/client";
 
 /**
  * Pedidos: el servidor es la única fuente de precios y existencias.
@@ -206,142 +208,4 @@ export async function renewPreference(orderId: string, userId: string) {
   });
   await db.order.update({ where: { id: o.id }, data: { preferenceId: pref.id, reservedUntil } });
   return pref.id;
-}
-
-// ───────────── Existencias ─────────────
-
-async function releaseInTx(tx: Tx, orderId: string) {
-  const claimed = await tx.order.updateMany({ where: { id: orderId, stockReleasedAt: null, stockCommittedAt: null }, data: { stockReleasedAt: new Date() } });
-  if (!claimed.count) return false;
-  const items = await tx.orderItem.findMany({ where: { orderId, origin: { not: "ALIEXPRESS" } } });
-  for (const i of items) {
-    await tx.$executeRaw`UPDATE "InventoryLevel" SET "reserved" = GREATEST(0, "reserved" - ${i.quantity}), "updatedAt" = now() WHERE "variantId" = ${i.variantId}`;
-  }
-  return true;
-}
-
-export async function releaseOrderStock(orderId: string, note: string) {
-  await db.$transaction(async (tx) => {
-    if (await releaseInTx(tx, orderId)) {
-      await tx.order.update({ where: { id: orderId }, data: { status: "CANCELLED", notes: note } });
-      await tx.fulfillmentOrder.updateMany({ where: { orderId }, data: { status: "CANCELLED" } });
-    }
-  });
-}
-
-/** Pago aprobado: convierte el apartado en venta (una sola vez gracias a stockCommittedAt + índice único del movimiento) */
-async function commitStock(orderId: string) {
-  return db.$transaction(async (tx) => {
-    const o = await tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: true } });
-    const claimed = await tx.order.updateMany({ where: { id: orderId, stockCommittedAt: null }, data: { stockCommittedAt: new Date() } });
-    if (!claimed.count) return { shortage: [] as string[] };
-    const wasReleased = !!o.stockReleasedAt;
-    const shortage: string[] = [];
-    for (const i of o.items) {
-      if (i.origin === "ALIEXPRESS") continue;
-      const n = wasReleased
-        ? await tx.$executeRaw`UPDATE "InventoryLevel" SET "onHand" = "onHand" - ${i.quantity}, "updatedAt" = now() WHERE "variantId" = ${i.variantId} AND "onHand" - "reserved" >= ${i.quantity}`
-        : await tx.$executeRaw`UPDATE "InventoryLevel" SET "onHand" = "onHand" - ${i.quantity}, "reserved" = GREATEST(0, "reserved" - ${i.quantity}), "updatedAt" = now() WHERE "variantId" = ${i.variantId}`;
-      if (!n) { shortage.push(i.skuSnapshot); continue; }
-      await tx.inventoryMovement.create({
-        data: { variantId: i.variantId, type: "SALE_WEB", quantity: -i.quantity, refType: "order", refId: o.id, note: `Pedido ${o.number}` },
-      });
-    }
-    return { shortage };
-  });
-}
-
-/** Libera apartados vencidos (antes revisa si llegó un pago). Se llama al crear pedidos, en el panel y por cron. */
-export async function releaseExpiredReservations() {
-  const expired = await db.order.findMany({
-    where: { status: "PENDING_PAYMENT", reservedUntil: { lt: new Date() }, stockReleasedAt: null, stockCommittedAt: null },
-    select: { id: true },
-    take: 25,
-  });
-  for (const o of expired) {
-    if (mpConfigured()) {
-      try {
-        const state = await syncOrderPayments(o.id);
-        if (state === "approved" || state === "pending") continue;
-      } catch {
-        // si Mercado Pago no responde, se intenta en la siguiente pasada
-        continue;
-      }
-    }
-    await releaseOrderStock(o.id, "El pago no se recibió a tiempo; se liberó la mercancía apartada.");
-  }
-  return expired.length;
-}
-
-// ───────────── Pagos ─────────────
-
-const MAP: Record<string, PaymentStatus> = {
-  approved: "APPROVED", authorized: "PENDING", pending: "PENDING", in_process: "PENDING", in_mediation: "PENDING",
-  rejected: "REJECTED", cancelled: "CANCELLED", refunded: "REFUNDED", charged_back: "CHARGED_BACK",
-};
-
-/** Registra un pago consultado A Mercado Pago (nunca datos del navegador) y actualiza el pedido */
-async function applyPayment(p: MpPayment): Promise<"approved" | "pending" | "failed" | "ignored"> {
-  if (!p.external_reference) return "ignored";
-  const order = await db.order.findUnique({ where: { id: p.external_reference } });
-  if (!order) return "ignored";
-  const status = MAP[p.status] ?? "PENDING";
-  const amountOk = p.currency_id === "MXN" && p.transaction_amount + 0.01 >= Number(order.total);
-
-  await db.payment.upsert({
-    where: { providerPaymentId: String(p.id) },
-    update: { status, amount: p.transaction_amount, method: p.payment_method_id ?? p.payment_type_id, raw: p as unknown as Prisma.InputJsonValue },
-    create: { orderId: order.id, provider: "mercadopago", providerPaymentId: String(p.id), status, amount: p.transaction_amount, method: p.payment_method_id ?? p.payment_type_id, raw: p as unknown as Prisma.InputJsonValue },
-  });
-
-  if (status === "APPROVED") {
-    if (!amountOk) {
-      await db.order.update({ where: { id: order.id }, data: { notes: `Pago ${p.id} aprobado por ${p.transaction_amount} ${p.currency_id}, no coincide con el total. Revisar.` } });
-      return "pending";
-    }
-    if (order.status === "PENDING_PAYMENT" || order.status === "CANCELLED") {
-      const { shortage } = await commitStock(order.id);
-      await db.order.update({
-        where: { id: order.id },
-        data: {
-          status: "PAID",
-          paidAt: p.date_approved ? new Date(p.date_approved) : new Date(),
-          notes: shortage.length ? `⚠ Pagado después de vencer el apartado y sin existencia de: ${shortage.join(", ")}. Contactar al cliente o reembolsar.` : order.notes,
-        },
-      });
-      await db.fulfillmentOrder.updateMany({ where: { orderId: order.id, status: "CANCELLED" }, data: { status: "PENDING" } });
-    }
-    return "approved";
-  }
-
-  if (status === "PENDING") {
-    // OXXO / transferencia: se mantiene apartado hasta que venza la ficha
-    if (p.date_of_expiration && order.status === "PENDING_PAYMENT") {
-      const exp = new Date(p.date_of_expiration);
-      if (!order.reservedUntil || exp > order.reservedUntil) await db.order.update({ where: { id: order.id }, data: { reservedUntil: exp } });
-    }
-    return "pending";
-  }
-
-  if ((status === "REFUNDED" || status === "CHARGED_BACK") && order.status !== "REFUNDED") {
-    await db.order.update({ where: { id: order.id }, data: { status: "REFUNDED", notes: `Pago ${p.id}: ${p.status}. Decide si la mercancía regresa a inventario.` } });
-  }
-  return "failed";
-}
-
-/** Consulta a Mercado Pago todos los pagos del pedido. Devuelve el mejor estado. */
-export async function syncOrderPayments(orderId: string) {
-  const payments = await searchPayments(orderId);
-  let best: "approved" | "pending" | "failed" | "none" = "none";
-  for (const p of payments.reverse()) {
-    const r = await applyPayment(p);
-    if (r === "approved") best = "approved";
-    else if (r === "pending" && best !== "approved") best = "pending";
-    else if (r === "failed" && best === "none") best = "failed";
-  }
-  return best;
-}
-
-export async function syncPaymentById(paymentId: string) {
-  return applyPayment(await getPayment(paymentId));
 }

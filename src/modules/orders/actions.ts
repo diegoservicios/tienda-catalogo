@@ -5,7 +5,9 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { audit, getCurrentUser, requireStaff } from "@/lib/auth";
 import { checkoutUrl } from "@/modules/payments/mercadopago";
-import { CheckoutError, createOrder, releaseOrderStock, renewPreference, syncOrderPayments } from "./service";
+import { CheckoutError, createOrder, renewPreference } from "./checkout";
+import { releaseOrderStock } from "./stock";
+import { syncOrderPayments } from "./payments";
 import type { OrderStatus } from "@/generated/prisma/client";
 
 const checkoutSchema = z.object({

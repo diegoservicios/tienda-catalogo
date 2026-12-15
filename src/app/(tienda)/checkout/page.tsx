@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getShipping } from "@/lib/settings";
 import { mpConfigured } from "@/modules/payments/mercadopago";
-import { skydropxReady } from "@/modules/shipping/service";
+import { skydropxReady } from "@/modules/shipping/quote";
 import { CheckoutForm } from "./CheckoutForm";
 
 export const metadata: Metadata = { title: "Pagar", robots: { index: false } };

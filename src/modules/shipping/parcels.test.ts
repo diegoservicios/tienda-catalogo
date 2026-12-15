@@ -1,7 +1,5 @@
-import { describe, expect, it, vi } from "vitest";
-vi.mock("server-only", () => ({}));
-vi.mock("@/lib/db", () => ({ db: {} }));
-import { buildParcels } from "./service";
+import { describe, expect, it } from "vitest";
+import { buildParcels } from "./parcels";
 import { DEFAULT_BOXES } from "./packing";
 
 const s = { boxes: DEFAULT_BOXES, defaultItemWeightG: null };
@@ -17,7 +15,7 @@ describe("buildParcels sin peso capturado", () => {
   });
 });
 
-import { packagesInQuote } from "./service";
+import { packagesInQuote } from "./parcels";
 describe("guía con la tarifa cotizada", () => {
   it("usa el número de paquetes que se cotizaron (formato nuevo y viejo)", () => {
     expect(packagesInQuote([{ length: 1 }, { length: 2 }])).toBe(2);

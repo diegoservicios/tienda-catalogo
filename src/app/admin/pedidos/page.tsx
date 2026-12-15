@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { formatMXN } from "@/lib/format";
 import { PageTitle, Pill } from "../ui";
 import type { OrderStatus } from "@/generated/prisma/client";
-import { releaseExpiredReservations } from "@/modules/orders/service";
+import { releaseExpiredReservations } from "@/modules/orders/payments";
 import { ORDER_STATUS } from "./labels";
 
 export const metadata = { title: "Pedidos" };
