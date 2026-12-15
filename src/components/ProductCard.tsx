@@ -10,19 +10,19 @@ import { DeliveryBadge } from "./DeliveryBadge";
 export function ProductCard({ product }: { product: Product }) {
   const soldOut = product.stock <= 0;
   return (
-    <article data-reveal className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white transition duration-300 hover:-translate-y-1 hover:border-navy-200 hover:shadow-xl hover:shadow-navy-900/10">
-      <Link href={`/producto/${product.slug}`} className="relative block overflow-hidden">
-        <ProductImage product={product} className="aspect-square transition-transform duration-500 ease-out group-hover:scale-105" />
+    <article data-reveal data-spotlight data-tilt className="glass group flex flex-col overflow-hidden rounded-2xl hover:shadow-2xl hover:shadow-navy-900/20">
+      <Link href={`/producto/${product.slug}`} className="relative m-2 mb-0 block overflow-hidden rounded-xl bg-white">
+        <ProductImage product={product} className="aspect-square transition-transform duration-700 ease-out group-hover:scale-110" />
         {product.compareAtPrice && product.compareAtPrice > product.price && (
-          <span className="absolute left-2 top-2 rounded-md bg-alert px-2 py-0.5 text-xs font-bold text-white">
+          <span className="absolute left-2 top-2 animate-pop rounded-full bg-gradient-to-r from-alert to-coral-pop px-2.5 py-0.5 text-xs font-bold text-white shadow-lg shadow-alert/30">
             -{Math.round((1 - product.price / product.compareAtPrice) * 100)}%
           </span>
         )}
         {soldOut && (
-          <span className="absolute right-2 top-2 rounded-md bg-ink/80 px-2 py-0.5 text-xs font-semibold text-white">Agotado</span>
+          <span className="absolute right-2 top-2 rounded-full bg-ink/60 px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur-md">Agotado</span>
         )}
       </Link>
-      <div className="flex flex-1 flex-col gap-2 p-3">
+      <div className="relative z-[2] flex flex-1 flex-col gap-2 p-3">
         <p className="text-xs font-medium uppercase tracking-wide text-muted">
           {product.brand ?? "Refacción"} · <span className="normal-case">SKU {product.sku}</span>
         </p>
@@ -36,7 +36,7 @@ export function ProductCard({ product }: { product: Product }) {
         )}
         <div className="mt-auto space-y-2">
           <div className="flex items-baseline gap-2">
-            <span className="text-xl font-bold tabular-nums text-navy-900">
+            <span className="bg-gradient-to-r from-navy-900 to-navy-600 bg-clip-text text-xl font-bold tabular-nums text-transparent">
               {product.variants.length > 1 && <span className="text-xs font-normal text-muted">desde </span>}
               {formatMXN(Math.min(...product.variants.map((v) => v.price)))}
             </span>

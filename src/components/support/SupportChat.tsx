@@ -104,9 +104,9 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
         <div
           role="dialog"
           aria-label="Ayuda"
-          className="fixed bottom-20 right-4 z-50 flex max-h-[min(36rem,75vh)] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-fade-up flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-2xl shadow-navy-900/25"
+          className="fixed bottom-20 right-4 z-50 flex max-h-[min(36rem,75vh)] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-pop flex-col overflow-hidden rounded-3xl glass-strong"
         >
-          <div className="flex items-center justify-between bg-gradient-to-r from-navy-900 to-navy-700 px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-gradient-to-r from-navy-900 via-navy-700 to-violet-pop/80 bg-[length:200%_100%] px-4 py-3 text-white animate-gradient">
             <div>
               <p className="font-display text-lg font-bold uppercase leading-tight">¿En qué te ayudamos?</p>
               <p className="text-xs text-white/85">Respuestas al instante · Para lo demás, WhatsApp</p>
@@ -116,7 +116,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
             </button>
           </div>
 
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-surface p-3 text-sm" aria-live="polite">
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-white/30 p-3 text-sm" aria-live="polite">
             <Bubble>
               Hola 👋 Elige un tema o escribe tu pregunta. También puedes escribir el <strong>número de parte</strong> o el nombre de la pieza.
             </Bubble>
@@ -125,7 +125,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
                 <button
                   key={t.id}
                   onClick={() => pickTopic(t.id, t.label)}
-                  className="rounded-full border border-brand-500/40 bg-white px-3 py-1 text-xs font-medium text-brand-700 hover:bg-brand-50"
+                  className="rounded-full border border-brand-500/40 bg-white/80 px-3 py-1 text-xs font-medium text-brand-700 backdrop-blur-md hover:-translate-y-0.5 hover:bg-brand-50 hover:shadow-md"
                 >
                   {t.label}
                 </button>
@@ -134,7 +134,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
 
             {msgs.map((m, i) =>
               m.from === "user" ? (
-                <p key={i} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-brand-500 px-3 py-2 text-white">
+                <p key={i} className="ml-auto w-fit max-w-[85%] animate-pop rounded-2xl rounded-br-sm bg-gradient-to-br from-brand-400 to-brand-600 px-3 py-2 text-white shadow-md shadow-brand-700/25">
                   {m.text}
                 </p>
               ) : (
@@ -144,7 +144,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
                     <ul className="mt-2 space-y-1.5">
                       {m.products.map((p) => (
                         <li key={p.slug}>
-                          <Link href={`/producto/${p.slug}`} onClick={() => setOpen(false)} className="block rounded-lg border border-line p-2 hover:border-brand-500">
+                          <Link href={`/producto/${p.slug}`} onClick={() => setOpen(false)} className="block rounded-xl border border-white/80 bg-white/70 p-2 hover:-translate-y-0.5 hover:border-brand-500 hover:shadow-md">
                             <span className="line-clamp-2 font-medium">{p.title}</span>
                             <span className="text-xs text-muted">
                               {formatMXN(p.price)} · {p.inStock ? "Disponible" : "Agotado (se puede cotizar)"}
@@ -182,7 +182,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
             {pending && <Bubble>Buscando…</Bubble>}
           </div>
 
-          <form onSubmit={onSubmit} className="flex gap-2 border-t border-line p-2">
+          <form onSubmit={onSubmit} className="flex gap-2 border-t border-white/60 bg-white/40 p-2">
             <label htmlFor="support-q" className="sr-only">Escribe tu pregunta</label>
             <input
               id="support-q"
@@ -191,9 +191,9 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
               onChange={(e) => setText(e.target.value)}
               maxLength={200}
               placeholder="Escribe tu pregunta o número de parte"
-              className="min-w-0 flex-1 rounded-lg border border-line px-3 py-2 text-sm focus:border-brand-500 focus:outline-none"
+              className="min-w-0 flex-1 rounded-full border border-white/80 bg-white/80 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
-            <button disabled={!text.trim()} aria-label="Enviar" className="rounded-lg bg-brand-500 px-3 text-white hover:bg-brand-600 disabled:opacity-50">
+            <button disabled={!text.trim()} aria-label="Enviar" className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-md hover:scale-105 disabled:opacity-50">
               <Send className="size-4" />
             </button>
           </form>
@@ -204,7 +204,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? "Cerrar ayuda" : "Abrir ayuda"}
-        className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-brand-600 px-4 py-3 font-semibold text-white shadow-lg shadow-brand-700/30 hover:-translate-y-0.5 hover:bg-brand-700 hover:shadow-xl"
+        className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-brand-400 to-brand-700 px-4 py-3 font-semibold text-white shadow-xl shadow-brand-700/40 ring-4 ring-white/50 backdrop-blur hover:-translate-y-1 hover:scale-105 hover:shadow-2xl"
       >
         {open ? <X className="size-5" /> : <MessageCircle className="size-5" />}
         <span className="hidden sm:inline">{open ? "Cerrar" : "¿Ayuda?"}</span>
@@ -214,5 +214,5 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
 }
 
 function Bubble({ children }: { children: React.ReactNode }) {
-  return <div className="w-fit max-w-[90%] rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-ink shadow-sm">{children}</div>;
+  return <div className="w-fit max-w-[90%] animate-pop rounded-2xl rounded-bl-sm bg-white/90 px-3 py-2 text-ink shadow-sm ring-1 ring-white">{children}</div>;
 }

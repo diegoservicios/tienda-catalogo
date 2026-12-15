@@ -5,7 +5,7 @@
   --font-display: var(--font-barlow), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
-@theme {
+@theme static {
   /* Verde del logotipo: acento (botones de acción, íconos, estados positivos) */
   --color-brand-50: #ecf8f0;
   --color-brand-100: #d2efdc;
@@ -37,6 +37,16 @@
   --color-line: #e2e8f0;
   --color-surface: #f3f6fb;
 
+  /* Acentos vivos para degradados y detalles (con moderación) */
+  --color-cyan-pop: #22c3ee;
+  --color-violet-pop: #7c5cff;
+  --color-coral-pop: #ff6b5a;
+  --color-amber-pop: #ffb547;
+
+  /* Curva tipo resorte (como en iOS) */
+  --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104, 1.085 30.9%, 1.016 39.4%, 0.993 43.6%, 0.983 48%, 0.989 57.5%, 1.001 68.6%, 1);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
   /* Animaciones reutilizables (clases animate-*) */
   --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-fade-in: fade-in 0.45s ease-out backwards;
@@ -44,6 +54,11 @@
   --animate-float: float 9s ease-in-out infinite;
   --animate-float-slow: float 14s ease-in-out infinite reverse;
   --animate-shine: shine 3.2s ease-in-out infinite;
+  --animate-page-in: page-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-pop: pop 0.55s var(--ease-spring) backwards;
+  --animate-aurora: aurora 22s ease-in-out infinite alternate;
+  --animate-spin-slow: spin 18s linear infinite;
+  --animate-bump: bump 0.5s var(--ease-spring);
 
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(18px); }
@@ -68,12 +83,41 @@
   }
 }
 
+/* Fotogramas propios (fuera de @theme para que siempre se incluyan) */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.99); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.9) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aurora {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(6vw, -4vh, 0) rotate(25deg) scale(1.15); }
+  100% { transform: translate3d(-5vw, 5vh, 0) rotate(-15deg) scale(0.95); }
+}
+@keyframes reveal-in {
+  from { opacity: 0; translate: 0 28px; scale: 0.97; filter: blur(6px); }
+  to { opacity: 1; translate: 0 0; scale: 1; filter: blur(0); }
+}
+@keyframes bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+@keyframes ripple {
+  from { transform: translate(-50%, -50%) scale(0); opacity: 0.45; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
 @layer base {
 html {
   scroll-behavior: smooth;
 }
 body {
-  @apply bg-white text-ink antialiased;
+  @apply text-ink antialiased;
+  background-color: #f4f7fc;
 }
 h1, h2, h3 {
   text-wrap: balance;
@@ -101,20 +145,181 @@ a.press:active {
 
 @layer components {
 /* Aparición al hacer scroll. Solo se oculta si el script ya está activo (sin JS todo se ve). */
-html.reveal-on [data-reveal] {
+/* Se anima con keyframes (no con transition) para no chocar con los efectos de hover */
+html.reveal-on [data-reveal]:not(.is-visible) {
   opacity: 0;
-  transform: translateY(22px);
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--reveal-i, 0) * 70ms);
 }
 html.reveal-on [data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
+  animation: reveal-in 0.85s var(--ease-out-soft) backwards;
+  animation-delay: calc(var(--reveal-i, 0) * 80ms);
 }
 
 /* Encabezado: sombra al bajar */
 header[data-scrolled="true"] {
-  box-shadow: 0 6px 24px -12px rgb(14 34 65 / 0.35);
+  box-shadow: 0 10px 40px -18px rgb(14 34 65 / 0.45);
+  background-color: rgb(255 255 255 / 0.62);
+}
+
+/* ---------- Efecto vidrio (estilo iOS) ---------- */
+.glass {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.48));
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.65);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(255 255 255 / 0.25),
+    0 8px 32px -12px rgb(14 34 65 / 0.18);
+}
+.glass-strong {
+  background: rgb(255 255 255 / 0.82);
+  -webkit-backdrop-filter: blur(30px) saturate(200%);
+  backdrop-filter: blur(30px) saturate(200%);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), 0 24px 60px -20px rgb(14 34 65 / 0.35);
+}
+/* Vidrio sobre fondos oscuros */
+.glass-dark {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.05));
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgb(255 255 255 / 0.18);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 10px 40px -12px rgb(3 10 25 / 0.5);
+}
+
+/* Fondo "aurora": manchas de color que se mueven despacio detrás del vidrio */
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.aurora > span {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.55;
+  animation: var(--animate-aurora);
+}
+
+/* Luz que sigue al cursor sobre tarjetas (data-spotlight) */
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+}
+[data-spotlight]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(124 92 255 / 0.10), rgb(34 195 238 / 0.08) 35%, transparent 60%);
+}
+[data-spotlight]:hover::before {
+  opacity: 1;
+}
+/* Inclinación 3D suave (data-tilt) */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
+  transition: transform 0.5s var(--ease-spring), box-shadow 0.3s, border-color 0.3s;
+}
+[data-tilt]:hover {
+  --ty: -4px;
+}
+
+/* Onda al tocar un botón */
+.ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background: currentColor;
+  pointer-events: none;
+  animation: ripple 0.65s ease-out forwards;
+}
+
+/* Barra de progreso de lectura */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 60;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--progress, 0));
+  background: linear-gradient(90deg, var(--color-brand-500), var(--color-brand-300), var(--color-coral-pop), var(--color-alert));
+  pointer-events: none;
+}
+/* Cabeza de la serpiente emplumada en la punta de la barra de progreso */
+.scroll-serpent {
+  position: fixed;
+  top: -7px;
+  left: -26px;
+  width: 34px;
+  height: 17px;
+  z-index: 61;
+  pointer-events: none;
+  transform: translateX(calc(var(--progress, 0) * 100vw));
+  opacity: calc(var(--progress, 0) * 30);
+  filter: drop-shadow(0 2px 3px rgb(14 34 65 / 0.3));
+}
+
+/* Plumas que flotan (Quetzalcóatl) */
+@keyframes feather-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--r, 0deg)); }
+  50% { transform: translate3d(12px, -18px, 0) rotate(calc(var(--r, 0deg) + 14deg)); }
+}
+.feather-drift {
+  animation: feather-drift 7s ease-in-out infinite;
+}
+
+/* Subrayado animado para enlaces de navegación */
+.nav-underline {
+  position: relative;
+}
+.nav-underline::after {
+  content: "";
+  position: absolute;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-brand-500), var(--color-cyan-pop));
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.35s var(--ease-spring);
+}
+.nav-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* Borde con degradado giratorio (resalta un bloque importante) */
+.ring-glow {
+  position: relative;
+}
+.ring-glow::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(from var(--angle, 0deg), var(--color-brand-400), var(--color-cyan-pop), var(--color-violet-pop), var(--color-brand-400));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: angle-spin 6s linear infinite;
+  pointer-events: none;
+  opacity: 0.8;
+}
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes angle-spin {
+  to { --angle: 360deg; }
 }
 
 /* Brillo que recorre un botón (hero) */
@@ -135,7 +340,7 @@ header[data-scrolled="true"] {
 
 /* Texto con degradado verde → azul claro */
 .text-gradient {
-  background: linear-gradient(90deg, var(--color-brand-300), #8fd3ff 60%, var(--color-brand-300));
+  background: linear-gradient(90deg, var(--color-brand-300), var(--color-cyan-pop) 35%, #b9a8ff 65%, var(--color-brand-300));
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
@@ -162,10 +367,22 @@ header[data-scrolled="true"] {
     scroll-behavior: auto !important;
   }
   html.reveal-on [data-reveal] {
-    opacity: 1;
-    transform: none;
+    opacity: 1 !important;
+    animation: none !important;
   }
-  .btn-shine::after {
+  .btn-shine::after,
+  .scroll-serpent,
+  .ripple,
+  .ring-glow::after {
     display: none;
   }
+  [data-tilt] {
+    transform: none !important;
+  }
+}
+
+/* Sin soporte de desenfoque: vidrio más opaco para que se lea bien */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-strong { background: rgb(255 255 255 / 0.95); }
+  .glass-dark { background: rgb(14 34 65 / 0.85); }
 }

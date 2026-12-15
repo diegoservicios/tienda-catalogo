@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Check, Minus, Plus, ShoppingCart } from "lucide-react";
+import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { useCart } from "./CartProvider";
+import { flyToCart } from "@/components/motion/flyToCart";
+import { LogoHand } from "@/components/motion/quetzal";
 import type { Product, ProductVariant } from "@/modules/catalog/types";
 
 export function AddToCart({ product, variant, compact = false }: { product: Product; variant?: ProductVariant; compact?: boolean }) {
@@ -13,7 +15,8 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
   const v = variant ?? product.variants.find((x) => x.sku === product.sku) ?? product.variants[0];
   const soldOut = !v || v.stock <= 0;
 
-  const onAdd = () => {
+  const onAdd = (e: React.MouseEvent<HTMLButtonElement>) => {
+    flyToCart(e.currentTarget, "cart");
     add(
       {
         sku: v.sku,
@@ -31,7 +34,7 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
 
   if (compact && product.variants.length > 1) {
     return (
-      <Link href={`/producto/${product.slug}`} className="inline-flex w-full items-center justify-center rounded-lg border border-brand-500 px-3 py-2.5 text-sm font-semibold text-brand-700 hover:bg-brand-50">
+      <Link href={`/producto/${product.slug}`} className="inline-flex w-full items-center justify-center rounded-xl border border-brand-500/60 bg-white/60 px-3 py-2.5 text-sm font-semibold text-brand-700 hover:bg-white">
         Ver opciones
       </Link>
     );
@@ -49,9 +52,9 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
     return (
       <button
         onClick={onAdd}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600"
+        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br px-3 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-700/25 transition hover:-translate-y-0.5 hover:shadow-lg ${added ? "from-cyan-pop to-brand-500" : "from-brand-400 to-brand-600"}`}
       >
-        {added ? <Check className="size-4" /> : <ShoppingCart className="size-4" />}
+        {added ? <LogoHand className="h-4 w-6 animate-pop" /> : <ShoppingCart className="size-4" />}
         {added ? "Agregado" : "Agregar"}
       </button>
     );
@@ -74,9 +77,9 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
       </div>
       <button
         onClick={onAdd}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-500 px-5 py-3.5 text-lg font-semibold text-white shadow-sm transition hover:bg-brand-600"
+        className={`btn-shine inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br px-5 py-3.5 text-lg font-semibold text-white shadow-lg shadow-brand-700/30 transition hover:-translate-y-0.5 hover:shadow-xl ${added ? "from-cyan-pop to-brand-500" : "from-brand-400 to-brand-600"}`}
       >
-        {added ? <Check className="size-5" /> : <ShoppingCart className="size-5" />}
+        {added ? <LogoHand className="h-5 w-8 animate-pop" /> : <ShoppingCart className="size-5" />}
         {added ? "Agregado al carrito" : "Agregar al carrito"}
       </button>
       {added && (

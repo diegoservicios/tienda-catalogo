@@ -32,13 +32,13 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
         <span className="text-ink">{product.sku}</span>
       </nav>
 
-      <div className="mt-6 grid gap-10 lg:grid-cols-2">
+      <div data-fly-root className="mt-6 grid gap-10 lg:grid-cols-2">
         <div className="space-y-3">
-          <ProductImage product={product} className="aspect-square rounded-2xl border border-line" />
+          <div className="glass animate-pop rounded-[2rem] p-2"><ProductImage product={product} className="aspect-square rounded-3xl bg-white" /></div>
           {product.images.length > 1 && (
             <div className="grid grid-cols-5 gap-2">
               {product.images.map((_, i) => (
-                <ProductImage key={i} product={product} index={i} className="aspect-square rounded-lg border border-line" />
+                <ProductImage key={i} product={product} index={i} className="glass aspect-square rounded-xl p-1 transition duration-300 hover:-translate-y-0.5 hover:scale-105" />
               ))}
             </div>
           )}
@@ -46,7 +46,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
 
         <div>
           <p className="text-sm font-medium uppercase tracking-wide text-muted">{product.brand ?? "Refacción"}</p>
-          <h1 className="mt-1 font-display text-4xl font-bold leading-tight">{product.title}</h1>
+          <h1 className="mt-1 animate-fade-up font-display text-4xl font-bold leading-tight text-navy-900">{product.title}</h1>
           {product.ratingCount > 0 && product.ratingAvg != null && (
             <a href="#resenas" className="mt-2 inline-flex items-center gap-2 text-sm hover:underline">
               <Stars value={product.ratingAvg} /> <strong className="tabular-nums">{product.ratingAvg.toFixed(1)}</strong>
@@ -60,7 +60,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
             )}
           </dl>
 
-          <div className="mt-6 rounded-2xl border border-line p-5">
+          <div className="glass ring-glow mt-6 rounded-3xl p-5">
             <PurchaseBox product={product} />
 
             <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
@@ -70,7 +70,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
             </ul>
           </div>
 
-          <div className="mt-6 rounded-2xl bg-sky-brand-50 p-5 text-sm">
+          <div className="mt-6 rounded-3xl bg-gradient-to-br from-sky-brand-50/90 to-white/60 p-5 text-sm ring-1 ring-white backdrop-blur-xl">
             <h2 className="flex items-center gap-2 font-semibold text-sky-brand"><PackageCheck className="size-5" /> Verifica la compatibilidad</h2>
             {product.compatibleModels.length > 0 ? (
               <ul className="mt-2 flex flex-wrap gap-2">
