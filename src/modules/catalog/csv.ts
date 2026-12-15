@@ -1,4 +1,5 @@
-/** CSV compatible con Excel (es-MX): detecta coma o punto y coma, comillas dobles, BOM. */
+/** CSV del catálogo (importar/exportar productos). La lectura usa el lector común de @/lib/csv. */
+import { parseDelimited } from "@/lib/csv";
 
 export const CSV_COLUMNS = [
   "sku",
@@ -24,34 +25,7 @@ type CsvColumn = (typeof CSV_COLUMNS)[number];
 export type CsvRow = Partial<Record<CsvColumn, string>>;
 
 export function parseCsv(text: string): { header: string[]; rows: string[][] } {
-  text = text.replace(/^﻿/, "");
-  const firstLine = text.slice(0, text.search(/\r?\n|$/));
-  const delim = (firstLine.match(/;/g)?.length ?? 0) > (firstLine.match(/,/g)?.length ?? 0) ? ";" : ",";
-
-  const out: string[][] = [];
-  let row: string[] = [];
-  let field = "";
-  let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"') {
-        if (text[i + 1] === '"') { field += '"'; i++; }
-        else quoted = false;
-      } else field += c;
-    } else if (c === '"' && field === "") quoted = true;
-    else if (c === delim) { row.push(field); field = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(field); field = "";
-      if (row.some((x) => x.trim() !== "")) out.push(row);
-      row = [];
-    } else field += c;
-  }
-  row.push(field);
-  if (row.some((x) => x.trim() !== "")) out.push(row);
-
-  const [header = [], ...rows] = out;
+  const [header = [], ...rows] = parseDelimited(text);
   return { header: header.map((h) => normalizeHeader(h)), rows };
 }
 

@@ -1,41 +1,13 @@
 /**
- * Reseñas de AliExpress pegadas a mano: CSV (coma o punto y coma) o texto copiado de una hoja de cálculo (tabuladores).
+ * Reseñas de AliExpress pegadas a mano: CSV o texto copiado de una hoja de cálculo (lector común de @/lib/csv).
  * Columnas: sku, estrellas, texto, nombre, fecha. Encabezado opcional. Corre también en el navegador (vista previa).
  */
+import { parseDelimited } from "@/lib/csv";
 
 interface ReviewRow { sku: string; rating: number; body: string | null; authorName: string; reviewedAt: Date; externalId: string }
 
 export const MAX_ROWS = 500;
 const DEFAULT_NAME = "Comprador de AliExpress";
-
-function split(text: string): string[][] {
-  text = text.replace(/^﻿/, "");
-  const first = text.slice(0, text.search(/\r?\n|$/));
-  const delim = first.includes("\t") ? "\t" : (first.match(/;/g)?.length ?? 0) > (first.match(/,/g)?.length ?? 0) ? ";" : ",";
-  const out: string[][] = [];
-  let row: string[] = [];
-  let field = "";
-  let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') (field += '"'), i++;
-      else if (c === '"') quoted = false;
-      else field += c;
-    } else if (c === '"' && field === "") quoted = true;
-    else if (c === delim) row.push(field), (field = "");
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(field);
-      field = "";
-      if (row.some((x) => x.trim())) out.push(row);
-      row = [];
-    } else field += c;
-  }
-  row.push(field);
-  if (row.some((x) => x.trim())) out.push(row);
-  return out;
-}
 
 /** 2026-11-02, 02/11/2026 o 2/11/26 (día/mes/año, como en México). Inválida → null */
 function parseDate(s: string): Date | null {
@@ -62,7 +34,7 @@ function fingerprint(s: string) {
 }
 
 export function parseReviewRows(text: string): { rows: ReviewRow[]; errors: string[] } {
-  let lines = split(text);
+  let lines = parseDelimited(text);
   if (lines[0] && /^sku$/i.test(lines[0][0]?.trim() ?? "") && /estrella|rating|calif/i.test(lines[0][1] ?? "")) lines = lines.slice(1);
   const errors: string[] = [];
   if (lines.length > MAX_ROWS) {
