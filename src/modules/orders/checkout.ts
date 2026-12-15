@@ -7,6 +7,7 @@ import { aeShippingFor, checkAliExpressLines } from "@/modules/aliexpress/fulfil
 import { resolveQuotedRate, serviceLabel } from "@/modules/shipping/quote";
 import { releaseOrderStock } from "./stock";
 import { releaseExpiredReservations } from "./payments";
+import { resolveCoupon } from "@/modules/coupons/service";
 import type { Prisma } from "@/generated/prisma/client";
 
 /**
@@ -36,6 +37,7 @@ interface CheckoutInput {
   quoteId?: string | null; // cotización de Skydropx guardada en el servidor
   rateId?: string | null;
   idempotencyKey: string;
+  couponCode?: string | null;
 }
 
 async function quoteShipping(method: "flat" | "pickup", subtotal: number) {
@@ -109,7 +111,16 @@ export async function createOrder(input: CheckoutInput) {
   // AliExpress se cobra aparte (también si el cliente recoge en tienda: el proveedor lo envía a la tienda)
   const aeShipping = (await aeShippingFor(lines.filter((l) => l.v.product.origin === "ALIEXPRESS").map((l) => ({ variantId: l.v.id, qty: l.qty })))).price;
   const shipping = round2(ownShipping + aeShipping);
-  const total = round2(subtotal + shipping);
+  // Cupón: solo descuenta productos (nunca el envío); se vuelve a validar aquí aunque el navegador ya lo haya mostrado
+  let discount = 0;
+  let couponId: string | null = null;
+  if (input.couponCode?.trim()) {
+    const c = await resolveCoupon(input.couponCode, input.userId, subtotal);
+    if (!c.ok) throw new CheckoutError(`Cupón: ${c.error}`);
+    discount = c.discount;
+    couponId = c.couponId ?? null;
+  }
+  const total = round2(subtotal - discount + shipping);
   const tax = round2(total - total / 1.16); // IVA incluido en precios
   const s = await getShipping();
   const reservedUntil = new Date(Date.now() + s.reservationMinutes * 60_000);
@@ -134,7 +145,7 @@ export async function createOrder(input: CheckoutInput) {
         number: orderNumber(),
         userId: input.userId,
         email: input.email,
-        subtotal, tax, shippingTotal: shipping, total,
+        subtotal, discount, couponId, tax, shippingTotal: shipping, total,
         shippingAddress: address,
         shippingMethod: input.shippingMethod,
         idempotencyKey: input.idempotencyKey,
@@ -183,6 +194,7 @@ export async function createOrder(input: CheckoutInput) {
       name: input.name,
       items: lines.map((l) => ({ sku: l.v.sku, title: l.v.title ? `${l.v.product.title} – ${l.v.title}` : l.v.product.title, quantity: l.qty, unitPrice: l.price })),
       shipping,
+      discount,
       expiresAt: reservedUntil,
     });
     await db.order.update({ where: { id: order.id }, data: { preferenceId: pref.id } });
@@ -204,6 +216,7 @@ export async function renewPreference(orderId: string, userId: string) {
     orderId: o.id, orderNumber: o.number, email: o.email,
     items: o.items.map((i) => ({ sku: i.skuSnapshot, title: i.titleSnapshot, quantity: i.quantity, unitPrice: Number(i.unitPrice) })),
     shipping: Number(o.shippingTotal),
+    discount: Number(o.discount),
     expiresAt: reservedUntil,
   });
   await db.order.update({ where: { id: o.id }, data: { preferenceId: pref.id, reservedUntil } });

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
+import { notifyBackInStockSafe } from "@/modules/email/notify";
 import { aeConnected, refreshSupplierOrder } from "@/modules/aliexpress/fulfill";
 import { syncAliExpress } from "@/modules/aliexpress/importer";
 
@@ -22,5 +23,6 @@ export async function GET(req: Request) {
     const r = await refreshSupplierOrder(so.fulfillmentOrderId).catch(() => null);
     if (r?.shipped) tracked++;
   }
+  await notifyBackInStockSafe();
   return Response.json({ productos: sync.checked, cambios: sync.changes.length, pedidosRevisados: open.length, conGuia: tracked });
 }

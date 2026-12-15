@@ -2,6 +2,8 @@ import "server-only";
 import { db } from "@/lib/db";
 import { mpConfigured, searchPayments, getPayment, type MpPayment } from "@/modules/payments/mercadopago";
 import { commitStock, releaseOrderStock } from "./stock";
+import { countCouponUse } from "@/modules/coupons/service";
+import { notifyLowStock, sendOrderEmailsSafe } from "@/modules/email/notify";
 import type { PaymentStatus, Prisma } from "@/generated/prisma/client";
 
 /** Pagos de Mercado Pago: siempre se consultan a Mercado Pago (nunca se confía en datos del navegador). */
@@ -32,6 +34,8 @@ async function applyPayment(p: MpPayment): Promise<"approved" | "pending" | "fai
     }
     if (order.status === "PENDING_PAYMENT" || order.status === "CANCELLED") {
       const { shortage } = await commitStock(order.id);
+      // Solo quien cambia el pedido a PAGADO cuenta el cupón y manda los avisos (evita contar dos veces)
+      const moved = await db.order.updateMany({ where: { id: order.id, status: { in: ["PENDING_PAYMENT", "CANCELLED"] } }, data: { status: "PAID" } });
       await db.order.update({
         where: { id: order.id },
         data: {
@@ -41,6 +45,11 @@ async function applyPayment(p: MpPayment): Promise<"approved" | "pending" | "fai
         },
       });
       await db.fulfillmentOrder.updateMany({ where: { orderId: order.id, status: "CANCELLED" }, data: { status: "PENDING" } });
+      if (moved.count) {
+        await countCouponUse(order.couponId).catch((e) => console.error("[cupón]", e));
+        await sendOrderEmailsSafe(order.id);
+        await notifyLowStock(order.id).catch((e) => console.error("[email] existencia baja", e));
+      }
     }
     return "approved";
   }

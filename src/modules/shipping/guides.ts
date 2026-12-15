@@ -1,4 +1,5 @@
 import "server-only";
+import { sendOrderEmailsSafe } from "@/modules/email/notify";
 import { db } from "@/lib/db";
 import { getSkydropxSettings } from "@/lib/settings";
 import * as sky from "./skydropx";
@@ -168,7 +169,10 @@ async function syncOrderFromFulfillments(orderId: string) {
   if (!active.length) return;
   const gone = active.filter((f) => f.status === "SHIPPED" || f.status === "DELIVERED");
   const status = active.every((f) => f.status === "DELIVERED") ? "DELIVERED" : gone.length === active.length ? "SHIPPED" : gone.length ? "PARTIALLY_SHIPPED" : null;
-  if (status && status !== o.status) await db.order.update({ where: { id: orderId }, data: { status } });
+  if (status && status !== o.status) {
+    await db.order.update({ where: { id: orderId }, data: { status } });
+    await sendOrderEmailsSafe(orderId);
+  }
 }
 
 export async function cancelLabel(shipmentId: string) {

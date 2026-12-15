@@ -8,6 +8,8 @@ import { checkoutUrl } from "@/modules/payments/mercadopago";
 import { CheckoutError, createOrder, renewPreference } from "./checkout";
 import { releaseOrderStock } from "./stock";
 import { syncOrderPayments } from "./payments";
+import { resolveCoupon } from "@/modules/coupons/service";
+import { sendOrderEmailsSafe } from "@/modules/email/notify";
 import type { OrderStatus } from "@/generated/prisma/client";
 
 const checkoutSchema = z.object({
@@ -17,6 +19,7 @@ const checkoutSchema = z.object({
   quoteId: z.string().max(40).nullish(),
   rateId: z.string().max(80).nullish(),
   idempotencyKey: z.string().uuid(),
+  couponCode: z.string().trim().max(40).nullish(),
 });
 
 export async function checkoutAction(input: z.infer<typeof checkoutSchema>): Promise<{ url?: string; preferenceId?: string; orderId?: string; error?: string }> {
@@ -33,6 +36,18 @@ export async function checkoutAction(input: z.infer<typeof checkoutSchema>): Pro
     console.error(e);
     return { error: "No pudimos crear tu pedido. Intenta de nuevo." };
   }
+}
+
+/** Vista previa del cupón en el checkout: el subtotal se recalcula con los precios del servidor */
+export async function checkCouponAction(input: { code: string; lines: { sku: string; qty: number }[] }): Promise<{ discount?: number; code?: string; error?: string }> {
+  const me = await getCurrentUser();
+  if (!me) return { error: "Inicia sesión para usar un cupón." };
+  const parsed = z.object({ code: z.string().trim().min(1).max(40), lines: checkoutSchema.shape.lines }).safeParse(input);
+  if (!parsed.success) return { error: "Escribe un cupón válido." };
+  const variants = await db.variant.findMany({ where: { sku: { in: parsed.data.lines.map((l) => l.sku) }, isActive: true }, select: { sku: true, price: true } });
+  const subtotal = parsed.data.lines.reduce((n, l) => n + Number(variants.find((v) => v.sku === l.sku)?.price ?? 0) * l.qty, 0);
+  const r = await resolveCoupon(parsed.data.code, me.id, Math.round(subtotal * 100) / 100);
+  return r.ok ? { discount: r.discount, code: r.code } : { error: r.error };
 }
 
 /** Cliente: "Ya pagué / verificar" y "Pagar ahora" en la página del pedido */
@@ -87,6 +102,7 @@ export async function adminSetStatusAction(fd: FormData) {
     await db.fulfillmentOrder.updateMany({ where: { orderId: id, status: { notIn: ["CANCELLED"] } }, data: { status: to } });
   }
   await audit(me.id, "order.status", "Order", id, { status: o.status }, { status: to });
+  await sendOrderEmailsSafe(id);
   revalidatePath(`/admin/pedidos/${id}`);
 }
 
@@ -115,5 +131,6 @@ export async function adminTrackingAction(fd: FormData) {
   const pending = await db.fulfillmentOrder.count({ where: { orderId: f.orderId, status: { notIn: ["SHIPPED", "DELIVERED", "CANCELLED"] } } });
   await db.order.update({ where: { id: f.orderId }, data: { status: pending ? "PARTIALLY_SHIPPED" : "SHIPPED" } });
   await audit(me.id, "order.tracking", "FulfillmentOrder", f.id, undefined, { carrier, tracking });
+  await sendOrderEmailsSafe(f.orderId);
   revalidatePath(`/admin/pedidos/${f.orderId}`);
 }

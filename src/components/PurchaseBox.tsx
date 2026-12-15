@@ -7,9 +7,10 @@ import { formatMXN, ivaIncluido } from "@/lib/format";
 import { AddToCart } from "./cart/AddToCart";
 import { AddToQuote } from "./quote/AddToQuote";
 import { DeliveryBadge } from "./DeliveryBadge";
+import { StockAlertForm } from "./StockAlertForm";
 
 /** Precio, selector de variante, existencia y botón de compra de la ficha */
-export function PurchaseBox({ product }: { product: Product }) {
+export function PurchaseBox({ product, signedIn = false }: { product: Product; signedIn?: boolean }) {
   const [sku, setSku] = useState(product.sku);
   const v = product.variants.find((x) => x.sku === sku) ?? product.variants[0];
   const inStock = v.stock > 0;
@@ -55,6 +56,7 @@ export function PurchaseBox({ product }: { product: Product }) {
       <div className="mt-5 space-y-2">
         <AddToCart key={v.sku} product={product} variant={v} />
         <AddToQuote key={`q-${v.sku}`} product={product} variant={v} />
+        {!inStock && <StockAlertForm key={`a-${v.sku}`} sku={v.sku} signedIn={signedIn} />}
       </div>
     </>
   );
