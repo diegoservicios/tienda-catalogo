@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { aeConfig, getAccount } from "./client";
 import { getOrder, getProduct, getTracking, placeOrder } from "./api";
+import { aeShippingCharge, type AeShipCharge } from "./shipping";
 
 export const aeConnected = async () => !!aeConfig() && (await getAccount())?.status === "CONNECTED";
 
@@ -36,6 +37,24 @@ export async function checkAliExpressLines(lines: { variantId: string; title: st
     }
     if (stock < l.qty) throw new Error(`“${l.title}” solo tiene ${stock} disponible(s) con el proveedor.`);
   }
+}
+
+/** Envío internacional de las líneas de AliExpress (tarifa guardada del proveedor + margen). */
+export async function aeShippingFor(lines: { variantId: string; qty: number }[]): Promise<AeShipCharge> {
+  if (!lines.length) return { price: 0, minDays: null, maxDays: null };
+  const offers = await db.supplierOffer.findMany({ where: { variantId: { in: lines.map((l) => l.variantId) } } });
+  return aeShippingCharge(
+    lines.map((l) => {
+      const o = offers.find((x) => x.variantId === l.variantId);
+      return {
+        qty: l.qty,
+        shippingCost: o ? Number(o.shippingCost) : 0,
+        marginPercent: o?.marginPercent != null ? Number(o.marginPercent) : null,
+        estDaysMin: o?.estDaysMin ?? null,
+        estDaysMax: o?.estDaysMax ?? null,
+      };
+    }),
+  );
 }
 
 // ───────────── Surtir pedidos ─────────────

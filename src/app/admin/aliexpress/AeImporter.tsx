@@ -114,7 +114,7 @@ export function AeImporter({ categories, marginSet }: { categories: { slug: stri
             </tbody>
           </table>
           <p className="mt-2 text-xs text-muted">
-            * Producto + envío {ship ? `(${ship.company})` : ""}, en pesos según AliExpress hoy. El precio final se recalcula al importar con el envío elegido;
+            * Sólo producto, en pesos según AliExpress hoy. El envío elegido {ship ? `(${ship.company})` : ""} se cobra aparte al cliente en el checkout;
             puedes cambiarlo después en el producto.
           </p>
 

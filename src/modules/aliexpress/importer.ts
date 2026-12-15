@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { getAliExpressSettings, salePrice } from "@/lib/settings";
+import { aePriceWithoutShipping } from "./shipping";
 import { downloadImages, guessCategory, htmlToText, slugify } from "@/modules/catalog/import-utils";
 import type { Prisma } from "@/generated/prisma/client";
 import { getProduct, getShipping, type AeProduct, type AeShipping } from "./api";
@@ -40,7 +41,6 @@ async function load(productId: string): Promise<{ p: AeProduct; ship: AeShipping
 export async function previewProduct(productId: string): Promise<Preview> {
   const [{ p, ship, options }, settings] = await Promise.all([load(productId), getAliExpressSettings()]);
   const existing = await db.externalListing.findFirst({ where: { channel: "ALIEXPRESS", externalId: productId }, include: { variant: { include: { product: true } } } });
-  const shipFee = ship?.fee ?? 0;
   return {
     productId,
     title: p.title,
@@ -52,9 +52,9 @@ export async function previewProduct(productId: string): Promise<Preview> {
     skus: p.skus.map((s) => ({
       skuId: s.skuId,
       title: s.title || "Única",
-      cost: Math.round((s.price + shipFee) * 100) / 100,
+      cost: Math.round(s.price * 100) / 100, // sin envío: el envío se cobra aparte en el checkout
       stock: s.stock,
-      suggested: settings.marginPercent != null ? salePrice(s.price + shipFee, settings.marginPercent) : null,
+      suggested: settings.marginPercent != null ? salePrice(s.price, settings.marginPercent) : null,
     })),
     alreadyImported: existing ? { productId: existing.variant.product.id, title: existing.variant.product.title } : null,
     suggestedCategory: guessCategory(p.title),
@@ -104,7 +104,7 @@ export async function importProduct(opts: { productId: string; skuIds: string[];
     for (const [i, s] of chosen.entries()) {
       let sku = `AE-${p.productId}${chosen.length > 1 ? `-${i + 1}` : ""}`;
       for (let n = 2; await tx.variant.findUnique({ where: { sku }, select: { id: true } }); n++) sku = `AE-${p.productId}-${i + 1}-${n}`;
-      const cost = Math.round((s.price + ship.fee) * 100) / 100;
+      const cost = Math.round(s.price * 100) / 100; // el envío (ship.fee) se cobra aparte en el checkout
       const v = await tx.variant.create({
         data: {
           productId: prod.id,
@@ -135,6 +135,29 @@ export async function importProduct(opts: { productId: string; skuIds: string[];
   });
   await db.auditLog.create({ data: { userId: opts.userId, action: "aliexpress.import", entity: "Product", entityId: product.id, after: { productId: p.productId, skus: chosen.length } } });
   return { productId: product.id, created: true };
+}
+
+export interface RepriceRow { variantId: string; sku: string; title: string; price: number; newPrice: number; shippingCost: number }
+
+/**
+ * Productos importados cuando el envío iba dentro del precio: precio nuevo = producto × (1 + margen).
+ * Sólo propone; el cambio lo confirma el dueño (applyAeRepriceAction).
+ */
+export async function repricePlan(): Promise<RepriceRow[]> {
+  const settings = await getAliExpressSettings();
+  const variants = await db.variant.findMany({
+    where: { product: { origin: "ALIEXPRESS", status: { not: "ARCHIVED" } }, supplierOffers: { some: {} } },
+    include: { product: { select: { title: true } }, supplierOffers: { take: 1 } },
+  });
+  const rows: RepriceRow[] = [];
+  for (const v of variants) {
+    const o = v.supplierOffers[0];
+    const margin = o.marginPercent != null ? Number(o.marginPercent) : settings.marginPercent;
+    if (margin == null) continue;
+    const newPrice = aePriceWithoutShipping(Number(o.cost), margin);
+    if (Math.abs(newPrice - Number(v.price)) >= 1) rows.push({ variantId: v.id, sku: v.sku, title: v.title ? `${v.product.title} – ${v.title}` : v.product.title, price: Number(v.price), newPrice, shippingCost: Number(o.shippingCost) });
+  }
+  return rows;
 }
 
 export interface SyncChange { product: string; sku: string; change: string }
@@ -176,7 +199,7 @@ export async function syncAliExpress(limit = 40) {
         if (Math.abs(total - prev) >= 0.01) {
           changes.push({ product: l.variant.product.title, sku: l.variant.sku, change: `Costo $${prev.toFixed(2)} → $${total.toFixed(2)}` });
           await db.supplierOffer.update({ where: { id: offer.id }, data: { cost: s.price, lastCheckedAt: new Date() } });
-          await db.variant.update({ where: { id: l.variantId }, data: { cost: total } });
+          await db.variant.update({ where: { id: l.variantId }, data: { cost: s.price } }); // el envío se cobra aparte
           const limitPct = Number(offer.maxCostIncreasePercent);
           if (total > prev * (1 + limitPct / 100) && l.variant.product.status === "ACTIVE") {
             await db.product.update({ where: { id: l.variant.productId }, data: { status: "PAUSED" } });

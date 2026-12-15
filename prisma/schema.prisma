@@ -418,6 +418,7 @@ model FulfillmentOrder {
   status        FulfillmentStatus @default(PENDING)
   locationId    String?
   location      Location?         @relation(fields: [locationId], references: [id])
+  shippingCharge Decimal          @default(0) @db.Decimal(12, 2) // lo que pagó el cliente por el envío de este paquete
   items         OrderItem[]
   shipments     Shipment[]
   supplierOrder SupplierOrder?

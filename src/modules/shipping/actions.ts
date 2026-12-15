@@ -8,6 +8,8 @@ import type { FormState } from "@/components/forms";
 import { cancelLabel, createLabel, quoteCheckout, refreshShipment, ShippingError, type PublicRate } from "./service";
 import { SkydropxError } from "./skydropx";
 import type { BoxType } from "./packing";
+import { aeShippingFor } from "@/modules/aliexpress/fulfill";
+import { aeDaysText } from "@/modules/aliexpress/shipping";
 
 const friendly = (e: unknown) => (e instanceof ShippingError || e instanceof SkydropxError ? e.message : "No se pudo consultar la paquetería. Intenta de nuevo.");
 
@@ -18,7 +20,7 @@ const quoteSchema = z.object({
   lines: z.array(z.object({ sku: z.string().min(1).max(60), qty: z.number().int().min(1).max(99) })).min(1).max(50),
 });
 
-export async function quoteShippingAction(input: z.infer<typeof quoteSchema>): Promise<{ included?: boolean; quoteId?: string; rates?: PublicRate[]; error?: string }> {
+export async function quoteShippingAction(input: z.infer<typeof quoteSchema>): Promise<{ none?: boolean; quoteId?: string; rates?: PublicRate[]; error?: string }> {
   const me = await getCurrentUser();
   if (!me) return { error: "Inicia sesión para cotizar." };
   const parsed = quoteSchema.safeParse(input);
@@ -29,6 +31,17 @@ export async function quoteShippingAction(input: z.infer<typeof quoteSchema>): P
     if (!(e instanceof ShippingError || e instanceof SkydropxError)) console.error(e);
     return { error: friendly(e) };
   }
+}
+
+/** Envío internacional de lo que viene de AliExpress (no necesita dirección: se cobra igual a todo México). */
+export async function aeShippingAction(input: z.infer<typeof quoteSchema>["lines"]): Promise<{ price: number; days: string } | { error: string }> {
+  const parsed = quoteSchema.shape.lines.safeParse(input);
+  if (!parsed.success) return { error: "Datos inválidos. Recarga la página." };
+  const qty = new Map<string, number>();
+  for (const l of parsed.data) qty.set(l.sku, (qty.get(l.sku) ?? 0) + l.qty);
+  const variants = await db.variant.findMany({ where: { sku: { in: [...qty.keys()] }, product: { origin: "ALIEXPRESS" } }, select: { id: true, sku: true } });
+  const c = await aeShippingFor(variants.map((v) => ({ variantId: v.id, qty: qty.get(v.sku)! })));
+  return { price: c.price, days: aeDaysText(c) };
 }
 
 // ───────────── Panel ─────────────

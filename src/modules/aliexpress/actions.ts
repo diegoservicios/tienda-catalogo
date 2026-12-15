@@ -8,7 +8,7 @@ import { audit, requireAdmin, requireStaff } from "@/lib/auth";
 import type { FormState } from "@/components/forms";
 import { disconnect } from "./client";
 import { parseProductId } from "./api";
-import { importProduct, previewProduct, syncAliExpress, type Preview } from "./importer";
+import { importProduct, previewProduct, repricePlan, syncAliExpress, type Preview } from "./importer";
 import { linkManualOrder, placeSupplierOrder, refreshSupplierOrder } from "./fulfill";
 import { finishAeAuth, startAeAuth } from "./oauth";
 
@@ -142,4 +142,19 @@ export async function refreshAeOrderAction(_: FormState, fd: FormData): Promise<
   } catch (e) {
     return { error: (e as Error).message };
   }
+}
+
+/** Quita el envío del precio de los productos importados antes de cobrar el envío aparte. */
+export async function applyAeRepriceAction(_: FormState, fd: FormData): Promise<FormState> {
+  const me = await requireAdmin();
+  if (fd.get("confirm") !== "on") return { error: "Marca la casilla para confirmar el cambio de precios." };
+  const rows = await repricePlan();
+  for (const r of rows) {
+    const offer = await db.supplierOffer.findFirst({ where: { variantId: r.variantId } });
+    await db.variant.update({ where: { id: r.variantId }, data: { price: r.newPrice, ...(offer ? { cost: offer.cost } : {}) } });
+  }
+  await audit(me.id, "aliexpress.reprice", "Variant", "bulk", undefined, { rows: rows.map((r) => ({ sku: r.sku, from: r.price, to: r.newPrice })) });
+  revalidatePath("/admin/aliexpress");
+  revalidatePath("/productos");
+  return { ok: rows.length ? `${rows.length} precio(s) actualizados. El envío internacional ahora se cobra aparte.` : "No había precios por cambiar." };
 }

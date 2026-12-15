@@ -60,7 +60,7 @@ const originArea = (s: SkydropxSettings): sky.SkyArea => ({ postalCode: s.origin
 export interface StoredRate { id: string; carrierCode: string; carrier: string; service: string; serviceCode: string; cost: number; price: number; days: number | null }
 export interface PublicRate { id: string; carrier: string; service: string; days: number | null; price: number }
 
-export async function quoteCheckout(input: { userId: string; addressId: string; lines: { sku: string; qty: number }[] }): Promise<{ included: true } | { quoteId: string; rates: PublicRate[] }> {
+export async function quoteCheckout(input: { userId: string; addressId: string; lines: { sku: string; qty: number }[] }): Promise<{ none: true } | { quoteId: string; rates: PublicRate[] }> {
   const s = await getSkydropxSettings();
   if (!(await skydropxReady(s))) throw new ShippingError("El cotizador de envíos no está activo.");
 
@@ -71,7 +71,7 @@ export async function quoteCheckout(input: { userId: string; addressId: string; 
   for (const l of input.lines) qty.set(l.sku, (qty.get(l.sku) ?? 0) + l.qty);
   const variants = await db.variant.findMany({ where: { sku: { in: [...qty.keys()] }, isActive: true, product: { status: "ACTIVE" } }, include: { product: true } });
   const own = variants.filter((v) => v.product.origin !== "ALIEXPRESS");
-  if (!own.length) return { included: true }; // AliExpress: el envío ya viene en el precio
+  if (!own.length) return { none: true }; // sólo AliExpress: no hay paquete propio que enviar
 
   const address = await db.address.findFirst({ where: { id: input.addressId, userId: input.userId } });
   if (!address) throw new ShippingError("Elige una dirección de envío.");
@@ -90,7 +90,7 @@ export async function quoteCheckout(input: { userId: string; addressId: string; 
     .filter((x) => (seen.has(`${x.carrierCode}:${x.serviceCode}`) ? false : (seen.add(`${x.carrierCode}:${x.serviceCode}`), true)))
     .slice(0, Math.max(1, s.maxOptions));
 
-  const subtotal = variants.reduce((n, v) => n + Number(v.price) * qty.get(v.sku)!, 0);
+  const subtotal = own.reduce((n, v) => n + Number(v.price) * qty.get(v.sku)!, 0); // "envío gratis desde" sólo cuenta lo que envías tú
   const ship = await getShipping();
   if (ship.freeOver != null && subtotal >= ship.freeOver) rates = rates.map((x, i) => (i === 0 ? { ...x, price: 0 } : x));
 

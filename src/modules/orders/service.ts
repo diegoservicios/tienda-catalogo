@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { db } from "@/lib/db";
 import { getShipping } from "@/lib/settings";
 import { createPreference, mpConfigured, searchPayments, getPayment, type MpPayment } from "@/modules/payments/mercadopago";
-import { checkAliExpressLines } from "@/modules/aliexpress/fulfill";
+import { aeShippingFor, checkAliExpressLines } from "@/modules/aliexpress/fulfill";
 import { resolveQuotedRate, serviceLabel } from "@/modules/shipping/service";
 import type { Prisma, PaymentStatus } from "@/generated/prisma/client";
 
@@ -93,17 +93,20 @@ export async function createOrder(input: CheckoutInput) {
   const subtotal = round2(lines.reduce((n, l) => n + l.price * l.qty, 0));
   const ownLines = lines.filter((l) => l.v.product.origin !== "ALIEXPRESS");
   let quoted: Awaited<ReturnType<typeof resolveQuotedRate>> | null = null;
-  let shipping: number;
-  if (input.shippingMethod === "pickup") shipping = await quoteShipping("pickup", subtotal);
-  else if (!ownLines.length) shipping = 0; // AliExpress: el envío ya está incluido en el precio
+  let ownShipping: number;
+  if (input.shippingMethod === "pickup") ownShipping = await quoteShipping("pickup", subtotal);
+  else if (!ownLines.length) ownShipping = 0; // sólo AliExpress: no hay paquete propio
   else if (input.shippingMethod === "skydropx") {
     try {
       quoted = await resolveQuotedRate({ userId: input.userId, addressId: input.addressId!, quoteId: input.quoteId, rateId: input.rateId, lines: input.lines });
     } catch (e) {
       throw new CheckoutError((e as Error).message);
     }
-    shipping = quoted.price;
-  } else shipping = await quoteShipping("flat", subtotal);
+    ownShipping = quoted.price;
+  } else ownShipping = await quoteShipping("flat", ownLines.reduce((n, l) => n + l.price * l.qty, 0));
+  // AliExpress se cobra aparte (también si el cliente recoge en tienda: el proveedor lo envía a la tienda)
+  const aeShipping = (await aeShippingFor(lines.filter((l) => l.v.product.origin === "ALIEXPRESS").map((l) => ({ variantId: l.v.id, qty: l.qty })))).price;
+  const shipping = round2(ownShipping + aeShipping);
   const total = round2(subtotal + shipping);
   const tax = round2(total - total / 1.16); // IVA incluido en precios
   const s = await getShipping();
@@ -139,7 +142,7 @@ export async function createOrder(input: CheckoutInput) {
     // Un surtido por origen (almacén / proveedor)
     const origins = [...new Set(lines.map((l) => (l.v.product.origin === "ALIEXPRESS" ? "ALIEXPRESS" : "OWN") as "OWN" | "ALIEXPRESS"))];
     for (const origin of origins) {
-      const f = await tx.fulfillmentOrder.create({ data: { orderId: o.id, origin, locationId: origin === "OWN" ? location.id : null } });
+      const f = await tx.fulfillmentOrder.create({ data: { orderId: o.id, origin, locationId: origin === "OWN" ? location.id : null, shippingCharge: origin === "OWN" ? ownShipping : aeShipping } });
       await tx.orderItem.createMany({
         data: lines
           .filter((l) => (l.v.product.origin === "ALIEXPRESS" ? "ALIEXPRESS" : "OWN") === origin)

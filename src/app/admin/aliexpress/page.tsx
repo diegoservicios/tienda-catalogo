@@ -7,7 +7,8 @@ import { getAliExpressSettings } from "@/lib/settings";
 import { ActionForm, Submit } from "@/components/forms";
 import { inputCls } from "@/components/input-class";
 import { aeConfig, getAccount } from "@/modules/aliexpress/client";
-import { connectAeAction, disconnectAeAction, pasteAeCallbackAction, saveAeSettingsAction, syncAeAction } from "@/modules/aliexpress/actions";
+import { applyAeRepriceAction, connectAeAction, disconnectAeAction, pasteAeCallbackAction, saveAeSettingsAction, syncAeAction } from "@/modules/aliexpress/actions";
+import { repricePlan } from "@/modules/aliexpress/importer";
 import { Card, PageTitle, Pill } from "../ui";
 import { AeImporter } from "./AeImporter";
 
@@ -32,6 +33,7 @@ export default async function AliExpressPage({ searchParams }: { searchParams: P
   ]);
   const connected = account?.status === "CONNECTED";
   const missing = ["ALIEXPRESS_APP_KEY", "ALIEXPRESS_APP_SECRET", "ALIEXPRESS_REDIRECT_URI"].filter((k) => !process.env[k]);
+  const reprice = await repricePlan();
   const changes = ((lastSync?.stats as { cambios?: unknown } | null)?.cambios ?? []) as { product: string; sku: string; change: string }[];
   const step = (done: boolean, n: number, text: React.ReactNode) => (
     <li className="flex gap-3">
@@ -92,7 +94,7 @@ export default async function AliExpressPage({ searchParams }: { searchParams: P
             settings.marginPercent != null,
             3,
             <div>
-              <p>Reglas de precio. Precio de venta = (producto + envío de AliExpress) × (1 + margen). Ese precio ya incluye IVA, comisión de Mercado Pago y tu ganancia: elige el margen con eso en mente.</p>
+              <p>Reglas de precio. Precio de venta = producto × (1 + margen); el envío de AliExpress se cobra aparte en el checkout con el mismo margen. Ese precio ya incluye IVA, comisión de Mercado Pago y tu ganancia: elige el margen con eso en mente.</p>
               <ActionForm action={saveAeSettingsAction} className="mt-2 flex flex-wrap items-end gap-3">
                 <label className="text-sm font-medium">Margen sobre costo (%)
                   <input name="marginPercent" type="number" step="0.1" min="0" required defaultValue={settings.marginPercent ?? ""} className={`${inputCls} w-32`} />
@@ -111,6 +113,34 @@ export default async function AliExpressPage({ searchParams }: { searchParams: P
       {connected && (
         <Card title="Importar producto por enlace" className="mb-6">
           <AeImporter categories={categories} marginSet={settings.marginPercent != null} />
+        </Card>
+      )}
+
+      {reprice.length > 0 && (
+        <Card title={`Quitar el envío del precio (${reprice.length})`} className="mb-6">
+          <p className="mb-3 text-sm text-muted">
+            Estos productos se importaron con el envío dentro del precio. Ahora el envío internacional se cobra aparte en el checkout,
+            así que su precio debe bajar a producto × (1 + margen). Revisa y confirma.
+          </p>
+          <div className="mb-3 max-h-72 overflow-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase text-muted"><tr><th className="py-1">Producto</th><th className="text-right">Precio actual</th><th className="text-right">Precio nuevo</th><th className="text-right">Envío AE (costo)</th></tr></thead>
+              <tbody className="divide-y divide-line">
+                {reprice.map((r) => (
+                  <tr key={r.variantId}>
+                    <td className="py-1">{r.title} <span className="font-mono text-xs text-muted">{r.sku}</span></td>
+                    <td className="text-right tabular-nums">{formatMXN(r.price)}</td>
+                    <td className="text-right font-semibold tabular-nums">{formatMXN(r.newPrice)}</td>
+                    <td className="text-right tabular-nums text-muted">{formatMXN(r.shippingCost)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ActionForm action={applyAeRepriceAction} className="flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" className="accent-brand-500" /> Confirmo el cambio de {reprice.length} precio(s)</label>
+            <Submit>Actualizar precios</Submit>
+          </ActionForm>
         </Card>
       )}
 
