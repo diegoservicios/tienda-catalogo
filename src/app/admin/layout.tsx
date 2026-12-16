@@ -15,6 +15,10 @@ import {
   Download,
   Globe2,
   Star,
+  BarChart3,
+  TicketPercent,
+  Undo2,
+  BookOpen,
 } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { logoutAction } from "@/modules/auth/actions";
@@ -26,10 +30,14 @@ const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/productos", label: "Productos", icon: Package },
   { href: "/admin/inventario", label: "Inventario", icon: Boxes },
+  { href: "/admin/ventas", label: "Ventas y reportes", icon: BarChart3 },
   { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList },
+  { href: "/admin/devoluciones", label: "Devoluciones", icon: Undo2, badge: "returns" },
+  { href: "/admin/cupones", label: "Cupones", icon: TicketPercent },
   { href: "/admin/cotizaciones", label: "Cotizaciones", icon: FileText, badge: "quotes" },
   { href: "/admin/mensajes", label: "Mensajes", icon: Mail, badge: "messages" },
   { href: "/admin/resenas", label: "Reseñas", icon: Star },
+  { href: "/admin/guias", label: "Guías", icon: BookOpen },
   { href: "/admin/mercadolibre", label: "Mercado Libre", icon: Download },
   { href: "/admin/aliexpress", label: "AliExpress", icon: Globe2 },
   { href: "/admin/integraciones", label: "Integraciones", icon: PlugZap },
@@ -38,11 +46,12 @@ const NAV = [
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
-  const [newMessages, newQuotes] = await Promise.all([
+  const [newMessages, newQuotes, openReturns] = await Promise.all([
     db.contactMessage.count({ where: { status: "NEW" } }),
     db.quoteRequest.count({ where: { status: "NEW" } }),
+    db.return.count({ where: { status: "REQUESTED" } }),
   ]);
-  const badges = { messages: newMessages, quotes: newQuotes };
+  const badges = { messages: newMessages, quotes: newQuotes, returns: openReturns };
 
   return (
     <div className="flex min-h-dvh bg-surface">

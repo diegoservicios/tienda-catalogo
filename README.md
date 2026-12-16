@@ -106,6 +106,18 @@ Cómo funciona:
 - **Avisos por WhatsApp**: en Pedidos, "Recordar por WhatsApp" (pedidos sin pagar) y en cada pedido "Avisar por WhatsApp" abren WhatsApp con el mensaje ya escrito según el estado; tú lo revisas y lo envías.
 - **Ganancia baja**: el Dashboard lista las piezas con menos de 15% de ganancia (o con pérdida). Aún no resta la comisión de Mercado Pago ni el envío al cliente.
 
+## Ventas, cupones, correos y devoluciones
+
+- **Ventas y reportes** (*Panel → Ventas y reportes*): gráficas por día o mes (ventas, ganancia, pedidos o piezas), productos más vendidos, categorías, forma de pago, estados, origen y cupones. Elige 7, 30, 90 días, 12 meses o un rango de fechas. **Descargar Excel** baja el mismo periodo con 4 hojas: Resumen, Pedidos (con comisión, costos y ganancia de cada uno), Artículos y Productos.
+- **Ganancia real**: total cobrado − comisión de Mercado Pago (la real que reporta Mercado Pago; si no viene, se estima 3.49 % + $4 + IVA) − costo de las piezas (AliExpress: lo que pagaste al proveedor) − lo que pagaste por la guía − reembolsos. Se marca "aproximada" cuando falta algún dato. Se ve en cada pedido, en el reporte y en el Excel.
+- **Cupones** (*Panel → Cupones*): porcentaje (hasta 90 %) o monto fijo, con compra mínima, fechas, usos máximos y "solo primera compra". Descuentan productos, nunca el envío. El uso se cuenta cuando el pedido se paga. Con cupón, Mercado Pago muestra los productos en un solo renglón ya descontado (no acepta renglones negativos).
+- **Correos automáticos** (con [Resend](https://resend.com)): pago recibido, pedido enviado (con guía), entregado (pide reseña), recordatorio de pago a los 20 min, "ya hay existencia" y, para ti, existencia baja tras una venta. Configura `RESEND_API_KEY`, `EMAIL_FROM` (dominio verificado en Resend) y opcional `ADMIN_ALERT_EMAIL` en Vercel. Cada aviso sale una sola vez (tabla `EmailLog`). Respaldo: cron `/api/cron/correos`; sin cron, los recordatorios salen al abrir *Pedidos*.
+- **Avísame cuando haya existencia**: aparece en productos agotados. Al resurtir (ajuste de inventario, CSV, devolución recibida o revisión de AliExpress) les llega el correo. El Dashboard muestra cuántos clientes esperan cada pieza.
+- **¿Le queda a mi aparato?**: en la ficha, el cliente escribe su modelo y se compara con los modelos compatibles y números de parte (sin importar espacios ni guiones).
+- **Favoritos y Mis aparatos** (*Mi cuenta*): guarda piezas y modelos de sus aparatos; ve las piezas compatibles.
+- **Guías de reparación** (*Panel → Guías*, públicas en `/guias`): texto sencillo con `## subtítulos`, `- viñetas` y `1. pasos`; se recomiendan piezas por SKU. Entran al mapa del sitio.
+- **Devoluciones y garantías**: el cliente la pide desde su pedido (hasta 90 días). En *Panel → Devoluciones* o en el pedido: aprobar/rechazar con mensaje, marcar recibida (las piezas propias regresan al inventario con movimiento *Devolución*) y registrar el reembolso. El dinero se devuelve en Mercado Pago; aquí solo se registra. El cliente recibe un correo en cada cambio.
+
 ## Seguridad implementada
 - Contraseñas con scrypt + sal; sesiones con token aleatorio en cookie httpOnly/SameSite (en BD solo su hash SHA-256)
 - Bloqueo tras 5 intentos fallidos en 15 min; al cambiar contraseña se cierran las demás sesiones
