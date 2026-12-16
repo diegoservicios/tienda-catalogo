@@ -140,3 +140,41 @@ export function returnUpdateEmail(d: { store: string; number: string; status: st
     text: `Tu solicitud de ${what} del pedido ${d.number}: ${st}.\n${d.note ?? ""}\n${d.link}`,
   };
 }
+
+export function abandonedCartEmail(d: { store: string; firstName?: string | null; items: EmailItem[]; subtotal: number; link: string; coupon?: { code: string; label: string } | null }): Email {
+  const coupon = d.coupon ? p(`Usa el cupón ${d.coupon.code} (${d.coupon.label}) al pagar.`) : "";
+  return {
+    subject: "Dejaste piezas en tu carrito",
+    html: layout(d.store, "Tus piezas te esperan", p(hello(d.firstName)) + p("Guardamos tu carrito para que termines tu compra cuando quieras:") + itemsTable(d.items, [{ label: "Subtotal", value: d.subtotal, strong: true }]) + coupon + p("La existencia puede cambiar; las piezas se apartan hasta que pagas."), { label: "Terminar mi compra", url: d.link }),
+    text: `${hello(d.firstName)}\n\nDejaste piezas en tu carrito:\n${textItems(d.items)}\nSubtotal: ${mxn.format(d.subtotal)}\n${d.coupon ? `Cupón: ${d.coupon.code} (${d.coupon.label})\n` : ""}\nTermina tu compra: ${d.link}`,
+  };
+}
+
+export function invoiceRequestedEmail(d: { store: string; number: string; rfc: string; legalName: string; url: string }): Email {
+  return {
+    subject: `Solicitud de factura · Pedido ${d.number}`,
+    html: layout(d.store, "Nueva solicitud de factura", p(`El cliente del pedido ${d.number} pidió factura.`) + p(`RFC: ${d.rfc} · ${d.legalName}`), { label: "Ver solicitudes", url: d.url }),
+    text: `Pedido ${d.number}: solicitud de factura de ${d.rfc} (${d.legalName}).\n${d.url}`,
+  };
+}
+
+export function invoiceIssuedEmail(d: { store: string; number: string; url: string | null; note?: string | null; link: string }): Email {
+  return {
+    subject: `Tu factura del pedido ${d.number}`,
+    html: layout(d.store, "Tu factura está lista", p(`Ya emitimos la factura de tu pedido ${d.number}.`) + (d.note ? p(d.note) : "") + (d.url ? "" : p("Te llegará también por correo desde el SAT o nuestro sistema de facturación.")), d.url ? { label: "Descargar factura", url: d.url } : { label: "Ver mi pedido", url: d.link }),
+    text: `Ya emitimos la factura de tu pedido ${d.number}.\n${d.note ?? ""}\n${d.url ?? d.link}`,
+  };
+}
+
+export function campaignEmail(d: { store: string; subject: string; body: string; cta?: { label: string; url: string } | null; unsubscribeUrl: string }): Email {
+  const paragraphs = d.body.split(/\n{2,}/).map((t) => p(t.trim())).join("");
+  const html = layout(d.store, d.subject, paragraphs, d.cta ?? undefined).replace(
+    "</div></body></html>",
+    `<p style="font-size:12px;color:#64748b;text-align:center">¿Ya no quieres recibir promociones? <a href="${escapeHtml(d.unsubscribeUrl)}" style="color:#64748b">Darme de baja</a></p></div></body></html>`,
+  );
+  return {
+    subject: d.subject,
+    html,
+    text: `${d.body}\n${d.cta ? `\n${d.cta.label}: ${d.cta.url}\n` : ""}\nDarte de baja: ${d.unsubscribeUrl}`,
+  };
+}

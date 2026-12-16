@@ -1,6 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { getCompany, getPolicy, getShipping, getSkydropxSettings, POLICY_PAGES } from "@/lib/settings";
+import { getCompany, getPolicy, getSalesSettings, getShipping, getSkydropxSettings, POLICY_PAGES } from "@/lib/settings";
+import { saveSalesAction } from "@/modules/sales/actions";
 import { saveSkydropxAction } from "@/modules/shipping/actions";
 import { skyConfigured } from "@/modules/shipping/skydropx";
 import { ActionForm, Submit } from "@/components/forms";
@@ -13,11 +14,12 @@ export const metadata = { title: "Configuración" };
 
 export default async function ConfiguracionPage() {
   await requireAdmin();
-  const [c, s, k, noWeight] = await Promise.all([
+  const [c, s, k, noWeight, sales] = await Promise.all([
     getCompany(),
     getShipping(),
     getSkydropxSettings(),
     db.variant.count({ where: { isActive: true, weightG: null, product: { status: "ACTIVE", origin: { not: "ALIEXPRESS" } } } }),
+    getSalesSettings(),
   ]);
   const policies = await Promise.all(POLICY_PAGES.map(async (p) => ({ ...p, body: (await getPolicy(p.slug)) ?? "" })));
   const f = (name: string, label: string, value: string | null, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
@@ -75,6 +77,39 @@ export default async function ConfiguracionPage() {
           </label>
           {f("pickupInstructions", "Instrucciones para recoger", s.pickupInstructions, { placeholder: "Te avisamos por WhatsApp cuando esté listo. Trae tu número de pedido." })}
           <Submit>Guardar envío</Submit>
+        </ActionForm>
+      </Card>
+
+      <div className="mt-6" />
+      <Card title="Herramientas de venta">
+        <ActionForm action={saveSalesAction}>
+          <p className="text-sm font-semibold">Meses sin intereses</p>
+          <p className="-mt-2 text-sm text-muted">
+            Se muestra en cada producto y en el carrito (“Hasta 6 MSI de $166.67”). Primero activa la promoción de meses sin intereses en tu cuenta
+            de Mercado Pago (Tu negocio → Costos → Meses sin intereses): tú pagas la comisión de esos meses. Si no la activas, no lo muestres.
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="block text-sm font-medium">Meses sin intereses que ofreces
+              <select name="msiMonths" defaultValue={sales.msiMonths ?? ""} className={inputCls}>
+                <option value="">No mostrar</option>
+                {[3, 6, 9, 12, 18].map((m) => <option key={m} value={m}>{m} meses</option>)}
+              </select>
+            </label>
+            {f("msiMinAmount", "A partir de ($)", String(sales.msiMinAmount), { inputMode: "decimal", required: true })}
+          </div>
+          <p className="pt-2 text-sm font-semibold">Carritos abandonados</p>
+          <p className="-mt-2 text-sm text-muted">
+            A clientes con sesión iniciada que dejan piezas en el carrito sin pagar se les manda un correo de recordatorio (una sola vez por carrito).
+            Necesita los correos automáticos (Resend) configurados.
+          </p>
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" name="abandonedCartEnabled" defaultChecked={sales.abandonedCartEnabled} className="accent-brand-500" /> Mandar recordatorio de carrito abandonado
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {f("abandonedCartHours", "Horas sin pagar antes del recordatorio", String(sales.abandonedCartHours), { type: "number", min: 1, max: 48, required: true })}
+            {f("abandonedCartCoupon", "Cupón que se incluye (opcional, créalo en Cupones)", sales.abandonedCartCoupon, { placeholder: "REGRESA10" })}
+          </div>
+          <Submit>Guardar herramientas de venta</Submit>
         </ActionForm>
       </Card>
 

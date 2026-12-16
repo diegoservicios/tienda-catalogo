@@ -19,6 +19,8 @@ import {
   TicketPercent,
   Undo2,
   BookOpen,
+  Receipt,
+  Newspaper,
 } from "lucide-react";
 import { requireStaff } from "@/lib/auth";
 import { logoutAction } from "@/modules/auth/actions";
@@ -34,6 +36,8 @@ const NAV = [
   { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList },
   { href: "/admin/devoluciones", label: "Devoluciones", icon: Undo2, badge: "returns" },
   { href: "/admin/cupones", label: "Cupones", icon: TicketPercent },
+  { href: "/admin/facturas", label: "Facturas", icon: Receipt, badge: "invoices" },
+  { href: "/admin/boletin", label: "Boletín", icon: Newspaper },
   { href: "/admin/cotizaciones", label: "Cotizaciones", icon: FileText, badge: "quotes" },
   { href: "/admin/mensajes", label: "Mensajes", icon: Mail, badge: "messages" },
   { href: "/admin/resenas", label: "Reseñas", icon: Star },
@@ -46,12 +50,13 @@ const NAV = [
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await requireStaff();
-  const [newMessages, newQuotes, openReturns] = await Promise.all([
+  const [newMessages, newQuotes, openReturns, newInvoices] = await Promise.all([
     db.contactMessage.count({ where: { status: "NEW" } }),
     db.quoteRequest.count({ where: { status: "NEW" } }),
     db.return.count({ where: { status: "REQUESTED" } }),
+    db.invoiceRequest.count({ where: { status: "REQUESTED" } }),
   ]);
-  const badges = { messages: newMessages, quotes: newQuotes, returns: openReturns };
+  const badges = { messages: newMessages, quotes: newQuotes, returns: openReturns, invoices: newInvoices };
 
   return (
     <div className="flex min-h-dvh bg-surface">

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { sendPendingEmails } from "@/modules/email/notify";
+import { expireOffersSafe } from "@/modules/sales/offers";
 
 /** Correos automáticos: recordatorios de pago, avisos de existencia y reintentos de avisos de pedidos (Vercel Cron) */
 export async function GET(req: Request) {
@@ -9,5 +10,6 @@ export async function GET(req: Request) {
   if (!secret || auth.length !== expected.length || !timingSafeEqual(Buffer.from(auth), Buffer.from(expected))) {
     return new Response("No autorizado", { status: 401 });
   }
-  return Response.json(await sendPendingEmails());
+  const ofertas = await expireOffersSafe();
+  return Response.json({ ...(await sendPendingEmails()), ofertasTerminadas: ofertas });
 }

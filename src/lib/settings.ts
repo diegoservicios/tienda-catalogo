@@ -99,9 +99,26 @@ interface AliExpressSettings {
   marginPercent: number | null; // sobre costo (producto + envío del proveedor)
   maxIncreasePercent: number; // si el costo sube más que esto, el producto se pausa
   shippingMarkupPercent: number; // recargo sobre el envío que cobra AliExpress (se cobra aparte en el checkout)
+  autoReprice: boolean; // al revisar costos, recalcular el precio con el margen cuando AliExpress cambia el costo
 }
 
-const DEFAULT_ALIEXPRESS: AliExpressSettings = { marginPercent: null, maxIncreasePercent: 10, shippingMarkupPercent: 5 };
+const DEFAULT_ALIEXPRESS: AliExpressSettings = { marginPercent: null, maxIncreasePercent: 10, shippingMarkupPercent: 5, autoReprice: false };
+
+/** Herramientas de venta: meses sin intereses, carritos abandonados. Todo apagado hasta que el dueño lo active. */
+export interface SalesSettings {
+  msiMonths: number | null; // meses sin intereses que ofreces en Mercado Pago (null = no se muestran)
+  msiMinAmount: number; // monto mínimo para ofrecer MSI
+  abandonedCartEnabled: boolean;
+  abandonedCartHours: number; // horas sin movimiento antes del recordatorio
+  abandonedCartCoupon: string | null; // cupón (ya creado en Cupones) que se incluye en el recordatorio
+}
+
+const DEFAULT_SALES: SalesSettings = { msiMonths: null, msiMinAmount: 300, abandonedCartEnabled: false, abandonedCartHours: 2, abandonedCartCoupon: null };
+
+export const getSalesSettings = cache(async (): Promise<SalesSettings> => {
+  const row = await db.setting.findUnique({ where: { key: "sales" } });
+  return { ...DEFAULT_SALES, ...((row?.value ?? {}) as Partial<SalesSettings>) };
+});
 
 export const getAliExpressSettings = cache(async (): Promise<AliExpressSettings> => {
   const row = await db.setting.findUnique({ where: { key: "aliexpress" } });

@@ -1,4 +1,4 @@
-import { sendPaymentReminders } from "@/modules/email/notify";
+import { sendAbandonedCarts, sendPaymentReminders } from "@/modules/email/notify";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatMXN } from "@/lib/format";
@@ -27,6 +27,7 @@ export default async function PedidosPage({ searchParams }: { searchParams: Prom
   const { tab = "todos" } = await searchParams;
   await releaseExpiredReservations().catch(() => 0);
   await sendPaymentReminders().catch(() => 0); // sin cron: los recordatorios salen al abrir Pedidos
+  await sendAbandonedCarts().catch(() => 0);
   const current = TABS.find((t) => t.key === tab) ?? TABS[0];
   const orders = await db.order.findMany({
     where: current.statuses ? { status: { in: current.statuses } } : {},
