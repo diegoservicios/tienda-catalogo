@@ -54,7 +54,7 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
     return (
       <button
         onClick={onAdd}
-        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br px-3 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-700/25 transition hover:-translate-y-0.5 hover:shadow-lg ${added ? "from-cyan-pop to-brand-500" : "from-brand-400 to-brand-600"}`}
+        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br px-3 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-700/25 transition hover:-translate-y-0.5 hover:shadow-lg ${added ? "from-brand-600 to-brand-700" : "from-brand-400 to-brand-600"}`}
       >
         {added ? <LogoHand className="h-4 w-6 animate-pop" /> : <ShoppingCart className="size-4" />}
         {added ? "Agregado" : "Agregar"}
@@ -67,11 +67,11 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
       <div className="flex items-center gap-3">
         <span className="text-sm text-muted">Cantidad</span>
         <div className="inline-flex items-center rounded-lg border border-line">
-          <button className="p-2.5 hover:bg-surface" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Menos">
+          <button className="grid size-11 place-items-center hover:bg-surface" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label="Menos">
             <Minus className="size-4" />
           </button>
           <span className="w-10 text-center font-semibold tabular-nums" aria-live="polite">{Math.min(qty, v.stock)}</span>
-          <button className="p-2.5 hover:bg-surface" onClick={() => setQty((q) => Math.min(v.stock, q + 1))} aria-label="Más">
+          <button className="grid size-11 place-items-center hover:bg-surface" onClick={() => setQty((q) => Math.min(v.stock, q + 1))} aria-label="Más">
             <Plus className="size-4" />
           </button>
         </div>
@@ -79,7 +79,7 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
       </div>
       <button
         onClick={onAdd}
-        className={`btn-shine inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br px-5 py-3.5 text-lg font-semibold text-white shadow-lg shadow-brand-700/30 transition hover:-translate-y-0.5 hover:shadow-xl ${added ? "from-cyan-pop to-brand-500" : "from-brand-400 to-brand-600"}`}
+        className={`btn-shine inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br px-5 py-3.5 text-lg font-semibold text-white shadow-lg shadow-brand-700/30 transition hover:-translate-y-0.5 hover:shadow-xl ${added ? "from-brand-600 to-brand-700" : "from-brand-400 to-brand-600"}`}
       >
         {added ? <LogoHand className="h-5 w-8 animate-pop" /> : <ShoppingCart className="size-5" />}
         {added ? "Agregado al carrito" : "Agregar al carrito"}
