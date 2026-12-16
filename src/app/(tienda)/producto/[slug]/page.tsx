@@ -136,7 +136,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
           {product.description ? (
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{decodeEntities(product.description)}</p>
           ) : (
-            <p className="mt-3 text-muted">La descripción completa se importará desde tu publicación de Mercado Libre.</p>
+            <p className="mt-3 text-muted">Compara el número de parte y las medidas con tu pieza original. Si tienes dudas, mándanos una foto por WhatsApp y te confirmamos si le queda a tu aparato.</p>
           )}
         </div>
       </section>
