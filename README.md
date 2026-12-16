@@ -111,6 +111,16 @@ Cómo funciona:
 - **Ventas y reportes** (*Panel → Ventas y reportes*): gráficas por día o mes (ventas, ganancia, pedidos o piezas), productos más vendidos, categorías, forma de pago, estados, origen y cupones. Elige 7, 30, 90 días, 12 meses o un rango de fechas. **Descargar Excel** baja el mismo periodo con 4 hojas: Resumen, Pedidos (con comisión, costos y ganancia de cada uno), Artículos y Productos.
 - **Ganancia real**: total cobrado − comisión de Mercado Pago (la real que reporta Mercado Pago; si no viene, se estima 3.49 % + $4 + IVA) − costo de las piezas (AliExpress: lo que pagaste al proveedor) − lo que pagaste por la guía − reembolsos. Se marca "aproximada" cuando falta algún dato. Se ve en cada pedido, en el reporte y en el Excel.
 - **Cupones** (*Panel → Cupones*): porcentaje (hasta 90 %) o monto fijo, con compra mínima, fechas, usos máximos y "solo primera compra". Descuentan productos, nunca el envío. El uso se cuenta cuando el pedido se paga. Con cupón, Mercado Pago muestra los productos en un solo renglón ya descontado (no acepta renglones negativos).
+- **Herramientas de venta** (Configuración → Herramientas de venta, todo apagado al inicio):
+  - **Meses sin intereses**: muestra "Hasta N MSI de $X" en producto y carrito. Actívalos antes en tu cuenta de Mercado Pago.
+  - **Carritos abandonados**: el carrito de clientes con sesión se guarda en el servidor; tras N horas sin pagar se manda un correo (una vez por carrito), con cupón opcional.
+  - **Barra de envío gratis** en el carrito: usa "Envío gratis a partir de" (sólo cuentan piezas de tu almacén).
+  - **Ofertas por tiempo limitado**: en cada producto (Panel → Productos → editar). Muestra el precio normal tachado y un contador; al vencer el precio regresa solo.
+  - **Se compran juntos**: en la ficha, con lo que otros clientes llevaron en el mismo pedido pagado.
+  - **Facturas (CFDI)**: el cliente las pide desde su pedido; tú las timbras en el SAT o tu PAC y las marcas como emitidas en Panel → Facturas.
+  - **Boletín**: suscripción en el pie de página, envío y bajas en Panel → Boletín.
+  - **AliExpress**: "Ajustar el precio automáticamente" mantiene tu margen cuando cambia el costo.
+- **Tareas programadas**: `vercel.json` corre una vez al día `/api/cron/correos` (recordatorios, carritos, ofertas vencidas) y `/api/cron/aliexpress` (existencia, costos y rastreo). Necesitan `CRON_SECRET` en Vercel.
 - **Correos automáticos** (con [Resend](https://resend.com)): pago recibido, pedido enviado (con guía), entregado (pide reseña), recordatorio de pago a los 20 min, "ya hay existencia" y, para ti, existencia baja tras una venta. Configura `RESEND_API_KEY`, `EMAIL_FROM` (dominio verificado en Resend) y opcional `ADMIN_ALERT_EMAIL` en Vercel. Cada aviso sale una sola vez (tabla `EmailLog`). Respaldo: cron `/api/cron/correos`; sin cron, los recordatorios salen al abrir *Pedidos*.
 - **Avísame cuando haya existencia**: aparece en productos agotados. Al resurtir (ajuste de inventario, CSV, devolución recibida o revisión de AliExpress) les llega el correo. El Dashboard muestra cuántos clientes esperan cada pieza.
 - **¿Le queda a mi aparato?**: en la ficha, el cliente escribe su modelo y se compara con los modelos compatibles y números de parte (sin importar espacios ni guiones).

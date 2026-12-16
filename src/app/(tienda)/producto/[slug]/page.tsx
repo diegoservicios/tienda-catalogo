@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { CreditCard, Globe2, MessageCircle, PackageCheck, ShieldCheck, Truck } from "lucide-react";
-import { getCompany } from "@/lib/settings";
+import { getCompany, getSalesSettings } from "@/lib/settings";
 import { productQuestion, whatsappUrl } from "@/modules/quotes/message";
-import { getProduct, getRelated } from "@/modules/catalog/repository";
+import { getBoughtTogether, getProduct, getRelated } from "@/modules/catalog/repository";
+import { BoughtTogether } from "@/components/BoughtTogether";
 import { getCategory } from "@/modules/catalog/categories";
 import { formatMXN } from "@/lib/format";
 import { ProductGallery } from "@/components/ProductGallery";
@@ -43,11 +44,13 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
   const sp = await searchParams;
   if (!product) notFound();
   const me = await getCurrentUser();
-  const [related, company, fav, sold] = await Promise.all([
+  const [related, company, fav, sold, sales, together] = await Promise.all([
     getRelated(product),
     getCompany(),
     me ? db.favorite.findUnique({ where: { userId_productId: { userId: me.id, productId: product.id } } }) : null,
     db.orderItem.aggregate({ where: { variant: { productId: product.id }, order: { status: { in: [...SOLD_STATES] } } }, _sum: { quantity: true } }),
+    getSalesSettings(),
+    getBoughtTogether(product),
   ]);
   const cat = getCategory(product.category);
   const askUrl = company.whatsapp ? whatsappUrl(company.whatsapp, productQuestion(product, `${siteUrl()}/producto/${product.slug}`)) : "/contacto";
@@ -87,7 +90,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
           </dl>
 
           <div className="glass ring-glow mt-6 rounded-3xl p-5">
-            <PurchaseBox product={product} signedIn={!!me} />
+            <PurchaseBox product={product} signedIn={!!me} msi={sales} />
 
             <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
               {product.origin === "ALIEXPRESS" ? (
@@ -148,6 +151,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
         videoOnly={sp.video === "1"}
         thanks={sp.gracias === "1"}
       />
+
+      {together.length > 0 && <BoughtTogether base={product} items={together} />}
 
       {related.length > 0 && (
         <section className="mt-14">

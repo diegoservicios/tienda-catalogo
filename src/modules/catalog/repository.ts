@@ -4,6 +4,8 @@ import { db } from "@/lib/db";
 import type { CategoryKey, Product, ProductFilters } from "./types";
 import { searchScore } from "./search";
 import { pickRelated } from "./related";
+import { expireOffersSafe } from "@/modules/sales/offers";
+import { boughtTogether } from "@/modules/sales/rules";
 
 /**
  * Catálogo público, leído de PostgreSQL (solo productos ACTIVOS).
@@ -12,6 +14,7 @@ import { pickRelated } from "./related";
  */
 
 const loadAll = cache(async (): Promise<Product[]> => {
+  await expireOffersSafe(); // ofertas vencidas regresan a su precio normal antes de mostrar precios
   const rows = await db.product.findMany({
     where: { status: "ACTIVE" },
     include: {
@@ -35,6 +38,7 @@ const loadAll = cache(async (): Promise<Product[]> => {
         title: x.title,
         price: Number(x.price),
         compareAtPrice: x.compareAtPrice ? Number(x.compareAtPrice) : undefined,
+        offerEndsAt: x.offerEndsAt?.toISOString(),
         stock:
           r.origin === "ALIEXPRESS"
             ? Math.min(99, x.listings[0]?.lastStock ?? 0) // última existencia leída de AliExpress; se reconfirma al pagar
@@ -126,6 +130,25 @@ export async function getFeatured(limit = 8): Promise<Product[]> {
 
 export async function getRelated(p: Product, limit = 4): Promise<Product[]> {
   return pickRelated(p, await loadAll(), limit);
+}
+
+const PAID_STATES = ["PAID", "PROCESSING", "PARTIALLY_SHIPPED", "SHIPPED", "DELIVERED", "COMPLETED"] as const;
+
+/** "Se compran juntos": lo que más veces salió en los mismos pedidos pagados (últimos 500 pedidos con esta pieza) */
+export async function getBoughtTogether(p: Product, limit = 3): Promise<Product[]> {
+  const orders = await db.order.findMany({
+    where: { status: { in: [...PAID_STATES] }, items: { some: { variant: { productId: p.id } } } },
+    select: { items: { select: { variant: { select: { productId: true } } } } },
+    orderBy: { createdAt: "desc" },
+    take: 500,
+  });
+  if (!orders.length) return [];
+  const ids = boughtTogether(p.id, orders.map((o) => o.items.map((i) => i.variant.productId)), limit * 3);
+  const all = await loadAll();
+  return ids
+    .map((id) => all.find((x) => x.id === id))
+    .filter((x): x is Product => !!x && x.stock > 0 && x.variants.length === 1)
+    .slice(0, limit);
 }
 
 export async function listBrands(category?: string): Promise<string[]> {

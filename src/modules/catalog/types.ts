@@ -26,6 +26,8 @@ export interface ProductVariant {
   title: string | null;
   price: number;
   compareAtPrice?: number;
+  /** Oferta por tiempo limitado: cuándo termina (ISO) */
+  offerEndsAt?: string;
   stock: number;
 }
 

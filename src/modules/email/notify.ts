@@ -1,10 +1,13 @@
 import "server-only";
 import { db } from "@/lib/db";
-import { getCompany } from "@/lib/settings";
+import { getCompany, getSalesSettings } from "@/lib/settings";
+import { abandonedCartDue } from "@/modules/sales/rules";
+import { couponLabel } from "@/modules/coupons/rules";
 import { siteUrl } from "@/lib/site";
 import { firstName } from "@/modules/orders/notify";
 import { emailConfigured, sendOnce } from "./send";
 import {
+  abandonedCartEmail,
   backInStockEmail,
   lowStockEmail,
   orderDeliveredEmail,
@@ -175,5 +178,50 @@ export async function sendPendingEmails() {
   for (const o of orders) await sendOrderEmailsSafe(o.id);
   const reminders = await sendPaymentReminders();
   const restock = await notifyBackInStock();
-  return { configured: true, pedidos: orders.length, recordatorios: reminders, existencia: restock };
+  const carritos = await sendAbandonedCarts();
+  return { configured: true, pedidos: orders.length, recordatorios: reminders, existencia: restock, carritos };
+}
+
+/** Recordatorio de carrito abandonado (clientes con sesión): una vez por versión del carrito */
+export async function sendAbandonedCarts(limit = 30) {
+  if (!emailConfigured()) return 0;
+  const s = await getSalesSettings();
+  if (!s.abandonedCartEnabled) return 0;
+  const now = new Date();
+  const carts = await db.cart.findMany({
+    where: {
+      userId: { not: null },
+      items: { some: {} },
+      updatedAt: { lt: new Date(now.getTime() - s.abandonedCartHours * 3_600_000), gt: new Date(now.getTime() - 3 * 86_400_000) },
+    },
+    include: {
+      user: { select: { email: true, name: true, isActive: true, orders: { select: { createdAt: true }, orderBy: { createdAt: "desc" }, take: 1 } } },
+      items: { include: { variant: { select: { price: true, title: true, isActive: true, product: { select: { title: true, status: true } } } } } },
+    },
+    take: limit,
+    orderBy: { updatedAt: "asc" },
+  });
+  const company = await getCompany();
+  const coupon = s.abandonedCartCoupon ? await db.coupon.findUnique({ where: { code: s.abandonedCartCoupon } }) : null;
+  const couponOk = coupon && coupon.isActive && (!coupon.endsAt || coupon.endsAt > now) && (coupon.usageLimit == null || coupon.usedCount < coupon.usageLimit);
+  let sent = 0;
+  for (const c of carts) {
+    if (!c.user?.isActive) continue;
+    const items = c.items
+      .filter((i) => i.variant.isActive && i.variant.product.status === "ACTIVE")
+      .map((i) => ({ title: i.variant.title ? `${i.variant.product.title} – ${i.variant.title}` : i.variant.product.title, qty: i.quantity, price: Number(i.variant.price) }));
+    if (!abandonedCartDue({ updatedAt: c.updatedAt, items: items.length, lastOrderAt: c.user.orders[0]?.createdAt ?? null }, s.abandonedCartHours, now)) continue;
+    const ok = await sendOnce("abandoned-cart", `${c.id}:${c.updatedAt.getTime()}`, c.user.email, () =>
+      abandonedCartEmail({
+        store: company.name,
+        firstName: firstName(c.user!.name),
+        items,
+        subtotal: items.reduce((n, i) => n + i.price * i.qty, 0),
+        link: `${siteUrl()}/carrito`,
+        coupon: couponOk ? { code: coupon.code, label: couponLabel({ type: coupon.type, value: Number(coupon.value) }) } : null,
+      }),
+    );
+    if (ok) sent++;
+  }
+  return sent;
 }

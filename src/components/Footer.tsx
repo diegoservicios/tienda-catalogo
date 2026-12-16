@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { getCompany, POLICY_PAGES } from "@/lib/settings";
 import { CATEGORIES } from "@/modules/catalog/categories";
+import { NewsletterForm } from "./NewsletterForm";
 
 /** Muestra el valor o un marcador visible "Por completar" (se edita en el panel, Etapa 4) */
 function Field({ value }: { value: string | null }) {
@@ -22,6 +23,7 @@ export async function Footer() {
             <Image src="/logo.jpg" alt={c.name} width={1080} height={460} className="h-12 w-auto" />
           </div>
           <p className="text-sm leading-relaxed"><Field value={c.description} /></p>
+          <NewsletterForm />
         </div>
 
         <div>

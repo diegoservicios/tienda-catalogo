@@ -8,6 +8,7 @@ import { resolveQuotedRate, serviceLabel } from "@/modules/shipping/quote";
 import { releaseOrderStock } from "./stock";
 import { releaseExpiredReservations } from "./payments";
 import { resolveCoupon } from "@/modules/coupons/service";
+import { expireOffersSafe } from "@/modules/sales/offers";
 import type { Prisma } from "@/generated/prisma/client";
 
 /**
@@ -63,6 +64,7 @@ export async function createOrder(input: CheckoutInput) {
   }
 
   await releaseExpiredReservations();
+  await expireOffersSafe(); // una oferta vencida ya no se cobra con descuento
 
   // Consolidar líneas por SKU
   const qtyBySku = new Map<string, number>();

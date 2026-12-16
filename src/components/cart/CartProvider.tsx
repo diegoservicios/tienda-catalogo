@@ -1,7 +1,8 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { ProductOrigin } from "@/modules/catalog/types";
+import { syncCartAction } from "@/modules/sales/actions";
 
 /** Una línea por SKU (cada variante es una línea distinta) */
 interface CartLine {
@@ -49,6 +50,21 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (ready) localStorage.setItem(KEY, JSON.stringify(lines));
+  }, [lines, ready]);
+
+  // Con sesión iniciada, el carrito también se guarda en el servidor (recordatorio de carrito abandonado).
+  // Sin sesión el servidor no guarda nada. Se espera un momento para no mandar cada clic.
+  const loaded = useRef(false);
+  useEffect(() => {
+    if (!ready) return;
+    if (!loaded.current) {
+      loaded.current = true; // al abrir la página no se manda nada: sólo cuando el carrito cambia
+      return;
+    }
+    const t = setTimeout(() => {
+      syncCartAction(lines.map((l) => ({ sku: l.sku, qty: l.qty }))).catch(() => {});
+    }, 1500);
+    return () => clearTimeout(t);
   }, [lines, ready]);
 
   const add = useCallback<CartCtx["add"]>((line, qty = 1) => {

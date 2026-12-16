@@ -11,6 +11,7 @@ import { TRACK_CUSTOMER } from "@/modules/shipping/labels";
 import { OrderActions } from "./OrderActions";
 import { TrackPurchase } from "@/components/analytics/TrackEvents";
 import { RETURN_STATUS_ES } from "@/modules/email/templates";
+import { InvoiceBox } from "@/components/InvoiceBox";
 
 export const metadata: Metadata = { title: "Tu pedido", robots: { index: false } };
 
@@ -32,6 +33,7 @@ export default async function PedidoPage({ params, searchParams }: { params: Pro
       items: true,
       payments: { orderBy: { createdAt: "desc" } },
       returns: { orderBy: { createdAt: "desc" } },
+      invoice: true,
       fulfillments: { include: { shipments: { where: { trackingNumber: { not: null }, status: { not: "CANCELLED" } }, include: { carrier: true, events: { orderBy: { occurredAt: "desc" }, take: 5 } } } } },
     },
   });
@@ -79,6 +81,7 @@ export default async function PedidoPage({ params, searchParams }: { params: Pro
           ))}
         </section>
       )}
+      {paid && <InvoiceBox orderId={o.id} email={o.email} invoice={o.invoice} />}
       {["SHIPPED", "DELIVERED", "COMPLETED"].includes(o.status) && (
         <p className="mt-4 text-center text-sm">
           ¿Algún problema con tu pieza? <Link href={`/pedido/${o.id}/devolucion`} className="font-semibold text-sky-brand underline">Solicitar devolución o garantía</Link>

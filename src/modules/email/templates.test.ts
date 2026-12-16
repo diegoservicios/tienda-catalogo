@@ -43,3 +43,20 @@ describe("correos de pedido", () => {
     expect(escapeHtml(`<a href="x">'&`)).toBe("&lt;a href=&quot;x&quot;&gt;&#39;&amp;");
   });
 });
+
+describe("correos de ventas", () => {
+  it("boletín: escapa el texto e incluye el enlace para darse de baja", async () => {
+    const { campaignEmail } = await import("./templates");
+    const e = campaignEmail({ store: "Tienda", subject: "Ofertas <hoy>", body: "Hola\n\nSegundo párrafo", cta: null, unsubscribeUrl: "https://x.mx/boletin/baja?t=abc" });
+    expect(e.html).toContain("Ofertas &lt;hoy&gt;");
+    expect(e.html).toContain("https://x.mx/boletin/baja?t=abc");
+    expect(e.text).toContain("Darte de baja: https://x.mx/boletin/baja?t=abc");
+  });
+  it("carrito abandonado: lista piezas y cupón", async () => {
+    const { abandonedCartEmail } = await import("./templates");
+    const e = abandonedCartEmail({ store: "Tienda", firstName: "Ana", items: [{ title: "Bomba", qty: 2, price: 100 }], subtotal: 200, link: "https://x.mx/carrito", coupon: { code: "REGRESA10", label: "10 %" } });
+    expect(e.text).toContain("Hola Ana");
+    expect(e.text).toContain("REGRESA10");
+    expect(e.html).toContain("https://x.mx/carrito");
+  });
+});

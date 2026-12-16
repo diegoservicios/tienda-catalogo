@@ -8,12 +8,15 @@ import { AddToCart } from "./cart/AddToCart";
 import { AddToQuote } from "./quote/AddToQuote";
 import { DeliveryBadge } from "./DeliveryBadge";
 import { StockAlertForm } from "./StockAlertForm";
+import { OfferCountdown } from "./OfferCountdown";
+import { msiOffer } from "@/modules/sales/rules";
 
 /** Precio, selector de variante, existencia y botón de compra de la ficha */
-export function PurchaseBox({ product, signedIn = false }: { product: Product; signedIn?: boolean }) {
+export function PurchaseBox({ product, signedIn = false, msi = null }: { product: Product; signedIn?: boolean; msi?: { msiMonths: number | null; msiMinAmount: number } | null }) {
   const [sku, setSku] = useState(product.sku);
   const v = product.variants.find((x) => x.sku === sku) ?? product.variants[0];
   const inStock = v.stock > 0;
+  const months = msi ? msiOffer(v.price, msi) : null;
 
   return (
     <>
@@ -21,6 +24,10 @@ export function PurchaseBox({ product, signedIn = false }: { product: Product; s
         <span className="text-4xl font-bold tabular-nums">{formatMXN(v.price)}</span>
         {v.compareAtPrice && v.compareAtPrice > v.price && <span className="text-lg text-muted line-through">{formatMXN(v.compareAtPrice)}</span>}
       </div>
+      {v.offerEndsAt && <OfferCountdown endsAt={v.offerEndsAt} />}
+      {months && (
+        <p className="mt-2 text-sm font-semibold text-brand-700">Hasta {months.months} meses sin intereses de {formatMXN(months.monthly)}</p>
+      )}
       <p className="mt-1 text-xs text-muted">IVA incluido ({formatMXN(ivaIncluido(v.price))}). {product.origin === "ALIEXPRESS" ? (product.aeShippingSeparate === false ? "Envío internacional incluido." : "El envío internacional se suma en el pago.") : "Envío se calcula con tu código postal."}</p>
 
       {product.variants.length > 1 && (

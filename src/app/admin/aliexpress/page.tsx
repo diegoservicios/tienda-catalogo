@@ -105,6 +105,10 @@ export default async function AliExpressPage({ searchParams }: { searchParams: P
                 <label className="text-sm font-medium">Pausar si el costo sube más de (%)
                   <input name="maxIncreasePercent" type="number" step="0.1" min="0" required defaultValue={settings.maxIncreasePercent} className={`${inputCls} w-32`} />
                 </label>
+                <label className="flex w-full items-center gap-2 text-sm font-medium">
+                  <input type="checkbox" name="autoReprice" defaultChecked={settings.autoReprice} className="accent-brand-500" />
+                  Ajustar el precio automáticamente cuando AliExpress cambie el costo (mantiene tu margen; si está apagado, el producto se pausa cuando el costo sube más que el tope)
+                </label>
                 <Submit>Guardar</Submit>
               </ActionForm>
             </div>,

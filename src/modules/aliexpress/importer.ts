@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { getAliExpressSettings, salePrice } from "@/lib/settings";
-import { aeMarginCandidate, aeRepriceCandidate } from "./shipping";
+import { aeMarginCandidate, aePriceWithoutShipping, aeRepriceCandidate } from "./shipping";
 import { downloadImages, guessCategory, htmlToText, slugify } from "@/modules/catalog/import-utils";
 import type { Prisma } from "@/generated/prisma/client";
 import { getProduct, getShipping, type AeProduct, type AeShipping } from "./api";
@@ -170,7 +170,7 @@ export async function marginPlan(): Promise<MarginRow[]> {
   const settings = await getAliExpressSettings();
   if (settings.marginPercent == null) return [];
   const variants = await db.variant.findMany({
-    where: { product: { origin: "ALIEXPRESS", status: { not: "ARCHIVED" } }, supplierOffers: { some: {} } },
+    where: { product: { origin: "ALIEXPRESS", status: { not: "ARCHIVED" } }, supplierOffers: { some: {} }, offerEndsAt: null },
     include: { product: { select: { title: true } }, supplierOffers: { take: 1, orderBy: { id: "asc" } } },
   });
   const rows: MarginRow[] = [];
@@ -219,9 +219,11 @@ interface SyncChange { product: string; sku: string; change: string }
  * Revisa en AliExpress existencia y costo de todo lo importado.
  * - Existencia: se actualiza siempre.
  * - Costo: se actualiza; si subió más que el tope, el producto se PAUSA (no se vende con pérdida).
- * - El precio de venta NO se cambia solo: lo decides tú en el producto.
+ * - Precio de venta: sólo cambia solo si activaste "Ajustar el precio automáticamente" (costo × (1 + margen));
+ *   así no se pausa por subir el costo. Productos en oferta o con el envío dentro del precio no se tocan.
  */
 export async function syncAliExpress(limit = 40) {
+  const settings = await getAliExpressSettings();
   const listings = await db.externalListing.findMany({
     where: { channel: "ALIEXPRESS" },
     include: { variant: { include: { product: true, supplierOffers: true } } },
@@ -253,8 +255,18 @@ export async function syncAliExpress(limit = 40) {
           changes.push({ product: l.variant.product.title, sku: l.variant.sku, change: `Costo $${prev.toFixed(2)} → $${total.toFixed(2)}` });
           await db.supplierOffer.update({ where: { id: offer.id }, data: { cost: s.price, lastCheckedAt: new Date() } });
           await db.variant.update({ where: { id: l.variantId }, data: { cost: s.price } }); // el envío se cobra aparte
+          const margin = settings.marginPercent ?? (offer.marginPercent != null ? Number(offer.marginPercent) : null);
+          const auto = settings.autoReprice && margin != null && offer.shippingSeparate && !l.variant.offerEndsAt;
+          if (auto) {
+            const before = Number(l.variant.price);
+            const after = aePriceWithoutShipping(s.price, margin);
+            if (Math.abs(after - before) >= 1) {
+              await db.variant.update({ where: { id: l.variantId }, data: { price: after } });
+              changes.push({ product: l.variant.product.title, sku: l.variant.sku, change: `Precio ajustado $${before.toFixed(2)} → $${after.toFixed(2)} (margen ${margin} %)` });
+            }
+          }
           const limitPct = Number(offer.maxCostIncreasePercent);
-          if (total > prev * (1 + limitPct / 100) && l.variant.product.status === "ACTIVE") {
+          if (!auto && total > prev * (1 + limitPct / 100) && l.variant.product.status === "ACTIVE") {
             await db.product.update({ where: { id: l.variant.productId }, data: { status: "PAUSED" } });
             changes.push({ product: l.variant.product.title, sku: l.variant.sku, change: `PAUSADO: el costo subió más de ${limitPct}%. Revisa el precio y reactívalo.` });
           }

@@ -186,6 +186,9 @@ model Variant {
   title           String?
   price           Decimal             @db.Decimal(12, 2) // IVA incluido
   compareAtPrice  Decimal?            @db.Decimal(12, 2)
+  /// Oferta por tiempo limitado: precio normal guardado mientras dura la oferta
+  regularPrice    Decimal?            @db.Decimal(12, 2)
+  offerEndsAt     DateTime?
   cost            Decimal?            @db.Decimal(12, 2)
   taxRate         Decimal             @default(0.16) @db.Decimal(5, 4)
   weightG         Int?
@@ -201,6 +204,8 @@ model Variant {
   cartItems       CartItem[]
   orderItems      OrderItem[]
   stockAlerts     StockAlert[]
+
+  @@index([offerEndsAt])
 }
 
 // ───────────── Inventario (la web es la fuente de verdad) ─────────────
@@ -365,6 +370,7 @@ model Order {
   payments        Payment[]
   fulfillments    FulfillmentOrder[]
   returns         Return[]
+  invoice         InvoiceRequest?
   createdAt       DateTime           @default(now())
   updatedAt       DateTime           @updatedAt
 }
@@ -770,4 +776,55 @@ model RepairGuide {
   published   Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+// ───────────── Facturación (CFDI) ─────────────
+enum InvoiceStatus {
+  REQUESTED
+  ISSUED
+  REJECTED
+}
+
+/// Solicitud de factura del cliente. Se timbra fuera de la tienda (SAT o tu PAC) y aquí se marca como emitida.
+model InvoiceRequest {
+  id         String        @id @default(cuid())
+  orderId    String        @unique
+  order      Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  rfc        String
+  legalName  String // nombre o razón social, como en la Constancia de Situación Fiscal
+  taxRegime  String // clave del régimen fiscal (p. ej. 612)
+  postalCode String // C.P. del domicilio fiscal
+  cfdiUse    String // uso del CFDI (p. ej. G03)
+  email      String
+  status     InvoiceStatus @default(REQUESTED)
+  invoiceUrl String? // enlace al PDF/XML que comparte el dueño
+  adminNote  String?
+  createdAt  DateTime      @default(now())
+  issuedAt   DateTime?
+
+  @@index([status, createdAt])
+}
+
+// ───────────── Boletín ─────────────
+model Subscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  token          String    @unique // para darse de baja sin iniciar sesión
+  source         String? // "footer", "cuenta"…
+  createdAt      DateTime  @default(now())
+  unsubscribedAt DateTime?
+
+  @@index([unsubscribedAt])
+}
+
+model Campaign {
+  id         String    @id @default(cuid())
+  subject    String
+  body       String
+  ctaLabel   String?
+  ctaUrl     String?
+  recipients Int       @default(0)
+  sentAt     DateTime?
+  createdAt  DateTime  @default(now())
+  createdBy  String?
 }

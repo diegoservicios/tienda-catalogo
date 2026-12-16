@@ -5,6 +5,8 @@ import { db } from "@/lib/db";
 import { ActionForm, Submit } from "@/components/forms";
 import { inputCls } from "@/components/input-class";
 import { adjustStockAction } from "@/modules/admin/actions";
+import { endOfferAction, startOfferAction } from "@/modules/sales/actions";
+import { formatMXN } from "@/lib/format";
 import { Card, PageTitle } from "../../ui";
 import { ProductForm } from "../ProductForm";
 import { ImageManager } from "./ImageManager";
@@ -102,6 +104,37 @@ export default async function EditarProducto({ params, searchParams }: { params:
           }))}
         />
       </div>
+
+      {v && (
+        <div className="mt-6">
+          <Card title="Oferta por tiempo limitado">
+            {p.variants.some((x) => x.offerEndsAt) ? (
+              <ActionForm action={endOfferAction} className="space-y-3">
+                <input type="hidden" name="productId" value={p.id} />
+                <p className="text-sm">
+                  Oferta activa hasta el{" "}
+                  <strong>{p.variants.find((x) => x.offerEndsAt)!.offerEndsAt!.toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" })}</strong>
+                  {" "}· Precio de oferta {formatMXN(Number(v.price))} (normal {formatMXN(Number(v.regularPrice ?? v.price))}). Al terminar, el precio regresa solo.
+                </p>
+                <p className="text-xs text-muted">Mientras dure la oferta no cambies el precio en el formulario de arriba: al terminar se restaura el precio normal guardado.</p>
+                <Submit>Terminar oferta ahora</Submit>
+              </ActionForm>
+            ) : (
+              <ActionForm action={startOfferAction} className="flex flex-wrap items-end gap-3">
+                <input type="hidden" name="productId" value={p.id} />
+                <label className="text-sm font-medium">Descuento (%)
+                  <input name="percent" type="number" min="1" max="89" step="1" required className={`${inputCls} w-28`} />
+                </label>
+                <label className="text-sm font-medium">Termina (hora de México)
+                  <input name="endsAt" type="datetime-local" required className={inputCls} />
+                </label>
+                <Submit>Empezar oferta</Submit>
+                <p className="w-full text-xs text-muted">Se aplica a todas las opciones del producto. La tienda muestra el precio normal tachado y un contador. Al vencer, el precio regresa solo.</p>
+              </ActionForm>
+            )}
+          </Card>
+        </div>
+      )}
 
       {v && p.origin !== "ALIEXPRESS" && (
         <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_320px]">
