@@ -7,7 +7,8 @@ import { productQuestion, whatsappUrl } from "@/modules/quotes/message";
 import { getProduct, getRelated } from "@/modules/catalog/repository";
 import { getCategory } from "@/modules/catalog/categories";
 import { formatMXN } from "@/lib/format";
-import { ProductImage } from "@/components/ProductImage";
+import { ProductGallery } from "@/components/ProductGallery";
+import { decodeEntities } from "@/modules/catalog/html-text";
 import { ProductCard } from "@/components/ProductCard";
 import { PurchaseBox } from "@/components/PurchaseBox";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
@@ -66,16 +67,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
       </nav>
 
       <div data-fly-root className="mt-6 grid gap-10 lg:grid-cols-2">
-        <div className="space-y-3">
-          <div className="glass animate-pop rounded-[2rem] p-2"><ProductImage product={product} className="aspect-square rounded-3xl bg-white" /></div>
-          {product.images.length > 1 && (
-            <div className="grid grid-cols-5 gap-2">
-              {product.images.map((_, i) => (
-                <ProductImage key={i} product={product} index={i} className="glass aspect-square rounded-xl p-1 transition duration-300 hover:-translate-y-0.5 hover:scale-105" />
-              ))}
-            </div>
-          )}
-        </div>
+        <ProductGallery product={product} />
 
         <div>
           <p className="text-sm font-medium uppercase tracking-wide text-muted">{product.brand ?? "Refacción"}</p>
@@ -142,7 +134,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
         <div>
           <h2 className="font-display text-2xl font-bold uppercase">Descripción</h2>
           {product.description ? (
-            <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{product.description}</p>
+            <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{decodeEntities(product.description)}</p>
           ) : (
             <p className="mt-3 text-muted">La descripción completa se importará desde tu publicación de Mercado Libre.</p>
           )}
