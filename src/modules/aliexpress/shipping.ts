@@ -1,13 +1,13 @@
 /**
  * Envío internacional de AliExpress, cobrado aparte del precio del producto.
- * Costo = tarifa de AliExpress a México (guardada al importar) × cantidad × (1 + margen).
+ * Cobro = tarifa de AliExpress a México (guardada al importar) × cantidad × (1 + recargo de envío),
+ * redondeado hacia arriba al peso. El recargo es aparte del margen del producto (p. ej. 5 %).
  * Sin dependencias del servidor para poder probarlo.
  */
 
 interface AeShipLine {
   qty: number;
   shippingCost: number; // por pieza, MXN
-  marginPercent: number | null;
   estDaysMin: number | null;
   estDaysMax: number | null;
   /** false = producto importado con el envío dentro del precio (aún sin "Quitar el envío del precio"): no se cobra aparte */
@@ -21,8 +21,9 @@ const max = (xs: (number | null)[]) => {
   return v.length ? Math.max(...v) : null;
 };
 
-export function aeShippingCharge(lines: AeShipLine[]): AeShipCharge {
-  const raw = lines.filter((l) => l.shippingSeparate !== false).reduce((n, l) => n + l.shippingCost * l.qty * (1 + (l.marginPercent ?? 0) / 100), 0);
+export function aeShippingCharge(lines: AeShipLine[], markupPercent: number): AeShipCharge {
+  const cost = lines.filter((l) => l.shippingSeparate !== false).reduce((n, l) => n + l.shippingCost * l.qty, 0);
+  const raw = cost * (1 + Math.max(0, markupPercent) / 100);
   // El paquete llega cuando llega lo más tardado del carrito
   return { price: raw > 0 ? Math.ceil(raw - 1e-9) : 0, minDays: max(lines.map((l) => l.estDaysMin)), maxDays: max(lines.map((l) => l.estDaysMax)) };
 }

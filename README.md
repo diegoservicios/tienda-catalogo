@@ -68,7 +68,7 @@ Cómo funciona:
 - **Checkout**: al elegir dirección se cotiza con las paqueterías de tu cuenta. El cliente ve tarifa × (1 + margen) + cargo fijo. La cotización se guarda en el servidor; el navegador solo envía qué opción eligió.
 - **Envío gratis desde $X** (Configuración → Envío) hace gratis la opción más económica.
 - **Empaque**: se suma el volumen de cada pieza × cantidad (+25 % de relleno) y se elige el empaque más chico donde quepan la pieza más grande, ese volumen y el peso. Si no cabe en el más grande, se reparte en varias cajas y Skydropx cotiza todas. El peso enviado incluye el del empaque (mínimo 1 kg por caja).
-- **Productos de AliExpress** no van en tu paquete: se cobra aparte un renglón "Envío internacional" (lo que cobra AliExpress × (1 + margen)) con sus días de entrega.
+- **Productos de AliExpress** no van en tu paquete: se cobra aparte un renglón "Envío internacional" (lo que cobra AliExpress + el recargo de envío, 5 % de inicio) con sus días de entrega.
 - **Guía**: en el pedido pagado → "Generar guía" (con casilla de confirmación). Usa el servicio que pagó el cliente; si pasaron más de 20 h, recotiza ese mismo servicio. Descarga la etiqueta PDF, pégala en la caja y entrega/agenda recolección en Skydropx.
 - **Rastreo**: el cliente lo ve en su pedido; el pedido pasa solo a Enviado y Entregado.
 - Puedes cancelar una guía que aún no recoge la paquetería.
@@ -83,7 +83,7 @@ Cómo funciona:
 6. Captura tu **margen** y el **tope de alza de costo**; luego pega el enlace de un producto → **Consultar** → elige variantes y envío → **Importar**. Revisa el borrador y actívalo.
 
 Cómo funciona:
-- **Precio**: producto × (1 + margen), redondeado al peso. El **envío internacional se cobra aparte** en el checkout (envío de AliExpress × (1 + margen)). Nunca se cambia solo: los productos importados antes llevan el envío dentro; bájalos con **Panel → AliExpress → Quitar el envío del precio** (muestra precio actual y nuevo antes de confirmar).
+- **Precio**: producto × (1 + margen), redondeado al peso. El **envío internacional se cobra aparte** en el checkout: lo que marca AliExpress + el **recargo de envío** (5 % de inicio; se cambia en Panel → AliExpress). Ej.: envío de $200 → $210. Nunca se cambia solo: los productos importados antes llevan el envío dentro; bájalos con **Panel → AliExpress → Quitar el envío del precio** (muestra precio actual y nuevo antes de confirmar).
 - **Existencia y costo**: botón "Revisar existencia y costos" (y por cron en producción). Si el costo sube más que tu tope, el producto se **pausa**. Al cobrar se vuelve a consultar a AliExpress.
 - **Surtir**: en el pedido pagado, el paquete de AliExpress muestra "Crear pedido en AliExpress" (con casilla de confirmación). El pedido se crea **sin pagar**: lo pagas tú en tu cuenta de AliExpress. Luego "Consultar estado y rastreo" trae la guía y el cliente la ve en su cuenta.
 - Si prefieres comprar a mano, registra el número de pedido de AliExpress en el mismo lugar.

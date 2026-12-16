@@ -94,10 +94,13 @@ export default async function AliExpressPage({ searchParams }: { searchParams: P
             settings.marginPercent != null,
             3,
             <div>
-              <p>Reglas de precio. Precio de venta = producto × (1 + margen); el envío de AliExpress se cobra aparte en el checkout con el mismo margen. Ese precio ya incluye IVA, comisión de Mercado Pago y tu ganancia: elige el margen con eso en mente.</p>
+              <p>Reglas de precio. Precio de venta = producto × (1 + margen); el envío que marca AliExpress se cobra aparte en el checkout más el recargo de envío (p. ej. envío de $200 con 5 % = $210). Ese precio ya incluye IVA, comisión de Mercado Pago y tu ganancia: elige el margen con eso en mente.</p>
               <ActionForm action={saveAeSettingsAction} className="mt-2 flex flex-wrap items-end gap-3">
                 <label className="text-sm font-medium">Margen sobre costo (%)
                   <input name="marginPercent" type="number" step="0.1" min="0" required defaultValue={settings.marginPercent ?? ""} className={`${inputCls} w-32`} />
+                </label>
+                <label className="text-sm font-medium">Recargo sobre el envío (%)
+                  <input name="shippingMarkupPercent" type="number" step="0.1" min="0" required defaultValue={settings.shippingMarkupPercent} className={`${inputCls} w-32`} />
                 </label>
                 <label className="text-sm font-medium">Pausar si el costo sube más de (%)
                   <input name="maxIncreasePercent" type="number" step="0.1" min="0" required defaultValue={settings.maxIncreasePercent} className={`${inputCls} w-32`} />
