@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { aeShippingCharge, aePriceWithoutShipping, aeRepriceCandidate } from "./shipping";
+import { aeShippingCharge, aePriceWithoutShipping, aeRepriceCandidate, aeMarginCandidate } from "./shipping";
+
+describe("aeMarginCandidate", () => {
+  it("aplica el margen sobre el costo de AliExpress (200 × 1.30 = 260)", () => {
+    expect(aeMarginCandidate({ price: 240, cost: 200, marginPercent: 30, shippingSeparate: true })).toBe(260);
+    expect(aeMarginCandidate({ price: 300, cost: 200, marginPercent: 30, shippingSeparate: true })).toBe(260);
+  });
+  it("redondea hacia arriba al peso", () => {
+    expect(aeMarginCandidate({ price: 100, cost: 100.4, marginPercent: 30, shippingSeparate: true })).toBe(131);
+  });
+  it("no propone nada si el precio ya es el correcto", () => {
+    expect(aeMarginCandidate({ price: 260, cost: 200, marginPercent: 30, shippingSeparate: true })).toBeNull();
+  });
+  it("no toca ofertas con el envío aún dentro del precio ni sin costo", () => {
+    expect(aeMarginCandidate({ price: 240, cost: 200, marginPercent: 30, shippingSeparate: false })).toBeNull();
+    expect(aeMarginCandidate({ price: 240, cost: 0, marginPercent: 30, shippingSeparate: true })).toBeNull();
+  });
+});
 
 describe("aeShippingCharge", () => {
   it("cobra lo que marca AliExpress más el recargo (200 + 5 % = 210)", () => {

@@ -7,8 +7,8 @@ import { getAliExpressSettings } from "@/lib/settings";
 import { ActionForm, Submit } from "@/components/forms";
 import { inputCls } from "@/components/input-class";
 import { aeConfig, getAccount } from "@/modules/aliexpress/client";
-import { applyAeRepriceAction, connectAeAction, refetchAeImagesAction, disconnectAeAction, pasteAeCallbackAction, saveAeSettingsAction, syncAeAction } from "@/modules/aliexpress/actions";
-import { aeProductsWithoutImages, repricePlan } from "@/modules/aliexpress/importer";
+import { applyAeMarginAction, applyAeRepriceAction, connectAeAction, refetchAeImagesAction, disconnectAeAction, pasteAeCallbackAction, saveAeSettingsAction, syncAeAction } from "@/modules/aliexpress/actions";
+import { aeProductsWithoutImages, marginPlan, repricePlan } from "@/modules/aliexpress/importer";
 import { Card, PageTitle, Pill } from "../ui";
 import { AeImporter } from "./AeImporter";
 
@@ -33,7 +33,7 @@ export default async function AliExpressPage({ searchParams }: { searchParams: P
   ]);
   const connected = account?.status === "CONNECTED";
   const missing = ["ALIEXPRESS_APP_KEY", "ALIEXPRESS_APP_SECRET", "ALIEXPRESS_REDIRECT_URI"].filter((k) => !process.env[k]);
-  const [reprice, noImages] = await Promise.all([repricePlan(), aeProductsWithoutImages()]);
+  const [reprice, noImages, marginRows] = await Promise.all([repricePlan(), aeProductsWithoutImages(), marginPlan()]);
   const changes = ((lastSync?.stats as { cambios?: unknown } | null)?.cambios ?? []) as { product: string; sku: string; change: string }[];
   const step = (done: boolean, n: number, text: React.ReactNode) => (
     <li className="flex gap-3">
@@ -159,6 +159,35 @@ export default async function AliExpressPage({ searchParams }: { searchParams: P
             {reprice.map((r) => <input key={r.variantId} type="hidden" name={`p_${r.variantId}`} value={r.newPrice} />)}
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" className="accent-brand-500" /> Confirmo el cambio de {reprice.length} precio(s)</label>
             <Submit>Actualizar precios</Submit>
+          </ActionForm>
+        </Card>
+      )}
+
+      {marginRows.length > 0 && (
+        <Card title={`Aplicar el margen a productos ya importados (${marginRows.length})`} className="mb-6">
+          <p className="mb-3 text-sm text-muted">
+            Estos productos no tienen el margen actual de Reglas de precio ({settings.marginPercent} %). Precio nuevo = costo de AliExpress ×
+            (1 + margen), redondeado al peso. El envío se sigue cobrando aparte en el checkout. Revisa y confirma.
+          </p>
+          <div className="mb-3 max-h-72 overflow-auto">
+            <table className="w-full text-sm">
+              <thead className="text-left text-xs uppercase text-muted"><tr><th className="py-1">Producto</th><th className="text-right">Costo AE</th><th className="text-right">Precio actual</th><th className="text-right">Precio nuevo</th></tr></thead>
+              <tbody className="divide-y divide-line">
+                {marginRows.map((r) => (
+                  <tr key={r.variantId}>
+                    <td className="py-1">{r.title} <span className="font-mono text-xs text-muted">{r.sku}</span></td>
+                    <td className="text-right tabular-nums text-muted">{formatMXN(r.cost)}</td>
+                    <td className="text-right tabular-nums">{formatMXN(r.price)}</td>
+                    <td className="text-right font-semibold tabular-nums">{formatMXN(r.newPrice)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <ActionForm action={applyAeMarginAction} className="flex flex-wrap items-center gap-3">
+            {marginRows.map((r) => <input key={r.variantId} type="hidden" name={`p_${r.variantId}`} value={r.newPrice} />)}
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="confirm" className="accent-brand-500" /> Confirmo el cambio de {marginRows.length} precio(s)</label>
+            <Submit>Aplicar margen</Submit>
           </ActionForm>
         </Card>
       )}
