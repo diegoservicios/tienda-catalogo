@@ -98,9 +98,10 @@ function withBoxes(s: SkydropxSettings): SkydropxSettings {
 interface AliExpressSettings {
   marginPercent: number | null; // sobre costo (producto + envío del proveedor)
   maxIncreasePercent: number; // si el costo sube más que esto, el producto se pausa
+  shippingMarkupPercent: number; // recargo sobre el envío que cobra AliExpress (se cobra aparte en el checkout)
 }
 
-const DEFAULT_ALIEXPRESS: AliExpressSettings = { marginPercent: null, maxIncreasePercent: 10 };
+const DEFAULT_ALIEXPRESS: AliExpressSettings = { marginPercent: null, maxIncreasePercent: 10, shippingMarkupPercent: 5 };
 
 export const getAliExpressSettings = cache(async (): Promise<AliExpressSettings> => {
   const row = await db.setting.findUnique({ where: { key: "aliexpress" } });

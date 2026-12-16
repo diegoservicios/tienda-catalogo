@@ -44,11 +44,12 @@ export async function disconnectAeAction() {
 const settingsSchema = z.object({
   marginPercent: z.coerce.number({ message: "Escribe el margen" }).min(0, "El margen no puede ser negativo").max(500),
   maxIncreasePercent: z.coerce.number().min(0).max(100),
+  shippingMarkupPercent: z.coerce.number({ message: "Escribe el recargo de envío" }).min(0, "El recargo no puede ser negativo").max(100),
 });
 
 export async function saveAeSettingsAction(_: FormState, fd: FormData): Promise<FormState> {
   const me = await requireAdmin();
-  const parsed = settingsSchema.safeParse({ marginPercent: fd.get("marginPercent"), maxIncreasePercent: fd.get("maxIncreasePercent") });
+  const parsed = settingsSchema.safeParse({ marginPercent: fd.get("marginPercent"), maxIncreasePercent: fd.get("maxIncreasePercent"), shippingMarkupPercent: fd.get("shippingMarkupPercent") });
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const before = await db.setting.findUnique({ where: { key: "aliexpress" } });
   await db.setting.upsert({ where: { key: "aliexpress" }, update: { value: parsed.data }, create: { key: "aliexpress", value: parsed.data } });

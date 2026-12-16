@@ -1,6 +1,7 @@
 import "server-only";
 import { sendOrderEmailsSafe } from "@/modules/email/notify";
 import { db } from "@/lib/db";
+import { getAliExpressSettings } from "@/lib/settings";
 import { aeConfig, getAccount } from "./client";
 import { getOrder, getProduct, getTracking, placeOrder } from "./api";
 import { aeShippingCharge, type AeShipCharge } from "./shipping";
@@ -40,22 +41,25 @@ export async function checkAliExpressLines(lines: { variantId: string; title: st
   }
 }
 
-/** Envío internacional de las líneas de AliExpress (tarifa guardada del proveedor + margen). */
+/** Envío internacional de las líneas de AliExpress (tarifa guardada del proveedor + recargo de envío). */
 export async function aeShippingFor(lines: { variantId: string; qty: number }[]): Promise<AeShipCharge> {
   if (!lines.length) return { price: 0, minDays: null, maxDays: null };
-  const offers = await db.supplierOffer.findMany({ where: { variantId: { in: lines.map((l) => l.variantId) } } });
+  const [offers, settings] = await Promise.all([
+    db.supplierOffer.findMany({ where: { variantId: { in: lines.map((l) => l.variantId) } } }),
+    getAliExpressSettings(),
+  ]);
   return aeShippingCharge(
     lines.map((l) => {
       const o = offers.find((x) => x.variantId === l.variantId);
       return {
         qty: l.qty,
         shippingCost: o ? Number(o.shippingCost) : 0,
-        marginPercent: o?.marginPercent != null ? Number(o.marginPercent) : null,
         estDaysMin: o?.estDaysMin ?? null,
         estDaysMax: o?.estDaysMax ?? null,
         shippingSeparate: o?.shippingSeparate ?? false,
       };
     }),
+    settings.shippingMarkupPercent,
   );
 }
 
