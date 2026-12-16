@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import type { Product } from "@/modules/catalog/types";
 import { formatMXN, ivaIncluido } from "@/lib/format";
@@ -10,6 +10,7 @@ import { DeliveryBadge } from "./DeliveryBadge";
 import { StockAlertForm } from "./StockAlertForm";
 import { OfferCountdown } from "./OfferCountdown";
 import { msiOffer } from "@/modules/sales/rules";
+import { StickyBuyBar } from "./StickyBuyBar";
 
 /** Precio, selector de variante, existencia y botón de compra de la ficha */
 export function PurchaseBox({ product, signedIn = false, msi = null }: { product: Product; signedIn?: boolean; msi?: { msiMonths: number | null; msiMinAmount: number } | null }) {
@@ -17,6 +18,7 @@ export function PurchaseBox({ product, signedIn = false, msi = null }: { product
   const v = product.variants.find((x) => x.sku === sku) ?? product.variants[0];
   const inStock = v.stock > 0;
   const months = msi ? msiOffer(v.price, msi) : null;
+  const buyRef = useRef<HTMLDivElement>(null);
 
   return (
     <>
@@ -40,7 +42,7 @@ export function PurchaseBox({ product, signedIn = false, msi = null }: { product
                 type="button"
                 onClick={() => setSku(x.sku)}
                 aria-pressed={x.sku === v.sku}
-                className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${
+                className={`min-h-11 rounded-lg border px-3 py-2 text-sm font-medium transition ${
                   x.sku === v.sku ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line hover:border-brand-500"
                 } ${x.stock <= 0 ? "opacity-50" : ""}`}
               >
@@ -62,11 +64,12 @@ export function PurchaseBox({ product, signedIn = false, msi = null }: { product
         )}
       </div>
 
-      <div className="mt-5 space-y-2">
+      <div ref={buyRef} className="mt-5 space-y-2">
         <AddToCart key={v.sku} product={product} variant={v} />
         <AddToQuote key={`q-${v.sku}`} product={product} variant={v} />
         {!inStock && <StockAlertForm key={`a-${v.sku}`} sku={v.sku} signedIn={signedIn} />}
       </div>
+      <StickyBuyBar product={product} variant={v} watch={buyRef} />
     </>
   );
 }

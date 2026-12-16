@@ -10,11 +10,11 @@ import { DeliveryBadge } from "./DeliveryBadge";
 export function ProductCard({ product }: { product: Product }) {
   const soldOut = product.stock <= 0;
   return (
-    <article data-reveal data-spotlight data-tilt className="glass group flex flex-col overflow-hidden rounded-2xl hover:shadow-2xl hover:shadow-navy-900/20">
+    <article data-reveal data-spotlight data-tilt className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-line hover:shadow-xl hover:shadow-navy-900/10 hover:ring-brand-200">
       <Link href={`/producto/${product.slug}`} className="relative m-2 mb-0 block overflow-hidden rounded-xl bg-white">
-        <ProductImage product={product} className="aspect-square transition-transform duration-700 ease-out group-hover:scale-110" />
+        <ProductImage product={product} className="aspect-square transition-transform duration-500 ease-out group-hover:scale-105" />
         {product.compareAtPrice && product.compareAtPrice > product.price && (
-          <span className="absolute left-2 top-2 animate-pop rounded-full bg-gradient-to-r from-alert to-coral-pop px-2.5 py-0.5 text-xs font-bold text-white shadow-lg shadow-alert/30">
+          <span className="absolute left-2 top-2 animate-pop rounded-full bg-alert px-2.5 py-0.5 text-xs font-bold text-white shadow-md shadow-alert/30">
             -{Math.round((1 - product.price / product.compareAtPrice) * 100)}%
           </span>
         )}
@@ -22,11 +22,11 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="absolute right-2 top-2 rounded-full bg-ink/60 px-2.5 py-0.5 text-xs font-semibold text-white backdrop-blur-md">Agotado</span>
         )}
       </Link>
-      <div className="relative z-[2] flex flex-1 flex-col gap-2 p-3">
+      <div className="relative z-[2] flex flex-1 flex-col gap-1.5 p-2.5 sm:gap-2 sm:p-3">
         <p className="text-xs font-medium uppercase tracking-wide text-muted">
           {product.brand ?? "Refacción"} · <span className="normal-case">SKU {product.sku}</span>
         </p>
-        <Link href={`/producto/${product.slug}`} className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-navy-900 group-hover:text-navy-600">
+        <Link href={`/producto/${product.slug}`} className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 text-navy-900 group-hover:text-brand-700">
           {product.title}
         </Link>
         {product.ratingCount > 0 && product.ratingAvg != null && (
@@ -36,7 +36,7 @@ export function ProductCard({ product }: { product: Product }) {
         )}
         <div className="mt-auto space-y-2">
           <div className="flex items-baseline gap-2">
-            <span className="bg-gradient-to-r from-navy-900 to-navy-600 bg-clip-text text-xl font-bold tabular-nums text-transparent">
+            <span className="text-lg font-bold tabular-nums text-navy-900 sm:text-xl">
               {product.variants.length > 1 && <span className="text-xs font-normal text-muted">desde </span>}
               {formatMXN(Math.min(...product.variants.map((v) => v.price)))}
             </span>

@@ -12,7 +12,6 @@ import { SERPENT_HEAD } from "./motion/quetzal";
  * - Barra de progreso arriba al hacer scroll.
  * - `data-spotlight`: luz que sigue al cursor; `data-tilt`: inclinación 3D suave.
  * - Onda (ripple) al tocar cualquier botón.
- * - Fondo "aurora" con manchas de color detrás del efecto vidrio.
  * Sin JavaScript todo se ve normal: solo se ocultan si este script ya corre.
  */
 export function MotionEffects() {
@@ -33,7 +32,8 @@ export function MotionEffects() {
           }
         }
       },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+      // Margen lateral amplio: las filas que se deslizan en celular aparecen completas, no pieza por pieza
+      { rootMargin: "0px 100% -8% 100%", threshold: 0.08 },
     );
 
     const watch = (el: Element) => {
@@ -144,12 +144,6 @@ export function MotionEffects() {
     <>
       <div aria-hidden className="scroll-progress" />
       <svg aria-hidden className="scroll-serpent" viewBox="-12 -10 40 20" dangerouslySetInnerHTML={{ __html: SERPENT_HEAD }} />
-      <div aria-hidden className="aurora">
-        <span className="-left-40 -top-40 size-[38rem] bg-cyan-pop/40" />
-        <span className="-right-40 top-1/4 size-[34rem] bg-violet-pop/25 [animation-delay:-7s]" />
-        <span className="bottom-[-12rem] left-1/4 size-[36rem] bg-brand-400/30 [animation-delay:-14s]" />
-        <span className="right-1/4 top-[-10rem] size-[24rem] bg-sky-brand/25 [animation-duration:30s]" />
-      </div>
     </>
   );
 }

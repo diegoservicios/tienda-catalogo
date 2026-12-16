@@ -104,9 +104,9 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
         <div
           role="dialog"
           aria-label="Ayuda"
-          className="fixed bottom-20 right-4 z-50 flex max-h-[min(36rem,75vh)] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-pop flex-col overflow-hidden rounded-3xl glass-strong"
+          className="chat-panel fixed bottom-20 right-4 z-50 flex max-h-[min(36rem,75vh)] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-pop flex-col overflow-hidden rounded-3xl glass-strong"
         >
-          <div className="flex items-center justify-between bg-gradient-to-r from-navy-900 via-navy-700 to-violet-pop/80 bg-[length:200%_100%] px-4 py-3 text-white animate-gradient">
+          <div className="flex items-center justify-between bg-gradient-to-r from-navy-900 to-navy-700 px-4 py-3 text-white">
             <div>
               <p className="font-display text-lg font-bold uppercase leading-tight">¿En qué te ayudamos?</p>
               <p className="text-xs text-white/85">Respuestas al instante · Para lo demás, WhatsApp</p>
@@ -204,7 +204,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? "Cerrar ayuda" : "Abrir ayuda"}
-        className="fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-brand-400 to-brand-700 px-4 py-3 font-semibold text-white shadow-xl shadow-brand-700/40 ring-4 ring-white/50 backdrop-blur hover:-translate-y-1 hover:scale-105 hover:shadow-2xl"
+        className="chat-fab fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-brand-400 to-brand-700 px-4 py-3 font-semibold text-white shadow-xl shadow-brand-700/40 ring-4 ring-white/50 backdrop-blur hover:-translate-y-1 hover:shadow-2xl"
       >
         {open ? <X className="size-5" /> : <MessageCircle className="size-5" />}
         <span className="hidden sm:inline">{open ? "Cerrar" : "¿Ayuda?"}</span>

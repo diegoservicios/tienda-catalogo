@@ -11,7 +11,7 @@ const LABEL_TIPS: { name: string; tip: string }[] = [
 ];
 
 const field =
-  "w-full rounded-xl border border-white/80 bg-white/70 px-3 py-2.5 text-sm shadow-inner shadow-navy-900/5 backdrop-blur-md transition focus:border-cyan-pop/60 focus:bg-white focus:shadow-[0_0_0_4px_rgb(34_195_238/0.18)] focus:outline-none hover:bg-white/90";
+  "w-full rounded-xl border border-white/80 bg-white/70 px-3 py-2.5 text-sm shadow-inner shadow-navy-900/5 backdrop-blur-md transition focus:border-brand-400 focus:bg-white focus:shadow-[0_0_0_4px_rgb(31_163_74/0.15)] focus:outline-none hover:bg-white/90";
 
 export function DeviceFinder({ brands }: { brands: string[] }) {
   const thisYear = new Date().getFullYear();
@@ -19,9 +19,7 @@ export function DeviceFinder({ brands }: { brands: string[] }) {
   return (
     <section className="mx-auto max-w-7xl px-4 pt-14" aria-labelledby="finder-title">
       <div data-reveal className="glass relative overflow-hidden rounded-[2rem] p-6 md:p-8">
-        <div aria-hidden className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-cyan-pop via-brand-500 to-violet-pop" />
-        <div aria-hidden className="absolute -right-20 -top-20 size-72 rounded-full bg-cyan-pop/20 blur-3xl animate-float" />
-        <div aria-hidden className="absolute -bottom-24 right-1/3 size-64 rounded-full bg-brand-400/20 blur-3xl animate-float-slow" />
+        <div aria-hidden className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-brand-500 to-sky-brand" />
         <h2 id="finder-title" className="relative font-display text-3xl font-bold uppercase text-navy-900">Busca por tu aparato</h2>
         <p className="mt-1 text-muted">
           Con el modelo de la etiqueta o el número de parte impreso en la pieza encontramos la refacción exacta.

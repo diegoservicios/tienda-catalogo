@@ -67,18 +67,19 @@ export function CartView({ freeOver, msi }: { freeOver: number | null; msi: { ms
               </h2>
               <ul className="divide-y divide-line">
                 {items.map((l) => (
-                  <li key={l.sku} className="flex flex-wrap items-center gap-4 p-4">
-                    <div className="min-w-0 flex-1">
+                  <li key={l.sku} className="flex flex-wrap items-center gap-x-3 gap-y-2 p-4 sm:gap-4">
+                    {/* En celular el nombre va arriba a lo ancho y los controles abajo */}
+                    <div className="w-full min-w-0 sm:w-auto sm:flex-1">
                       <Link href={`/producto/${l.slug}`} className="font-semibold hover:text-brand-700">{l.title}</Link>
                       <p className="text-xs text-muted">SKU {l.sku} · {formatMXN(l.price)} c/u</p>
                     </div>
                     <div className="inline-flex items-center rounded-lg border border-line">
-                      <button className="p-2 hover:bg-surface" onClick={() => setQty(l.sku, l.qty - 1)} aria-label="Menos"><Minus className="size-4" /></button>
+                      <button className="grid size-10 place-items-center hover:bg-surface" onClick={() => setQty(l.sku, l.qty - 1)} aria-label="Menos"><Minus className="size-4" /></button>
                       <span className="w-8 text-center tabular-nums">{l.qty}</span>
-                      <button className="p-2 hover:bg-surface disabled:opacity-40" disabled={l.qty >= l.maxQty} onClick={() => setQty(l.sku, l.qty + 1)} aria-label="Más"><Plus className="size-4" /></button>
+                      <button className="grid size-10 place-items-center hover:bg-surface disabled:opacity-40" disabled={l.qty >= l.maxQty} onClick={() => setQty(l.sku, l.qty + 1)} aria-label="Más"><Plus className="size-4" /></button>
                     </div>
-                    <span className="w-24 text-right font-bold tabular-nums">{formatMXN(l.price * l.qty)}</span>
-                    <button onClick={() => remove(l.sku)} className="rounded-lg p-2 text-muted hover:bg-alert-50 hover:text-alert" aria-label={`Quitar ${l.title}`}>
+                    <span className="ml-auto w-24 text-right font-bold tabular-nums sm:ml-0">{formatMXN(l.price * l.qty)}</span>
+                    <button onClick={() => remove(l.sku)} className="grid size-10 place-items-center rounded-lg text-muted hover:bg-alert-50 hover:text-alert" aria-label={`Quitar ${l.title}`}>
                       <Trash2 className="size-4" />
                     </button>
                   </li>

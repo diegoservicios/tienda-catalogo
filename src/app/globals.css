@@ -9,11 +9,13 @@
   /* Verde del logotipo: acento (botones de acción, íconos, estados positivos) */
   --color-brand-50: #ecf8f0;
   --color-brand-100: #d2efdc;
+  --color-brand-200: #a8e3bd;
   --color-brand-300: #7fd9a0;
   --color-brand-400: #3fc26c;
   --color-brand-500: #1fa34a;
   --color-brand-600: #18893d;
   --color-brand-700: #136e31;
+  --color-brand-800: #0f5626;
 
   /* Azul técnico: color base de la tienda (encabezado, portada, títulos, pie) */
   --color-navy-50: #eef3fa;
@@ -28,8 +30,10 @@
   --color-navy-900: #0e2241;
   --color-navy-950: #08162c;
 
-  --color-sky-brand: #1f6fd6;
-  --color-sky-brand-50: #eaf2fd;
+  /* Azul del logotipo ("ESPECIALIZADOS"), un poco más oscuro para que se lea sobre blanco */
+  --color-sky-brand: #1479c2;
+  --color-sky-brand-50: #e8f4fc;
+  --color-sky-brand-400: #29a3e6;
   --color-alert: #e1251b;
   --color-alert-50: #fdeceb;
   --color-ink: #0f1d33;
@@ -37,31 +41,32 @@
   --color-line: #e2e8f0;
   --color-surface: #f3f6fb;
 
-  /* Acentos vivos para degradados y detalles (con moderación) */
-  --color-cyan-pop: #22c3ee;
-  --color-violet-pop: #7c5cff;
-  --color-coral-pop: #ff6b5a;
-  --color-amber-pop: #ffb547;
+  /* Acentos: sólo los tres colores del logotipo (verde, azul y rojo de las flamas).
+     Los nombres antiguos se conservan para no romper clases existentes. */
+  --color-cyan-pop: #29a3e6;
+  --color-violet-pop: #244e8a;
+  --color-coral-pop: #f0453b;
+  --color-amber-pop: #3fc26c;
 
   /* Curva tipo resorte (como en iOS) */
   --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.067, 1.099 24.3%, 1.108 26%, 1.104, 1.085 30.9%, 1.016 39.4%, 0.993 43.6%, 0.983 48%, 0.989 57.5%, 1.001 68.6%, 1);
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Animaciones reutilizables (clases animate-*) */
-  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
   --animate-fade-in: fade-in 0.45s ease-out backwards;
   --animate-gradient: gradient-pan 14s ease-in-out infinite;
   --animate-float: float 9s ease-in-out infinite;
   --animate-float-slow: float 14s ease-in-out infinite reverse;
   --animate-shine: shine 3.2s ease-in-out infinite;
-  --animate-page-in: page-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
-  --animate-pop: pop 0.55s var(--ease-spring) backwards;
+  --animate-page-in: page-in 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-pop: pop 0.4s var(--ease-spring) backwards;
   --animate-aurora: aurora 22s ease-in-out infinite alternate;
   --animate-spin-slow: spin 18s linear infinite;
   --animate-bump: bump 0.5s var(--ease-spring);
 
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(18px); }
+    from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: none; }
   }
   @keyframes fade-in {
@@ -85,8 +90,8 @@
 
 /* Fotogramas propios (fuera de @theme para que siempre se incluyan) */
 @keyframes page-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.99); filter: blur(4px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes pop {
   from { opacity: 0; transform: scale(0.9) translateY(8px); }
@@ -98,8 +103,8 @@
   100% { transform: translate3d(-5vw, 5vh, 0) rotate(-15deg) scale(0.95); }
 }
 @keyframes reveal-in {
-  from { opacity: 0; translate: 0 28px; scale: 0.97; filter: blur(6px); }
-  to { opacity: 1; translate: 0 0; scale: 1; filter: blur(0); }
+  from { opacity: 0; translate: 0 14px; }
+  to { opacity: 1; translate: 0 0; }
 }
 @keyframes bump {
   0% { transform: scale(1); }
@@ -117,17 +122,18 @@ html {
 }
 body {
   @apply text-ink antialiased;
-  background-color: #f4f7fc;
+  background-color: #f7f9fc;
+  -webkit-tap-highlight-color: transparent;
 }
 h1, h2, h3 {
   text-wrap: balance;
 }
 :focus-visible {
-  outline: 2px solid var(--color-sky-brand);
+  outline: 2px solid var(--color-brand-500);
   outline-offset: 2px;
 }
 ::selection {
-  background: var(--color-navy-100);
+  background: var(--color-brand-100);
   color: var(--color-navy-900);
 }
 
@@ -150,14 +156,14 @@ html.reveal-on [data-reveal]:not(.is-visible) {
   opacity: 0;
 }
 html.reveal-on [data-reveal].is-visible {
-  animation: reveal-in 0.85s var(--ease-out-soft) backwards;
-  animation-delay: calc(var(--reveal-i, 0) * 80ms);
+  animation: reveal-in 0.5s var(--ease-out-soft) backwards;
+  animation-delay: calc(var(--reveal-i, 0) * 45ms);
 }
 
 /* Encabezado: sombra al bajar */
 header[data-scrolled="true"] {
-  box-shadow: 0 10px 40px -18px rgb(14 34 65 / 0.45);
-  background-color: rgb(255 255 255 / 0.62);
+  box-shadow: 0 10px 30px -18px rgb(14 34 65 / 0.35);
+  background-color: rgb(255 255 255 / 0.92);
 }
 
 /* ---------- Efecto vidrio (estilo iOS) ---------- */
@@ -217,18 +223,19 @@ header[data-scrolled="true"] {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s;
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgb(124 92 255 / 0.10), rgb(34 195 238 / 0.08) 35%, transparent 60%);
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgb(31 163 74 / 0.10), rgb(20 121 194 / 0.06) 35%, transparent 60%);
 }
 [data-spotlight]:hover::before {
   opacity: 1;
 }
-/* Inclinación 3D suave (data-tilt) */
+/* Elevación suave al pasar el cursor (data-tilt). Sólo con mouse: en celular no hace nada. */
 [data-tilt] {
-  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, 0));
-  transition: transform 0.5s var(--ease-spring), box-shadow 0.3s, border-color 0.3s;
+  transition: transform 0.3s var(--ease-out-soft), box-shadow 0.3s, border-color 0.3s;
 }
-[data-tilt]:hover {
-  --ty: -4px;
+@media (hover: hover) and (pointer: fine) {
+  [data-tilt]:hover {
+    transform: translateY(-4px);
+  }
 }
 
 /* Onda al tocar un botón */
@@ -248,7 +255,7 @@ header[data-scrolled="true"] {
   z-index: 60;
   transform-origin: 0 50%;
   transform: scaleX(var(--progress, 0));
-  background: linear-gradient(90deg, var(--color-brand-500), var(--color-brand-300), var(--color-coral-pop), var(--color-alert));
+  background: linear-gradient(90deg, var(--color-brand-500), var(--color-sky-brand-400), var(--color-alert));
   pointer-events: none;
 }
 /* Cabeza de la serpiente emplumada en la punta de la barra de progreso */
@@ -286,7 +293,7 @@ header[data-scrolled="true"] {
   bottom: 0;
   height: 2px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--color-brand-500), var(--color-cyan-pop));
+  background: linear-gradient(90deg, var(--color-brand-500), var(--color-sky-brand));
   transform: scaleX(0);
   transform-origin: center;
   transition: transform 0.35s var(--ease-spring);
@@ -305,13 +312,12 @@ header[data-scrolled="true"] {
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
-  background: conic-gradient(from var(--angle, 0deg), var(--color-brand-400), var(--color-cyan-pop), var(--color-violet-pop), var(--color-brand-400));
+  background: linear-gradient(135deg, var(--color-brand-400), var(--color-sky-brand-400));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  animation: angle-spin 6s linear infinite;
   pointer-events: none;
-  opacity: 0.8;
+  opacity: 0.7;
 }
 @property --angle {
   syntax: "<angle>";
@@ -322,7 +328,7 @@ header[data-scrolled="true"] {
   to { --angle: 360deg; }
 }
 
-/* Brillo que recorre un botón (hero) */
+/* Brillo que recorre un botón una sola vez al pasar el cursor */
 .btn-shine {
   position: relative;
   overflow: hidden;
@@ -334,28 +340,53 @@ header[data-scrolled="true"] {
   inset: 0 auto 0 0;
   width: 40%;
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
-  animation: var(--animate-shine);
+  transform: translateX(-120%) skewX(-20deg);
   pointer-events: none;
 }
+@media (hover: hover) {
+  .btn-shine:hover::after {
+    animation: shine 0.9s ease-out;
+  }
+}
 
-/* Texto con degradado verde → azul claro */
+/* Texto con degradado verde → azul (colores del logotipo) */
 .text-gradient {
-  background: linear-gradient(90deg, var(--color-brand-300), var(--color-cyan-pop) 35%, #b9a8ff 65%, var(--color-brand-300));
-  background-size: 200% auto;
+  background: linear-gradient(90deg, var(--color-brand-500), var(--color-sky-brand) 85%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: var(--animate-gradient);
 }
 
-/* Cuadrícula técnica tenue para fondos oscuros */
+/* Fila con desplazamiento horizontal sin barra visible (categorías, marcas en celular) */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Cuadrícula técnica tenue (sobre fondo claro) */
 .bg-grid {
   background-image:
-    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    linear-gradient(rgb(14 34 65 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(14 34 65 / 0.045) 1px, transparent 1px);
   background-size: 44px 44px;
   mask-image: radial-gradient(ellipse at 30% 40%, black 30%, transparent 75%);
 }
+}
+
+/* Celular: vidrio con menos desenfoque (más fluido y gasta menos batería) y sin la serpiente de la barra */
+@media (max-width: 767px) {
+  .glass, .glass-strong {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .glass { background: rgb(255 255 255 / 0.85); }
+  .scroll-serpent { display: none; }
+  /* Con la barra de compra fija abajo, el botón de ayuda sube para no taparla */
+  html.has-buybar .chat-fab { bottom: 5.25rem; }
+  html.has-buybar .chat-panel { bottom: 9.5rem; }
+  .chat-fab { transition: bottom 0.3s var(--ease-out-soft), transform 0.2s; }
 }
 
 /* Respeta a quien desactiva el movimiento en su dispositivo */
