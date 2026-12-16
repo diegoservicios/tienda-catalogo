@@ -1,5 +1,6 @@
 import "server-only";
-import { saveImage, MAX_IMAGE_BYTES } from "@/lib/storage";
+import { saveImage, storageMode, MAX_IMAGE_BYTES } from "@/lib/storage";
+import { cleanImageUrls } from "./image-urls";
 
 /** Utilidades compartidas por los importadores (Mercado Libre, AliExpress) */
 
@@ -24,20 +25,24 @@ export function guessCategory(text: string) {
   return CATEGORY_WORDS.find(([, re]) => re.test(t))?.[0];
 }
 
-/** Descarga fotos https y las guarda en el almacenamiento de la tienda (Cloudinary o local) */
+/**
+ * Descarga fotos https y las guarda en el almacenamiento de la tienda (Cloudinary o local).
+ * Sin almacenamiento (Vercel sin CLOUDINARY_URL) o si una foto no se puede guardar,
+ * se enlaza la foto original del proveedor en lugar de perderla.
+ */
 export async function downloadImages(srcs: string[], max: number) {
+  const clean = cleanImageUrls(srcs, max);
+  if (storageMode() === "none") return clean;
   const urls: string[] = [];
-  for (const raw of srcs.slice(0, max)) {
-    const src = raw.trim().replace(/^http:/, "https:").replace(/^\/\//, "https://");
-    if (!src.startsWith("https://")) continue;
+  for (const src of clean) {
     try {
       const res = await fetch(src, { cache: "no-store" });
-      if (!res.ok) continue;
+      if (!res.ok) throw new Error(String(res.status));
       const buf = Buffer.from(await res.arrayBuffer());
-      if (buf.length > MAX_IMAGE_BYTES) continue;
+      if (buf.length > MAX_IMAGE_BYTES) throw new Error("muy grande");
       urls.push(await saveImage(buf, "productos"));
     } catch {
-      // una foto que falla no detiene la importación
+      urls.push(src); // una foto que no se pudo guardar se enlaza directo
     }
   }
   return urls;

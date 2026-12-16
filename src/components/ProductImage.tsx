@@ -12,7 +12,7 @@ export function ProductImage({ product, className = "", index = 0 }: { product: 
   if (src) {
     return (
       <div data-fly-source className={`relative bg-white ${className}`}>
-        <Image src={src} alt={product.title} fill sizes="(min-width:1024px) 25vw, 50vw" unoptimized={!optimizable(src)} className="object-contain p-3" />
+        <Image src={src} alt={product.title} fill sizes="(min-width:1024px) 25vw, 50vw" unoptimized={!optimizable(src)} referrerPolicy={optimizable(src) ? undefined : "no-referrer"} className="object-contain p-3" />
       </div>
     );
   }

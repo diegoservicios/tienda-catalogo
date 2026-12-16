@@ -160,6 +160,37 @@ export async function repricePlan(): Promise<RepriceRow[]> {
   return rows;
 }
 
+/** Productos de AliExpress que quedaron sin ninguna foto (p. ej. importados cuando no había dónde guardarlas) */
+export async function aeProductsWithoutImages() {
+  return db.product.findMany({
+    where: { origin: "ALIEXPRESS", images: { none: {} }, variants: { some: { listings: { some: { channel: "ALIEXPRESS" } } } } },
+    select: { id: true, title: true, variants: { select: { listings: { where: { channel: "ALIEXPRESS" }, select: { externalId: true }, take: 1 } } } },
+  });
+}
+
+/** Vuelve a pedir las fotos a AliExpress para los productos que no tienen ninguna. No toca los que ya tienen fotos. */
+export async function refetchMissingImages(limit = 25) {
+  const products = (await aeProductsWithoutImages()).slice(0, limit);
+  let fixed = 0;
+  const failed: string[] = [];
+  for (const prod of products) {
+    const aeId = prod.variants.flatMap((v) => v.listings)[0]?.externalId;
+    if (!aeId) continue;
+    try {
+      const p = await getProduct(aeId);
+      const images = await downloadImages(p.images, 8);
+      if (!images.length) throw new Error("sin fotos");
+      // por si mientras tanto alguien subió fotos a mano
+      if (await db.productImage.count({ where: { productId: prod.id } })) continue;
+      await db.productImage.createMany({ data: images.map((url, i) => ({ productId: prod.id, url, alt: prod.title.slice(0, 120), sortOrder: i })) });
+      fixed++;
+    } catch {
+      failed.push(prod.title);
+    }
+  }
+  return { fixed, failed, pending: Math.max(0, (await aeProductsWithoutImages()).length) };
+}
+
 interface SyncChange { product: string; sku: string; change: string }
 
 /**

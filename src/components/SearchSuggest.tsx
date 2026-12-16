@@ -151,7 +151,7 @@ export function SearchSuggest({
                       <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-lg bg-white ring-1 ring-line">
                         {it.image ? (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={it.image} alt="" className="size-full object-contain" loading="lazy" />
+                          <img src={it.image} alt="" referrerPolicy="no-referrer" className="size-full object-contain" loading="lazy" />
                         ) : (
                           <span className="text-[10px] font-bold text-navy-400">{it.category?.slice(0, 3).toUpperCase()}</span>
                         )}

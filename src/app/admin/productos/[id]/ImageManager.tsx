@@ -15,7 +15,7 @@ export function ImageManager({ productId, images }: { productId: string; images:
           {images.map((img, i) => (
             <li key={img.id} className="group relative overflow-hidden rounded-lg border border-line bg-white">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={img.url} alt="" className="aspect-square w-full object-contain p-1" />
+              <img src={img.url} alt="" referrerPolicy="no-referrer" className="aspect-square w-full object-contain p-1" />
               {i === 0 && <span className="absolute left-1 top-1 rounded bg-brand-500 px-1.5 text-[10px] font-bold text-white">PORTADA</span>}
               <div className="flex items-center justify-between border-t border-line bg-surface px-1">
                 <form action={moveImageAction}>
