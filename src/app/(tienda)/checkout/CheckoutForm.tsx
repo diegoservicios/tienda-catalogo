@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Globe2, Loader2, MapPin, RefreshCw, Store, Truck } from "lucide-react";
+import { Globe2, Loader2, MapPin, RefreshCw, Store, TicketPercent, Truck, X } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { MercadoPagoButton, type PaymentResult } from "@/components/payments/MercadoPagoButton";
 import { formatMXN, ivaIncluido } from "@/lib/format";
-import { checkoutAction } from "@/modules/orders/actions";
+import { checkCouponAction, checkoutAction } from "@/modules/orders/actions";
+import { TrustBadges } from "@/components/TrustBadges";
 import { aeShippingAction, quoteShippingAction } from "@/modules/shipping/actions";
 
 type Method = "skydropx" | "flat" | "pickup";
@@ -41,6 +42,41 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
   const hasAe = lines.some((l) => l.origin === "ALIEXPRESS");
   const ownSubtotal = lines.filter((l) => l.origin !== "ALIEXPRESS").reduce((n, l) => n + l.price * l.qty, 0);
   const [ae, setAe] = useState<{ price: number; days: string } | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<{ code: string; discount: number } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [checkingCoupon, setCheckingCoupon] = useState(false);
+
+  // Si cambia el carrito, el descuento se vuelve a calcular
+  useEffect(() => {
+    if (!coupon) return;
+    let alive = true;
+    checkCouponAction({ code: coupon.code, lines: lines.map((l) => ({ sku: l.sku, qty: l.qty })) }).then((r) => {
+      if (!alive) return;
+      if (r.discount != null && r.code) setCoupon({ code: r.code, discount: r.discount });
+      else {
+        setCoupon(null);
+        setCouponError(r.error ?? "El cupón ya no aplica.");
+      }
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartKey]);
+
+  async function applyCoupon(e: React.FormEvent) {
+    e.preventDefault();
+    if (!couponInput.trim()) return;
+    setCheckingCoupon(true);
+    setCouponError(null);
+    const r = await checkCouponAction({ code: couponInput, lines: lines.map((l) => ({ sku: l.sku, qty: l.qty })) }).catch(() => ({ error: "No se pudo revisar el cupón." }) as const);
+    setCheckingCoupon(false);
+    if ("discount" in r && r.discount != null && r.code) {
+      setCoupon({ code: r.code, discount: r.discount });
+      setCouponInput("");
+    } else setCouponError(r.error ?? "Cupón no válido.");
+  }
   const [aeError, setAeError] = useState<string | null>(null);
 
   // Envío internacional de AliExpress: no depende de la dirección
@@ -94,7 +130,8 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
     return selected?.price ?? null;
   }, [method, shipping, ownSubtotal, hasOwn, quote, selected]);
   const aeCost = hasAe ? ae?.price ?? null : 0;
-  const total = subtotal + (shippingCost ?? 0) + (aeCost ?? 0);
+  const discount = coupon?.discount ?? 0;
+  const total = subtotal - discount + (shippingCost ?? 0) + (aeCost ?? 0);
 
   if (!ready) return <p className="mt-8 text-muted">Cargando…</p>;
   if (!lines.length) {
@@ -119,6 +156,7 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
       quoteId: method === "skydropx" && quote && "quoteId" in quote ? quote.quoteId : null,
       rateId: method === "skydropx" ? rateId : null,
       idempotencyKey,
+      couponCode: coupon?.code ?? null,
     });
   }
 
@@ -227,11 +265,40 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
         </ul>
         <dl className="space-y-2 border-t border-line pt-3 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatMXN(subtotal)}</dd></div>
+          {coupon && (
+            <div className="flex justify-between text-brand-700">
+              <dt className="flex items-center gap-1">
+                Cupón {coupon.code}
+                <button type="button" onClick={() => setCoupon(null)} aria-label="Quitar cupón" className="rounded p-0.5 hover:bg-brand-50"><X className="size-3.5" /></button>
+              </dt>
+              <dd className="tabular-nums">−{formatMXN(coupon.discount)}</dd>
+            </div>
+          )}
           {hasOwn && <div className="flex justify-between"><dt>Envío{hasAe ? " desde almacén" : ""}</dt><dd className="tabular-nums">{shippingCost == null ? "Por definir" : shippingCost ? formatMXN(shippingCost) : "Gratis"}</dd></div>}
           {hasAe && <div className="flex justify-between"><dt>Envío internacional</dt><dd className="tabular-nums">{aeCost == null ? "Calculando…" : aeCost ? formatMXN(aeCost) : "Incluido"}</dd></div>}
           <div className="flex justify-between text-muted"><dt>IVA incluido</dt><dd className="tabular-nums">{formatMXN(ivaIncluido(total))}</dd></div>
           <div className="flex justify-between border-t border-line pt-3 text-lg font-bold"><dt>Total</dt><dd className="tabular-nums">{formatMXN(total)}</dd></div>
         </dl>
+        {!coupon && (
+          <form onSubmit={applyCoupon} className="space-y-1">
+            <label htmlFor="coupon" className="flex items-center gap-1.5 text-sm font-semibold"><TicketPercent className="size-4 text-sky-brand" /> ¿Tienes un cupón?</label>
+            <div className="flex gap-2">
+              <input
+                id="coupon"
+                value={couponInput}
+                onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                placeholder="CÓDIGO"
+                autoComplete="off"
+                maxLength={40}
+                className="min-w-0 flex-1 rounded-lg border border-line bg-white px-3 py-2 font-mono text-sm uppercase focus:border-brand-500 focus:outline-none"
+              />
+              <button disabled={checkingCoupon || !couponInput.trim()} className="rounded-lg border border-line px-3 py-2 text-sm font-semibold hover:bg-surface disabled:opacity-50">
+                {checkingCoupon ? "…" : "Aplicar"}
+              </button>
+            </div>
+            {couponError && <p role="alert" className="text-xs text-alert">{couponError}</p>}
+          </form>
+        )}
         {error && <p role="alert" className="rounded-lg bg-alert-50 px-3 py-2 text-sm text-alert">{error}</p>}
         {!paymentsReady && <p className="rounded-lg bg-alert-50 px-3 py-2 text-sm text-alert">Los pagos en línea aún no están activos.</p>}
         {/* El pedido ya guarda los artículos: al salir a pagar se borra el carrito guardado */}
@@ -240,6 +307,7 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
           Te llevamos a Mercado Pago para pagar con tarjeta, OXXO o SPEI. Apartamos tu mercancía {shipping.reservationMinutes} minutos mientras pagas.
           El precio y la existencia se confirman al crear el pedido.
         </p>
+        <TrustBadges compact />
       </aside>
     </div>
   );

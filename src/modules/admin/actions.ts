@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { notifyBackInStockSafe } from "@/modules/email/notify";
 import { audit, requireAdmin, requireStaff } from "@/lib/auth";
 import { POLICY_PAGES } from "@/lib/settings-defaults";
 import type { FormState } from "@/components/forms";
@@ -151,6 +152,7 @@ export async function adjustStockAction(_: FormState, fd: FormData): Promise<For
     }),
   ]);
   await audit(me.id, "inventory.adjust", "Variant", variantId, { onHand: level.onHand }, { onHand: level.onHand + delta, type, note });
+  if (delta > 0) await notifyBackInStockSafe();
   revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
   return { ok: `Existencia actualizada: ${level.onHand} → ${level.onHand + delta}` };

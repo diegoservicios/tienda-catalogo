@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
+import { notifyBackInStockSafe } from "@/modules/email/notify";
 import { audit, requireStaff } from "@/lib/auth";
 import { parseCsv, splitList, toRecords, type CsvRow } from "@/modules/catalog/csv";
 
@@ -286,6 +287,7 @@ export async function importCsvAction(_: ImportReport, fd: FormData): Promise<Im
   }
 
   await audit(me.id, "catalog.import_csv", "Catalog", batchId, undefined, { file: file.name, ...summary });
+  await notifyBackInStockSafe();
   revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
   return { ...summary, applied: true, issues: [], preview: preview.slice(0, 300) };

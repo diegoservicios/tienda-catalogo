@@ -1,4 +1,5 @@
 import "server-only";
+import { sendOrderEmailsSafe } from "@/modules/email/notify";
 import { db } from "@/lib/db";
 import { aeConfig, getAccount } from "./client";
 import { getOrder, getProduct, getTracking, placeOrder } from "./api";
@@ -172,6 +173,7 @@ export async function refreshSupplierOrder(fulfillmentId: string) {
     await db.fulfillmentOrder.update({ where: { id: fulfillmentId }, data: { status: "SHIPPED" } });
     const pending = await db.fulfillmentOrder.count({ where: { orderId: so.fulfillment.orderId, status: { notIn: ["SHIPPED", "DELIVERED", "CANCELLED"] } } });
     await db.order.update({ where: { id: so.fulfillment.orderId }, data: { status: pending ? "PARTIALLY_SHIPPED" : "SHIPPED" } });
+    await sendOrderEmailsSafe(so.fulfillment.orderId);
   }
   return { statuses, shipped };
 }

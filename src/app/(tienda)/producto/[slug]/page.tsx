@@ -15,6 +15,13 @@ import { Stars } from "@/components/reviews/Stars";
 import { productJsonLd } from "@/modules/seo/product-data";
 import { siteUrl } from "@/lib/site";
 import { TrackViewItem } from "@/components/analytics/TrackEvents";
+import { CompatChecker } from "@/components/CompatChecker";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { TrustBadges } from "@/components/TrustBadges";
+import { getCurrentUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+
+const SOLD_STATES = ["PAID", "PROCESSING", "PARTIALLY_SHIPPED", "SHIPPED", "DELIVERED", "COMPLETED"] as const;
 
 type Params = Promise<{ slug: string }>;
 
@@ -34,7 +41,13 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
   const product = await getProduct((await params).slug);
   const sp = await searchParams;
   if (!product) notFound();
-  const [related, company] = await Promise.all([getRelated(product), getCompany()]);
+  const me = await getCurrentUser();
+  const [related, company, fav, sold] = await Promise.all([
+    getRelated(product),
+    getCompany(),
+    me ? db.favorite.findUnique({ where: { userId_productId: { userId: me.id, productId: product.id } } }) : null,
+    db.orderItem.aggregate({ where: { variant: { productId: product.id }, order: { status: { in: [...SOLD_STATES] } } }, _sum: { quantity: true } }),
+  ]);
   const cat = getCategory(product.category);
   const askUrl = company.whatsapp ? whatsappUrl(company.whatsapp, productQuestion(product, `${siteUrl()}/producto/${product.slug}`)) : "/contacto";
 
@@ -73,6 +86,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
               <span className="text-muted">({product.ratingCount} reseña{product.ratingCount === 1 ? "" : "s"})</span>
             </a>
           )}
+          <div className="mt-3"><FavoriteButton productId={product.id} slug={product.slug} initial={!!fav} /></div>
           <dl className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
             <div><dt className="inline text-muted">SKU: </dt><dd className="inline font-semibold">{product.sku}</dd></div>
             {product.partNumbers.length > 0 && (
@@ -81,7 +95,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
           </dl>
 
           <div className="glass ring-glow mt-6 rounded-3xl p-5">
-            <PurchaseBox product={product} />
+            <PurchaseBox product={product} signedIn={!!me} />
 
             <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
               {product.origin === "ALIEXPRESS" ? (
@@ -101,7 +115,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
           </div>
 
           <div className="mt-6 rounded-3xl bg-gradient-to-br from-sky-brand-50/90 to-white/60 p-5 text-sm ring-1 ring-white backdrop-blur-xl">
-            <h2 className="flex items-center gap-2 font-semibold text-sky-brand"><PackageCheck className="size-5" /> Verifica la compatibilidad</h2>
+            <h2 className="flex items-center gap-2 font-semibold text-sky-brand"><PackageCheck className="size-5" /> ¿Le queda a mi aparato?</h2>
+            <CompatChecker models={product.compatibleModels} partNumbers={product.partNumbers} />
             {product.compatibleModels.length > 0 ? (
               <ul className="mt-2 flex flex-wrap gap-2">
                 {product.compatibleModels.map((m) => <li key={m} className="rounded-md bg-white px-2 py-1 font-mono text-xs">{m}</li>)}
@@ -109,15 +124,17 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
             ) : (
               <p className="mt-2 text-ink/80">Compara el número de parte con el de tu pieza original o con la etiqueta de tu aparato.</p>
             )}
+            {product.compatibleModels.length > 0 && <p className="mt-1 text-xs text-muted">Modelos compatibles conocidos.</p>}
             <a
               href={askUrl}
               target={company.whatsapp ? "_blank" : undefined}
               rel="noopener noreferrer"
               className="press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 py-3 font-semibold text-white shadow-lg shadow-[#25D366]/30 hover:-translate-y-0.5 hover:brightness-105 sm:w-auto"
             >
-              <MessageCircle className="size-5" /> ¿Le queda a tu aparato? Pregúntanos por WhatsApp
+              <MessageCircle className="size-5" /> ¿Dudas? Pregúntanos por WhatsApp
             </a>
           </div>
+          <div className="mt-6"><TrustBadges sold={sold._sum.quantity ?? 0} /></div>
         </div>
       </div>
 

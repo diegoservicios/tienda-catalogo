@@ -6,6 +6,8 @@ import { logoutAction } from "@/modules/auth/actions";
 const NAV = [
   { href: "/cuenta", label: "Resumen" },
   { href: "/cuenta/pedidos", label: "Pedidos y envíos" },
+  { href: "/cuenta/favoritos", label: "Favoritos" },
+  { href: "/cuenta/aparatos", label: "Mis aparatos" },
   { href: "/cuenta/direcciones", label: "Direcciones" },
   { href: "/cuenta/seguridad", label: "Contraseña" },
 ];

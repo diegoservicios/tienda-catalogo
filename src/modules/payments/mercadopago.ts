@@ -53,6 +53,8 @@ interface PreferenceInput {
   name?: string;
   items: { sku: string; title: string; quantity: number; unitPrice: number }[];
   shipping: number;
+  /** Descuento por cupón: Mercado Pago no acepta renglones negativos, así que los productos van en un solo renglón ya descontado */
+  discount?: number;
   expiresAt: Date;
 }
 
@@ -60,13 +62,22 @@ export async function createPreference(p: PreferenceInput) {
   const base = appUrl();
   const isHttps = base.startsWith("https://");
   const back = `${base}/pedido/${p.orderId}`;
-  const items = p.items.map((i) => ({
-    id: i.sku,
-    title: i.title.slice(0, 250),
-    quantity: i.quantity,
-    unit_price: Math.round(i.unitPrice * 100) / 100,
-    currency_id: "MXN",
-  }));
+  const r2 = (n: number) => Math.round(n * 100) / 100;
+  const items = p.discount && p.discount > 0
+    ? [{
+        id: "PEDIDO",
+        title: `Pedido ${p.orderNumber}: ${p.items.reduce((n, i) => n + i.quantity, 0)} pieza(s), descuento aplicado`.slice(0, 250),
+        quantity: 1,
+        unit_price: r2(p.items.reduce((n, i) => n + i.unitPrice * i.quantity, 0) - p.discount),
+        currency_id: "MXN",
+      }]
+    : p.items.map((i) => ({
+        id: i.sku,
+        title: i.title.slice(0, 250),
+        quantity: i.quantity,
+        unit_price: r2(i.unitPrice),
+        currency_id: "MXN",
+      }));
   if (p.shipping > 0) items.push({ id: "ENVIO", title: "Envío", quantity: 1, unit_price: p.shipping, currency_id: "MXN" });
 
   const body = {
@@ -101,6 +112,8 @@ export interface MpPayment {
   currency_id: string;
   payment_method_id?: string;
   payment_type_id?: string;
+  /** Comisiones que cobró Mercado Pago (mercadopago_fee, etc.) */
+  fee_details?: { type?: string; amount: number }[];
   date_of_expiration?: string | null;
   date_approved?: string | null;
 }

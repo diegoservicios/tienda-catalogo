@@ -15,6 +15,8 @@ import { getCompany } from "@/lib/settings";
 import { siteUrl } from "@/lib/site";
 import { customerMessage, firstName } from "@/modules/orders/notify";
 import { customerWhatsapp, whatsappUrl } from "@/modules/quotes/message";
+import { loadSaleRow } from "@/modules/reports/sales";
+import { ReturnsBox } from "./ReturnsBox";
 
 const PAY_TONE: Record<string, "brand" | "sky" | "alert" | "muted"> = { APPROVED: "brand", PENDING: "sky", REJECTED: "alert", CANCELLED: "muted", REFUNDED: "alert", CHARGED_BACK: "alert" };
 const btn = "rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold hover:bg-surface";
@@ -30,6 +32,7 @@ export default async function PedidoAdmin({ params }: { params: Promise<{ id: st
       fulfillments: {
         include: { items: true, shipments: { orderBy: { createdAt: "asc" }, include: { events: { orderBy: { occurredAt: "desc" } } } }, location: true, supplierOrder: true },
       },
+      returns: { include: { items: { include: { orderItem: true } } }, orderBy: { createdAt: "desc" } },
     },
   });
   if (!o) notFound();
@@ -51,7 +54,8 @@ export default async function PedidoAdmin({ params }: { params: Promise<{ id: st
     storeName: company.name,
     imported: o.fulfillments.some((f) => f.origin === "ALIEXPRESS"),
   });
-  const profit = o.items.reduce((n, i) => n + (i.unitCost != null ? (Number(i.unitPrice) - Number(i.unitCost)) * i.quantity : 0), 0);
+  const sale = await loadSaleRow(o.id);
+  const pr = sale?.profit;
 
   return (
     <>
@@ -136,11 +140,25 @@ export default async function PedidoAdmin({ params }: { params: Promise<{ id: st
           <Card title="Resumen">
             <dl className="space-y-1 text-sm">
               <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatMXN(Number(o.subtotal))}</dd></div>
+              {Number(o.discount) > 0 && <div className="flex justify-between text-brand-700"><dt>Descuento{sale?.coupon ? ` (cupón ${sale.coupon})` : ""}</dt><dd className="tabular-nums">−{formatMXN(Number(o.discount))}</dd></div>}
               <div className="flex justify-between"><dt>Envío</dt><dd className="tabular-nums">{formatMXN(Number(o.shippingTotal))}</dd></div>
               <div className="flex justify-between font-bold"><dt>Total</dt><dd className="tabular-nums">{formatMXN(Number(o.total))}</dd></div>
               <div className="flex justify-between text-muted"><dt>IVA incluido</dt><dd className="tabular-nums">{formatMXN(Number(o.tax))}</dd></div>
-              {profit > 0 && <div className="flex justify-between text-brand-700"><dt>Utilidad bruta (sin envío ni comisión)</dt><dd className="tabular-nums">{formatMXN(profit)}</dd></div>}
             </dl>
+            {pr && (
+              <dl className="mt-3 space-y-1 rounded-xl bg-surface p-3 text-sm">
+                <p className="mb-1 font-semibold">Ganancia real{pr.estimated ? " (aproximada)" : ""}</p>
+                <div className="flex justify-between text-muted"><dt>Comisión Mercado Pago{pr.feeEstimated ? " (estimada)" : ""}</dt><dd className="tabular-nums">−{formatMXN(pr.fee)}</dd></div>
+                <div className="flex justify-between text-muted"><dt>Costo de las piezas</dt><dd className="tabular-nums">−{formatMXN(pr.productCost)}</dd></div>
+                <div className="flex justify-between text-muted"><dt>Envío que pagas</dt><dd className="tabular-nums">−{formatMXN(pr.shippingCost)}</dd></div>
+                {pr.refunds > 0 && <div className="flex justify-between text-alert"><dt>Reembolsos</dt><dd className="tabular-nums">−{formatMXN(pr.refunds)}</dd></div>}
+                <div className={`flex justify-between border-t border-line pt-1 font-bold ${pr.profit < 0 ? "text-alert" : "text-brand-700"}`}>
+                  <dt>Te queda</dt>
+                  <dd className="tabular-nums">{formatMXN(pr.profit)}{pr.margin != null && ` · ${pr.margin}%`}</dd>
+                </div>
+                {pr.missingCost > 0 && <p className="text-xs text-alert">{pr.missingCost} pieza(s) sin costo capturado: la ganancia sale más alta de lo real.</p>}
+              </dl>
+            )}
             <p className="mt-3 text-xs text-muted">
               Creado {o.createdAt.toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}
               {o.paidAt && ` · Pagado ${o.paidAt.toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}`}
@@ -185,6 +203,7 @@ export default async function PedidoAdmin({ params }: { params: Promise<{ id: st
               </address>
             )}
           </Card>
+          <ReturnsBox returns={o.returns} />
         </div>
       </div>
     </>

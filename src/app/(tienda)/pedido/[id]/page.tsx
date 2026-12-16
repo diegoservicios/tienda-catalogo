@@ -10,13 +10,15 @@ import { syncOrderPayments } from "@/modules/orders/payments";
 import { TRACK_CUSTOMER } from "@/modules/shipping/labels";
 import { OrderActions } from "./OrderActions";
 import { TrackPurchase } from "@/components/analytics/TrackEvents";
+import { RETURN_STATUS_ES } from "@/modules/email/templates";
 
 export const metadata: Metadata = { title: "Tu pedido", robots: { index: false } };
 
 const PAY_ES: Record<string, string> = { APPROVED: "Aprobado", PENDING: "Pendiente", REJECTED: "Rechazado", CANCELLED: "Cancelado", REFUNDED: "Reembolsado", CHARGED_BACK: "Contracargo" };
 
-export default async function PedidoPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function PedidoPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ devolucion?: string }> }) {
   const { id } = await params;
+  const { devolucion } = await searchParams;
   const me = await requireUser(`/pedido/${id}`);
   let order = await db.order.findFirst({ where: { id, userId: me.id }, select: { id: true, status: true } });
   if (!order) notFound();
@@ -29,6 +31,7 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
     include: {
       items: true,
       payments: { orderBy: { createdAt: "desc" } },
+      returns: { orderBy: { createdAt: "desc" } },
       fulfillments: { include: { shipments: { where: { trackingNumber: { not: null }, status: { not: "CANCELLED" } }, include: { carrier: true, events: { orderBy: { occurredAt: "desc" }, take: 5 } } } } },
     },
   });
@@ -64,6 +67,24 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
         {pending && <OrderActions orderId={o.id} canPay={canPay} />}
       </div>
 
+      {devolucion && <p role="status" className="mt-6 rounded-xl bg-brand-50 p-4 text-sm text-brand-700">Recibimos tu solicitud. Te escribimos por correo con los siguientes pasos.</p>}
+      {o.returns.length > 0 && (
+        <section className="mt-6 rounded-2xl border border-line p-5 text-sm">
+          <h2 className="font-semibold">Devoluciones y garantías</h2>
+          {o.returns.map((r) => (
+            <div key={r.id} className="mt-2">
+              <p>{r.kind === "WARRANTY" ? "Garantía" : "Devolución"} del {r.createdAt.toLocaleDateString("es-MX", { dateStyle: "medium" })}: <strong>{RETURN_STATUS_ES[r.status] ?? r.status}</strong></p>
+              {r.adminNote && <p className="text-muted">{r.adminNote}</p>}
+            </div>
+          ))}
+        </section>
+      )}
+      {["SHIPPED", "DELIVERED", "COMPLETED"].includes(o.status) && (
+        <p className="mt-4 text-center text-sm">
+          ¿Algún problema con tu pieza? <Link href={`/pedido/${o.id}/devolucion`} className="font-semibold text-sky-brand underline">Solicitar devolución o garantía</Link>
+        </p>
+      )}
+
       {tracked.length > 0 && (
         <section className="mt-6 rounded-2xl border border-line p-5">
           <h2 className="font-semibold">Rastreo</h2>
@@ -93,6 +114,7 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
           ))}
         </ul>
         <dl className="mt-2 space-y-1 border-t border-line pt-2 text-sm">
+          {Number(o.discount) > 0 && <div className="flex justify-between text-brand-700"><dt>Descuento</dt><dd className="tabular-nums">−{formatMXN(Number(o.discount))}</dd></div>}
           <div className="flex justify-between"><dt>Envío ({o.shippingMethod === "pickup" ? "recoger en tienda" : "a domicilio"})</dt><dd className="tabular-nums">{Number(o.shippingTotal) ? formatMXN(Number(o.shippingTotal)) : "Gratis"}</dd></div>
           <div className="flex justify-between font-bold"><dt>Total</dt><dd className="tabular-nums">{formatMXN(Number(o.total))}</dd></div>
           {lastPay && <div className="flex justify-between text-muted"><dt>Pago</dt><dd>{PAY_ES[lastPay.status]} · {lastPay.method}</dd></div>}

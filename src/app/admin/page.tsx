@@ -3,9 +3,20 @@ import { db } from "@/lib/db";
 import { formatMXN } from "@/lib/format";
 import { Card, PageTitle, Pill, Stat } from "./ui";
 import { LOW_MARGIN_PERCENT, lowMargins } from "@/modules/admin/margins";
+import { buildReport, parsePeriod } from "@/modules/reports/aggregate";
+import { loadSales } from "@/modules/reports/sales";
+import { TrendChart } from "./ventas/SalesCharts";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
+  const period = parsePeriod({ dias: "30" });
+  const [sales30, alerts, openReturns] = await Promise.all([
+    loadSales(period.from, period.to),
+    db.stockAlert.groupBy({ by: ["variantId"], where: { notifiedAt: null }, _count: true, orderBy: { _count: { variantId: "desc" } }, take: 8 }),
+    db.return.count({ where: { status: { in: ["REQUESTED", "APPROVED", "RECEIVED"] } } }),
+  ]);
+  const report30 = buildReport(sales30, period.from, period.to);
+  const alertVariants = await db.variant.findMany({ where: { id: { in: alerts.map((a) => a.variantId) } }, select: { id: true, sku: true, product: { select: { id: true, title: true } } } });
   const [productsActive, productsDraft, levels, ordersByStatus, paid, newMessages, newQuotes, priced] = await Promise.all([
     db.product.count({ where: { status: "ACTIVE" } }),
     db.product.count({ where: { status: "DRAFT" } }),
@@ -66,7 +77,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <Stat label="Enviados" value={count("SHIPPED") + count("PARTIALLY_SHIPPED")} />
         <Stat label="Entregados" value={count("DELIVERED") + count("COMPLETED")} />
       </div>
-      <p className="mt-2 text-xs text-muted">Gráficas de ventas, productos más vendidos y ganancias aparecen cuando entren pedidos reales (Etapa 6: pagos).</p>
+      <div className="mt-4"><TrendChart report={report30} /></div>
+      <p className="mt-2 text-sm">
+        <Link href="/admin/ventas" className="font-semibold text-sky-brand hover:underline">Ver todos los reportes y descargar Excel →</Link>
+      </p>
 
       <h2 className="mb-2 mt-8 text-sm font-semibold uppercase tracking-wide text-muted">Catálogo e inventario</h2>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -118,9 +132,30 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             </>
           )}
         </Card>
+        <Card title="Clientes esperando existencia">
+          {alerts.length === 0 ? (
+            <p className="text-sm text-muted">Nadie está esperando una pieza agotada.</p>
+          ) : (
+            <>
+              <ul className="divide-y divide-line text-sm">
+                {alerts.map((a) => {
+                  const v = alertVariants.find((x) => x.id === a.variantId);
+                  return v ? (
+                    <li key={a.variantId} className="flex justify-between gap-3 py-2">
+                      <Link href={`/admin/productos/${v.product.id}`} className="truncate hover:underline">{v.product.title} <span className="font-mono text-xs text-muted">{v.sku}</span></Link>
+                      <span className="shrink-0 font-semibold text-sky-brand">{a._count} cliente{a._count === 1 ? "" : "s"}</span>
+                    </li>
+                  ) : null;
+                })}
+              </ul>
+              <p className="mt-2 text-xs text-muted">Al resurtir, les llega un correo automático.</p>
+            </>
+          )}
+        </Card>
         <Card title="Pendientes">
           <ul className="space-y-2 text-sm">
             <li><Link href="/admin/cotizaciones" className="hover:underline">{newQuotes} cotizaciones nuevas por responder</Link></li>
+            <li><Link href="/admin/devoluciones" className="hover:underline">{openReturns} devoluciones o garantías abiertas</Link></li>
             <li><Link href="/admin/mensajes" className="hover:underline">{newMessages} mensajes de contacto sin atender</Link></li>
             <li><Link href="/admin/inventario" className="hover:underline">{outOfStock.length} productos activos sin existencia</Link></li>
             <li><Link href="/admin/configuracion" className="hover:underline">Completar datos de la empresa y políticas</Link></li>

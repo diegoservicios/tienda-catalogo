@@ -30,6 +30,8 @@ model User {
   auditLogs    AuditLog[]
   sessions     Session[]
   reviews      Review[]
+  favorites    Favorite[]
+  appliances   SavedAppliance[]
   isActive     Boolean       @default(true)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
@@ -134,6 +136,7 @@ model Product {
   compatible   CompatibleModel[]
   variants     Variant[]
   reviews      Review[]
+  favorites    Favorite[]
   ratingAvg    Decimal?           @db.Decimal(3, 2) // promedio de reseñas visibles
   ratingCount  Int                @default(0)
   createdAt    DateTime           @default(now())
@@ -197,6 +200,7 @@ model Variant {
   supplierOffers  SupplierOffer[]
   cartItems       CartItem[]
   orderItems      OrderItem[]
+  stockAlerts     StockAlert[]
 }
 
 // ───────────── Inventario (la web es la fuente de verdad) ─────────────
@@ -509,15 +513,22 @@ model TrackingEvent {
   @@unique([shipmentId, status, occurredAt])
 }
 
+/// Devolución o garantía solicitada por el cliente: REQUESTED → APPROVED | REJECTED → RECEIVED → REFUNDED
 model Return {
   id           String       @id @default(cuid())
   orderId      String
   order        Order        @relation(fields: [orderId], references: [id])
   status       String       @default("REQUESTED")
+  kind         String       @default("RETURN") // RETURN (devolución) | WARRANTY (garantía)
   reason       String
+  details      String?
+  adminNote    String? // respuesta visible para el cliente
   refundAmount Decimal?     @db.Decimal(12, 2)
   items        ReturnItem[]
   createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now()) @updatedAt
+
+  @@index([status, createdAt])
 }
 
 model ReturnItem {
@@ -530,16 +541,22 @@ model ReturnItem {
   restock     Boolean   @default(true)
 }
 
+/// Cupón de descuento. Se aplica sobre los productos (no sobre el envío). usedCount sube cuando el pedido se paga.
 model Coupon {
-  id         String    @id @default(cuid())
-  code       String    @unique
-  type       String // "PERCENT" | "FIXED"
-  value      Decimal   @db.Decimal(12, 2)
-  startsAt   DateTime?
-  endsAt     DateTime?
-  usageLimit Int?
-  usedCount  Int       @default(0)
-  orders     Order[]
+  id             String    @id @default(cuid())
+  code           String    @unique // siempre en MAYÚSCULAS
+  type           String // "PERCENT" | "FIXED"
+  value          Decimal   @db.Decimal(12, 2)
+  description    String?
+  minSubtotal    Decimal?  @db.Decimal(12, 2)
+  firstOrderOnly Boolean   @default(false) // solo para clientes sin pedidos pagados
+  isActive       Boolean   @default(true)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  usageLimit     Int?
+  usedCount      Int       @default(0)
+  orders         Order[]
+  createdAt      DateTime  @default(now())
 }
 
 // ───────────── Integraciones, sincronización y bitácora ─────────────
@@ -689,4 +706,68 @@ model Review {
 
   @@unique([source, externalId])
   @@index([productId, hidden, reviewedAt])
+}
+
+// ───────────── Correos, avisos, favoritos y guías ─────────────
+
+/// Cada correo automático se registra una sola vez por (tipo, referencia): evita mandar dos veces el mismo aviso.
+model EmailLog {
+  id        String   @id @default(cuid())
+  kind      String // order-paid | order-shipped | order-delivered | payment-reminder | back-in-stock | low-stock | return-update
+  refId     String
+  to        String
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@unique([kind, refId])
+}
+
+/// "Avísame cuando haya existencia"
+model StockAlert {
+  id         String    @id @default(cuid())
+  variantId  String
+  variant    Variant   @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  email      String
+  createdAt  DateTime  @default(now())
+  notifiedAt DateTime?
+
+  @@unique([variantId, email])
+  @@index([notifiedAt])
+}
+
+model Favorite {
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, productId])
+}
+
+/// "Mis aparatos": el cliente guarda el modelo de su lavadora, refri… y ve las piezas que le quedan
+model SavedAppliance {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String? // categoría (lavadoras, refrigeracion…)
+  brand     String?
+  model     String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, model])
+}
+
+/// Guía de reparación (contenido para Google que lleva a las piezas)
+model RepairGuide {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  summary     String
+  body        String // texto con párrafos; líneas que empiezan con "## " son subtítulos y "- " viñetas
+  category    String? // slug de categoría
+  productSkus String[] // piezas recomendadas
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
