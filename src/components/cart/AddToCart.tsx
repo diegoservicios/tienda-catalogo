@@ -75,7 +75,7 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
             <Plus className="size-4" />
           </button>
         </div>
-        <span className="text-sm text-muted">{product.origin === "ALIEXPRESS" ? "Disponible" : `${v.stock} disponibles`}</span>
+        <span className="text-sm text-muted">{product.origin === "ALIEXPRESS" ? "Se pide al proveedor" : v.stock === 1 ? "Última pieza" : `${v.stock} disponibles`}</span>
       </div>
       <button
         onClick={onAdd}

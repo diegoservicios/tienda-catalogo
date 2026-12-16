@@ -23,7 +23,7 @@ export default async function HomePage() {
   const [featured, counts, inStock, stockedBrands] = await Promise.all([
     getFeatured(8),
     countByCategory(),
-    listProducts({ inStock: true }),
+    listProducts({ immediate: true }),
     listBrands(),
   ]);
   const brands = brandsForHome(stockedBrands);
@@ -105,7 +105,7 @@ export default async function HomePage() {
               >
                 <CategoryIcon category={c.slug} className="size-10 text-brand-300 transition duration-500 [transition-timing-function:var(--ease-spring)] group-hover:-rotate-6 group-hover:scale-125 group-hover:text-brand-500" />
                 <p className="mt-3 font-display text-xl font-bold uppercase">{c.short}</p>
-                <p className="text-sm opacity-80">{counts[c.slug] ?? 0} productos</p>
+                <p className="text-sm opacity-80">{productos(counts[c.slug] ?? 0)}</p>
               </Link>
             ))}
           </div>
@@ -150,7 +150,7 @@ export default async function HomePage() {
               <span className="relative font-display text-3xl font-bold uppercase">{m.title}</span>
               <span className="relative mt-1 max-w-[16rem] text-sm text-white/85">{m.text}</span>
               <span className="glass-dark relative mt-3 inline-flex w-fit items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold">
-                {counts[m.slug] ?? 0} productos <ArrowRight className="size-4 transition duration-300 group-hover:translate-x-1.5" />
+                {productos(counts[m.slug] ?? 0)} <ArrowRight className="size-4 transition duration-300 group-hover:translate-x-1.5" />
               </span>
             </Link>
           ))}
@@ -179,7 +179,7 @@ export default async function HomePage() {
                 <CategoryIcon category={c.slug} className="size-8" />
               </span>
               <span className="mt-3 font-semibold text-navy-900">{c.name}</span>
-              <span className="text-xs text-muted">{counts[c.slug] ?? 0} productos</span>
+              <span className="text-xs text-muted">{productos(counts[c.slug] ?? 0)}</span>
             </Link>
           ))}
         </div>
@@ -250,3 +250,5 @@ export default async function HomePage() {
     </>
   );
 }
+
+const productos = (n: number) => (n === 1 ? "1 producto" : `${n} productos`);
