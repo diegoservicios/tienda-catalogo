@@ -42,5 +42,15 @@ export function aeRepriceCandidate(o: { price: number; cost: number; shippingCos
   return aePriceWithoutShipping(o.cost, o.marginPercent);
 }
 
+/**
+ * Precio con el margen actual sobre el costo de AliExpress para un producto ya importado, o null si no cambia.
+ * Sólo para ofertas con el envío ya separado (las otras van primero por "Quitar el envío del precio") y con costo válido.
+ */
+export function aeMarginCandidate(o: { price: number; cost: number; marginPercent: number; shippingSeparate: boolean }): number | null {
+  if (!o.shippingSeparate || !(o.cost > 0)) return null;
+  const next = aePriceWithoutShipping(o.cost, o.marginPercent);
+  return Math.abs(next - o.price) >= 1 ? next : null;
+}
+
 export const aeDaysText = (c: { minDays: number | null; maxDays: number | null }) =>
   c.maxDays ? (c.minDays && c.minDays !== c.maxDays ? `${c.minDays}–${c.maxDays} días` : `${c.maxDays} días`) : "15–30 días";

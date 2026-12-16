@@ -8,7 +8,8 @@ import { audit, requireAdmin, requireStaff } from "@/lib/auth";
 import type { FormState } from "@/components/forms";
 import { disconnect } from "./client";
 import { parseProductId } from "./api";
-import { importProduct, previewProduct, refetchMissingImages, repricePlan, syncAliExpress, type Preview } from "./importer";
+import { importProduct, marginPlan, previewProduct, refetchMissingImages, repricePlan, syncAliExpress, type Preview } from "./importer";
+import { getAliExpressSettings } from "@/lib/settings";
 import { linkManualOrder, placeSupplierOrder, refreshSupplierOrder } from "./fulfill";
 import { finishAeAuth, startAeAuth } from "./oauth";
 
@@ -55,7 +56,7 @@ export async function saveAeSettingsAction(_: FormState, fd: FormData): Promise<
   await db.setting.upsert({ where: { key: "aliexpress" }, update: { value: parsed.data }, create: { key: "aliexpress", value: parsed.data } });
   await audit(me.id, "settings.aliexpress", "Setting", "aliexpress", before?.value, parsed.data);
   revalidatePath("/admin/aliexpress");
-  return { ok: "Reglas de precio guardadas. Aplican a lo que importes desde ahora." };
+  return { ok: "Reglas de precio guardadas. Aplican a lo que importes desde ahora; para los ya importados usa \"Aplicar el margen a productos ya importados\"." };
 }
 
 export async function previewAeAction(input: string): Promise<{ preview?: Preview; error?: string }> {
@@ -180,4 +181,31 @@ export async function applyAeRepriceAction(_: FormState, fd: FormData): Promise<
   revalidatePath("/admin/aliexpress");
   revalidatePath("/productos");
   return { ok: rows.length ? `${rows.length} precio(s) actualizados. El envío internacional ahora se cobra aparte.` : "No había precios por cambiar." };
+}
+
+/** Aplica el margen actual (Reglas de precio) sobre el costo de AliExpress a los productos ya importados. */
+export async function applyAeMarginAction(_: FormState, fd: FormData): Promise<FormState> {
+  const me = await requireAdmin();
+  if (fd.get("confirm") !== "on") return { error: "Marca la casilla para confirmar el cambio de precios." };
+  const { marginPercent } = await getAliExpressSettings();
+  if (marginPercent == null) return { error: "Primero guarda tu margen en Reglas de precio." };
+  // Sólo lo que viste en la tabla, y sólo si sigue siendo válido (no cambió el margen ni el costo desde entonces)
+  const shown = new Map([...fd.entries()].filter(([k]) => k.startsWith("p_")).map(([k, v]) => [k.slice(2), Number(v)]));
+  const rows = (await marginPlan()).filter((r) => shown.get(r.variantId) === r.newPrice);
+  for (const r of rows) {
+    const [variant, offer] = await Promise.all([
+      db.variant.findUnique({ where: { id: r.variantId }, select: { compareAtPrice: true } }),
+      db.supplierOffer.findFirst({ where: { variantId: r.variantId }, orderBy: { id: "asc" } }),
+    ]);
+    // Un "precio antes" que ya no es mayor que el nuevo confundiría al cliente: se quita
+    const clearCompare = variant?.compareAtPrice != null && Number(variant.compareAtPrice) <= r.newPrice;
+    await db.$transaction([
+      db.variant.update({ where: { id: r.variantId }, data: { price: r.newPrice, cost: r.cost, ...(clearCompare ? { compareAtPrice: null } : {}) } }),
+      ...(offer ? [db.supplierOffer.update({ where: { id: offer.id }, data: { marginPercent } })] : []),
+    ]);
+  }
+  await audit(me.id, "aliexpress.margin", "Variant", "bulk", undefined, { marginPercent, rows: rows.map((r) => ({ sku: r.sku, from: r.price, to: r.newPrice })) });
+  revalidatePath("/admin/aliexpress");
+  revalidatePath("/productos");
+  return { ok: rows.length ? `${rows.length} precio(s) actualizados al ${marginPercent} % sobre el costo de AliExpress.` : "No había precios por cambiar." };
 }

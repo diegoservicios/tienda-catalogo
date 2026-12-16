@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { getAliExpressSettings, salePrice } from "@/lib/settings";
-import { aeRepriceCandidate } from "./shipping";
+import { aeMarginCandidate, aeRepriceCandidate } from "./shipping";
 import { downloadImages, guessCategory, htmlToText, slugify } from "@/modules/catalog/import-utils";
 import type { Prisma } from "@/generated/prisma/client";
 import { getProduct, getShipping, type AeProduct, type AeShipping } from "./api";
@@ -156,6 +156,28 @@ export async function repricePlan(): Promise<RepriceRow[]> {
     if (margin == null) continue;
     const newPrice = aeRepriceCandidate({ price: Number(v.price), cost: Number(o.cost), shippingCost: Number(o.shippingCost), marginPercent: margin, shippingSeparate: o.shippingSeparate });
     if (newPrice != null) rows.push({ variantId: v.id, sku: v.sku, title: v.title ? `${v.product.title} – ${v.title}` : v.product.title, price: Number(v.price), newPrice, shippingCost: Number(o.shippingCost) });
+  }
+  return rows;
+}
+
+export interface MarginRow { variantId: string; sku: string; title: string; price: number; newPrice: number; cost: number }
+
+/**
+ * Productos de AliExpress ya importados cuyo precio no es costo × (1 + margen actual de Reglas de precio).
+ * Sólo propone; el cambio lo confirma el dueño (applyAeMarginAction).
+ */
+export async function marginPlan(): Promise<MarginRow[]> {
+  const settings = await getAliExpressSettings();
+  if (settings.marginPercent == null) return [];
+  const variants = await db.variant.findMany({
+    where: { product: { origin: "ALIEXPRESS", status: { not: "ARCHIVED" } }, supplierOffers: { some: {} } },
+    include: { product: { select: { title: true } }, supplierOffers: { take: 1, orderBy: { id: "asc" } } },
+  });
+  const rows: MarginRow[] = [];
+  for (const v of variants) {
+    const o = v.supplierOffers[0];
+    const newPrice = aeMarginCandidate({ price: Number(v.price), cost: Number(o.cost), marginPercent: settings.marginPercent, shippingSeparate: o.shippingSeparate });
+    if (newPrice != null) rows.push({ variantId: v.id, sku: v.sku, title: v.title ? `${v.product.title} – ${v.title}` : v.product.title, price: Number(v.price), newPrice, cost: Number(o.cost) });
   }
   return rows;
 }
