@@ -1,4 +1,5 @@
 import { ActionForm, Submit } from "@/components/forms";
+import { decodeEntities } from "@/modules/catalog/html-text";
 import { inputCls } from "@/components/input-class";
 import { saveProductAction } from "@/modules/admin/actions";
 import { ORIGIN_LABEL, STATUS_LABEL } from "../ui";
@@ -39,7 +40,7 @@ export function ProductForm({ v, categories }: { v: ProductFormValues; categorie
             <input name="title" required defaultValue={v.title} className={inputCls} />
           </label>
           <label className={label}>Descripción
-            <textarea name="description" rows={7} defaultValue={v.description ?? ""} className={inputCls} />
+            <textarea name="description" rows={7} defaultValue={decodeEntities(v.description ?? "")} className={inputCls} />
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className={label}>Números de parte <span className="font-normal text-muted">(separados por coma)</span>
