@@ -80,7 +80,7 @@ export async function importProduct(opts: { productId: string; skuIds: string[];
   if (!chosen.length) throw new Error("Elige al menos una variante.");
 
   const category = await db.category.findUnique({ where: { slug: opts.categorySlug || guessCategory(p.title) || "insumos" } });
-  const base = slugify(p.title) || `aliexpress-${p.productId}`;
+  const base = slugify(p.title) || `importado-${p.productId}`;
   let slug = base;
   for (let i = 2; await db.product.findUnique({ where: { slug }, select: { id: true } }); i++) slug = `${base}-${i}`;
   const images = await downloadImages(p.images, 8);

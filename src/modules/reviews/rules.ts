@@ -53,3 +53,11 @@ export function publicName(name: string | null | undefined, email: string) {
 }
 
 export const SOURCE_LABEL = { STORE: "Compra verificada", MERCADOLIBRE: "Reseña de Mercado Libre", ALIEXPRESS: "Reseña de AliExpress" } as const;
+
+/** Lo que ve el cliente: nunca dice de qué tienda o proveedor viene la reseña (SOURCE_LABEL es solo para el panel). */
+export const PUBLIC_SOURCE_LABEL = { STORE: "Compra verificada", MERCADOLIBRE: "Reseña de comprador", ALIEXPRESS: "Reseña de comprador" } as const;
+
+/** Nombre público del autor: si menciona una tienda o proveedor (p. ej. "Comprador de AliExpress") se muestra solo "Comprador". */
+export function publicAuthor(name: string) {
+  return /ali\s*express|mercado\s*libre|amazon|temu|shein|alibaba/i.test(name) ? "Comprador" : name;
+}

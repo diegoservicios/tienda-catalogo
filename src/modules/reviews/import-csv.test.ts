@@ -8,7 +8,7 @@ describe("parseReviewRows", () => {
     expect(r.rows).toHaveLength(2);
     expect(r.rows[0]).toMatchObject({ sku: "AE-1", rating: 5, body: "Llegó rápido, muy bien", authorName: "Ana" });
     expect(r.rows[0].reviewedAt.toISOString().slice(0, 10)).toBe("2026-11-02");
-    expect(r.rows[1].authorName).toBe("Comprador de AliExpress");
+    expect(r.rows[1].authorName).toBe("Comprador");
   });
 
   it("acepta texto pegado de una hoja de cálculo (tabuladores) sin encabezado", () => {

@@ -7,7 +7,7 @@ import { parseDelimited } from "@/lib/csv";
 interface ReviewRow { sku: string; rating: number; body: string | null; authorName: string; reviewedAt: Date; externalId: string }
 
 export const MAX_ROWS = 500;
-const DEFAULT_NAME = "Comprador de AliExpress";
+const DEFAULT_NAME = "Comprador";
 
 /** 2026-11-02, 02/11/2026 o 2/11/26 (día/mes/año, como en México). Inválida → null */
 function parseDate(s: string): Date | null {

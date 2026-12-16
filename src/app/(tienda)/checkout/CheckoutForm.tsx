@@ -211,7 +211,7 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
 
         {hasAe && (
           <section className="rounded-2xl border border-line p-5" aria-live="polite">
-            <h2 className="mb-1 flex items-center gap-2 font-semibold"><Globe2 className="size-4 text-sky-brand" /> Envío internacional (AliExpress)</h2>
+            <h2 className="mb-1 flex items-center gap-2 font-semibold"><Globe2 className="size-4 text-sky-brand" /> Envío de piezas importadas</h2>
             <p className="text-sm text-muted">
               Estas piezas llegan directo del proveedor{method === "pickup" ? " a nuestra tienda" : " a tu domicilio"} en un paquete aparte, con su propio rastreo.
             </p>
@@ -236,7 +236,7 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
                 <button type="button" onClick={() => setNonce((n) => n + 1)} className="inline-flex items-center gap-1 font-semibold underline"><RefreshCw className="size-3" /> Reintentar</button>
               </div>
             )}
-            {quote && "none" in quote && <p className="text-sm">Todo tu pedido viene de AliExpress: no hay paquete desde nuestro almacén.</p>}
+            {quote && "none" in quote && <p className="text-sm">Todo tu pedido es de piezas importadas: no hay paquete desde nuestro almacén.</p>}
             {quote && "rates" in quote && (
               <div className="space-y-2">
                 {quote.rates.map((r) => (

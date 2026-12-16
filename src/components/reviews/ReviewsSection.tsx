@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, PenLine, Video } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { listReviews, reviewableItems, reviewSummary } from "@/modules/reviews/repository";
-import { posterFor, SOURCE_LABEL } from "@/modules/reviews/rules";
+import { posterFor, PUBLIC_SOURCE_LABEL, publicAuthor } from "@/modules/reviews/rules";
 import { Stars } from "./Stars";
 
 const date = (d: Date) => d.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
@@ -60,11 +60,11 @@ export async function ReviewsSection({ productId, slug, page, videoOnly, thanks 
                 <li key={r.id} className="py-4 first:pt-0">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <Stars value={r.rating} label={`${r.rating} de 5 estrellas`} />
-                    <span className="text-sm font-semibold">{r.authorName}</span>
+                    <span className="text-sm font-semibold">{publicAuthor(r.authorName)}</span>
                     <span className="text-xs text-muted">{date(r.reviewedAt)}</span>
                     <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${r.source === "STORE" ? "bg-brand-50 text-brand-700" : "bg-surface text-muted"}`}>
                       {r.source === "STORE" && <BadgeCheck className="size-3.5" />}
-                      {SOURCE_LABEL[r.source]}
+                      {PUBLIC_SOURCE_LABEL[r.source]}
                     </span>
                   </div>
                   {r.body && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink/90">{r.body}</p>}
