@@ -8,7 +8,7 @@ import { audit, requireAdmin, requireStaff } from "@/lib/auth";
 import type { FormState } from "@/components/forms";
 import { disconnect } from "./client";
 import { parseProductId } from "./api";
-import { importProduct, previewProduct, repricePlan, syncAliExpress, type Preview } from "./importer";
+import { importProduct, previewProduct, refetchMissingImages, repricePlan, syncAliExpress, type Preview } from "./importer";
 import { linkManualOrder, placeSupplierOrder, refreshSupplierOrder } from "./fulfill";
 import { finishAeAuth, startAeAuth } from "./oauth";
 
@@ -101,6 +101,23 @@ export async function syncAeAction(_: FormState): Promise<FormState> {
     revalidatePath("/admin/aliexpress");
     revalidatePath("/", "layout");
     return { ok: `Revisados ${r.checked} de ${r.total} productos · ${r.changes.length} cambio(s).` };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+export async function refetchAeImagesAction(_: FormState): Promise<FormState> {
+  const me = await requireAdmin();
+  try {
+    const r = await refetchMissingImages();
+    await audit(me.id, "aliexpress.images", "Product", undefined, undefined, { fixed: r.fixed, failed: r.failed.length });
+    revalidatePath("/admin/aliexpress");
+    revalidatePath("/admin/productos");
+    revalidatePath("/", "layout");
+    const parts = [`Fotos recuperadas en ${r.fixed} producto(s).`];
+    if (r.failed.length) parts.push(`No se pudo con: ${r.failed.slice(0, 5).join(", ")}${r.failed.length > 5 ? "…" : ""}.`);
+    if (r.pending) parts.push(`Quedan ${r.pending} sin foto: vuelve a presionar el botón.`);
+    return r.fixed || !r.failed.length ? { ok: parts.join(" ") } : { error: parts.join(" ") };
   } catch (e) {
     return { error: (e as Error).message };
   }

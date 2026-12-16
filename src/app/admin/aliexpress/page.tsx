@@ -7,8 +7,8 @@ import { getAliExpressSettings } from "@/lib/settings";
 import { ActionForm, Submit } from "@/components/forms";
 import { inputCls } from "@/components/input-class";
 import { aeConfig, getAccount } from "@/modules/aliexpress/client";
-import { applyAeRepriceAction, connectAeAction, disconnectAeAction, pasteAeCallbackAction, saveAeSettingsAction, syncAeAction } from "@/modules/aliexpress/actions";
-import { repricePlan } from "@/modules/aliexpress/importer";
+import { applyAeRepriceAction, connectAeAction, refetchAeImagesAction, disconnectAeAction, pasteAeCallbackAction, saveAeSettingsAction, syncAeAction } from "@/modules/aliexpress/actions";
+import { aeProductsWithoutImages, repricePlan } from "@/modules/aliexpress/importer";
 import { Card, PageTitle, Pill } from "../ui";
 import { AeImporter } from "./AeImporter";
 
@@ -33,7 +33,7 @@ export default async function AliExpressPage({ searchParams }: { searchParams: P
   ]);
   const connected = account?.status === "CONNECTED";
   const missing = ["ALIEXPRESS_APP_KEY", "ALIEXPRESS_APP_SECRET", "ALIEXPRESS_REDIRECT_URI"].filter((k) => !process.env[k]);
-  const reprice = await repricePlan();
+  const [reprice, noImages] = await Promise.all([repricePlan(), aeProductsWithoutImages()]);
   const changes = ((lastSync?.stats as { cambios?: unknown } | null)?.cambios ?? []) as { product: string; sku: string; change: string }[];
   const step = (done: boolean, n: number, text: React.ReactNode) => (
     <li className="flex gap-3">
@@ -113,6 +113,21 @@ export default async function AliExpressPage({ searchParams }: { searchParams: P
       {connected && (
         <Card title="Importar producto por enlace" className="mb-6">
           <AeImporter categories={categories} marginSet={settings.marginPercent != null} />
+        </Card>
+      )}
+
+      {connected && noImages.length > 0 && (
+        <Card title={`Productos sin fotos (${noImages.length})`} className="mb-6">
+          <p className="mb-3 text-sm text-muted">
+            Estos productos se importaron sin fotos. Se vuelven a pedir a AliExpress y se enlazan directo desde sus servidores
+            (si AliExpress cambia o borra una foto, tendrás que volver a traerla o subirla a mano).
+          </p>
+          <ul className="mb-3 max-h-40 overflow-y-auto text-sm">
+            {noImages.slice(0, 50).map((p) => <li key={p.id}><Link href={`/admin/productos/${p.id}`} className="hover:underline">{p.title}</Link></li>)}
+          </ul>
+          <ActionForm action={refetchAeImagesAction} className="flex items-center gap-2">
+            <Submit className="!py-1.5 text-sm">Traer fotos de AliExpress</Submit>
+          </ActionForm>
         </Card>
       )}
 
