@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { audit, requireStaff } from "@/lib/auth";
 import type { FormState } from "@/components/forms";
-import { meliConfig, getAccount, meliGet } from "@/modules/mercadolibre/client";
+import { meliConfig, getAccount, meliItemsBulk } from "@/modules/mercadolibre/client";
 import { estimateDims, parseMeliDims } from "./dims";
 
 const PATH = "/admin/productos/medidas";
@@ -44,22 +44,18 @@ export async function importMeliDimsAction(_: FormState, _fd: FormData): Promise
   });
   const ids = [...new Set(listings.map((l) => l.externalId))];
   let done = 0;
-  for (let i = 0; i < ids.length; i += 20) {
-    const chunk = ids.slice(i, i + 20);
-    const res = await meliGet<{ code: number; body: { id: string; attributes?: { id: string; value_name?: string | null; value_struct?: { number?: number; unit?: string } | null }[] } }[]>(
-      `/items?ids=${chunk.join(",")}&attributes=id,attributes`,
-    );
-    for (const r of res) {
-      if (r.code !== 200) continue;
-      const dims = parseMeliDims(r.body.attributes ?? []);
-      if (!dims) continue;
-      for (const l of listings.filter((x) => x.externalId === r.body.id)) {
-        await db.variant.update({
-          where: { id: l.variantId },
-          data: { weightG: dims.weightG, ...(dims.lengthCm && dims.widthCm && dims.heightCm ? { lengthCm: dims.lengthCm, widthCm: dims.widthCm, heightCm: dims.heightCm } : {}), dimsSource: "MERCADOLIBRE" },
-        });
-        done++;
-      }
+  const items = await meliItemsBulk<{ id: string; attributes?: { id: string; value_name?: string | null; value_struct?: { number?: number; unit?: string } | null }[] }>(ids, {
+    attributes: ["id", "attributes"],
+  });
+  for (const item of items) {
+    const dims = parseMeliDims(item.attributes ?? []);
+    if (!dims) continue;
+    for (const l of listings.filter((x) => x.externalId === item.id)) {
+      await db.variant.update({
+        where: { id: l.variantId },
+        data: { weightG: dims.weightG, ...(dims.lengthCm && dims.widthCm && dims.heightCm ? { lengthCm: dims.lengthCm, widthCm: dims.widthCm, heightCm: dims.heightCm } : {}), dimsSource: "MERCADOLIBRE" },
+      });
+      done++;
     }
   }
   await audit(me.id, "dims.meli", "Variant", "bulk", undefined, { done, listings: ids.length });

@@ -144,6 +144,25 @@ export async function accessToken(): Promise<string> {
   return refreshing;
 }
 
+/**
+ * Consulta de hasta 20 publicaciones a la vez con /items/bulk (reemplazo oficial de /items?ids=,
+ * retirado el 25/10/2026). En bulk el campo `code` se llama `status_code`, `id` viene en la raíz
+ * y los campos a elegir llevan el prefijo `body.`. Devuelve solo las publicaciones que respondieron 200.
+ */
+export async function meliItemsBulk<T extends { id: string }>(ids: string[], opts: { attributes?: string[]; includeAllAttributes?: boolean } = {}): Promise<T[]> {
+  const out: T[] = [];
+  for (let i = 0; i < ids.length; i += 20) {
+    const q = new URLSearchParams({ ids: ids.slice(i, i + 20).join(",") });
+    if (opts.attributes?.length) q.set("attributes", opts.attributes.map((a) => `body.${a}`).join(","));
+    if (opts.includeAllAttributes) q.set("include_attributes", "all");
+    const res = await meliGet<{ id?: string; status_code?: number; code?: number; body?: T }[]>(`/items/bulk?${q.toString().replace(/%2C/g, ",")}`);
+    for (const r of res) {
+      if ((r.status_code ?? r.code) === 200 && r.body?.id) out.push(r.body);
+    }
+  }
+  return out;
+}
+
 /** GET autenticado con reintento simple ante 429 */
 export async function meliGet<T>(path: string, attempt = 0): Promise<T> {
   const res = await fetch(`${API}${path}`, { headers: { Authorization: `Bearer ${await accessToken()}` }, cache: "no-store" });

@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { downloadImages, guessCategory, slugify } from "@/modules/catalog/import-utils";
 import type { Prisma } from "@/generated/prisma/client";
-import { meliGet } from "./client";
+import { meliGet, meliItemsBulk } from "./client";
 
 /**
  * Importación de CONTENIDO desde Mercado Libre (decisión del 9-dic-2026):
@@ -60,10 +60,8 @@ export async function fetchListings(): Promise<{ total: number; nuevas: number }
 
   const before = await db.meliItem.count();
   for (let i = 0; i < ids.length; i += 20) {
-    const chunk = ids.slice(i, i + 20);
-    const res = await meliGet<{ code: number; body: MeliItemData }[]>(`/items?ids=${chunk.join(",")}&include_attributes=all`);
-    for (const { code, body: it } of res) {
-      if (code !== 200 || !it?.id) continue;
+    const items = await meliItemsBulk<MeliItemData>(ids.slice(i, i + 20), { includeAllAttributes: true });
+    for (const it of items) {
       const row = {
         title: it.title,
         sku: skuOf(it) ?? it.variations?.map(skuOf).find(Boolean) ?? null,
