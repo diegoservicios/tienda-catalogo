@@ -57,6 +57,7 @@ export async function Footer() {
             {POLICY_PAGES.map((p) => (
               <li key={p.slug}><Link className="inline-block py-1.5 hover:translate-x-0.5 hover:text-white sm:py-0.5" href={`/politicas/${p.slug}`}>{p.title}</Link></li>
             ))}
+            <li><Link className="inline-block py-1.5 hover:translate-x-0.5 hover:text-white sm:py-0.5" href="/catalogo">Catálogo de refacciones</Link></li>
             <li><Link className="inline-block py-1.5 hover:translate-x-0.5 hover:text-white sm:py-0.5" href="/guias">Guías de reparación</Link></li>
             <li><Link className="inline-block py-1.5 hover:translate-x-0.5 hover:text-white sm:py-0.5" href="/contacto">Contacto</Link></li>
           </ul>
