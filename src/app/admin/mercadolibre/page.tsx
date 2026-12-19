@@ -8,8 +8,10 @@ import { getAccount, meliConfig, meliGet } from "@/modules/mercadolibre/client";
 import { connectMeliAction, disconnectMeliAction, fetchListingsAction, pasteCallbackAction } from "@/modules/mercadolibre/actions";
 import { Card, PageTitle } from "../ui";
 import { ImportPanel, type Row } from "./ImportPanel";
+import { StockSyncPanel } from "./StockSyncPanel";
 
 export const metadata = { title: "Mercado Libre" };
+export const maxDuration = 300; // leer todas las publicaciones puede tardar
 
 export default async function MercadoLibrePage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireAdmin();
@@ -125,6 +127,7 @@ export default async function MercadoLibrePage({ searchParams }: { searchParams:
         </ol>
       </Card>
 
+      {nickname && <StockSyncPanel />}
       {rows.length > 0 && <ImportPanel rows={rows} connected={!!nickname} />}
       {!cfg && (
         <p className="mt-4 text-xs text-muted">

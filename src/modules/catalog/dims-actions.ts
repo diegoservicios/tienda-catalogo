@@ -44,11 +44,13 @@ export async function importMeliDimsAction(_: FormState, _fd: FormData): Promise
   });
   const ids = [...new Set(listings.map((l) => l.externalId))];
   let done = 0;
-  const items = await meliItemsBulk<{ id: string; attributes?: { id: string; value_name?: string | null; value_struct?: { number?: number; unit?: string } | null }[] }>(ids, {
-    attributes: ["id", "attributes"],
+  // include_attributes=all: sin esto Mercado Libre oculta SELLER_PACKAGE_* (peso y medidas del paquete)
+  const items = await meliItemsBulk<{ id: string; shipping?: { dimensions?: string | null }; attributes?: { id: string; value_name?: string | null; value_struct?: { number?: number; unit?: string } | null }[] }>(ids, {
+    attributes: ["id", "attributes", "shipping"],
+    includeAllAttributes: true,
   });
   for (const item of items) {
-    const dims = parseMeliDims(item.attributes ?? []);
+    const dims = parseMeliDims(item.attributes ?? [], item.shipping?.dimensions);
     if (!dims) continue;
     for (const l of listings.filter((x) => x.externalId === item.id)) {
       await db.variant.update({

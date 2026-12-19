@@ -58,6 +58,7 @@ const loadAll = cache(async (): Promise<Product[]> => {
         description: r.description ?? undefined,
         category: (r.category?.slug ?? "insumos") as CategoryKey,
         brand: r.brand?.name,
+        brands: r.brandNames.length ? r.brandNames : r.brand ? [r.brand.name] : [],
         partNumbers: r.partNumbers,
         compatibleModels: r.compatible.map((c) => (c.brand ? `${c.brand} ${c.model}` : c.model)),
         price: def.price,
@@ -78,7 +79,7 @@ function score(p: Product, q: string): number {
   return searchScore(
     {
       title: p.title,
-      brand: p.brand,
+      brand: (p.brands ?? []).join(" "),
       description: p.description,
       category: p.category,
       skus: p.variants.map((v) => v.sku),
@@ -92,7 +93,7 @@ function score(p: Product, q: string): number {
 export async function listProducts(f: ProductFilters = {}): Promise<Product[]> {
   let items = [...(await loadAll())];
   if (f.category) items = items.filter((p) => p.category === f.category);
-  if (f.brands?.length) items = items.filter((p) => p.brand && f.brands!.includes(p.brand));
+  if (f.brands?.length) items = items.filter((p) => (p.brands ?? []).some((b) => f.brands!.includes(b)));
   if (f.min != null) items = items.filter((p) => p.price >= f.min!);
   if (f.max != null) items = items.filter((p) => p.price <= f.max!);
   if (f.inStock) items = items.filter((p) => p.stock > 0);
@@ -155,8 +156,7 @@ export async function listBrands(category?: string): Promise<string[]> {
   const set = new Set(
     (await loadAll())
       .filter((p) => !category || p.category === category)
-      .map((p) => p.brand)
-      .filter((b): b is string => !!b),
+      .flatMap((p) => p.brands ?? []),
   );
   return [...set].sort((a, b) => a.localeCompare(b, "es"));
 }

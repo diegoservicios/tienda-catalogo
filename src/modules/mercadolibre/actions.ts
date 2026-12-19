@@ -9,6 +9,7 @@ import type { FormState } from "@/components/forms";
 import { disconnect } from "./client";
 import { startAuth, finishAuth } from "./oauth";
 import { fetchListings, importItem, type ImportResult } from "./importer";
+import { applyStockPlan, buildStockPlan, summarize, type SyncSummary } from "./stock-sync";
 
 export async function connectMeliAction() {
   await requireAdmin();
@@ -75,4 +76,37 @@ export async function finishImportAction() {
   await requireAdmin();
   revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
+}
+
+// ───────────── Alinear estado y existencia con Mercado Libre ─────────────
+
+/** Vista previa: lee ML y dice qué cambiaría, sin tocar productos */
+export async function previewStockSyncAction(): Promise<{ summary?: SyncSummary; error?: string }> {
+  await requireAdmin();
+  try {
+    const { plans, items } = await buildStockPlan();
+    return { summary: summarize(plans, items) };
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+}
+
+/** Aplica: activa solo lo que está activo y con existencia en ML; Full = 5 piezas; lo demás activo se pausa */
+export async function applyStockSyncAction(): Promise<{ summary?: SyncSummary; error?: string }> {
+  const me = await requireAdmin();
+  const job = await db.syncJob.create({ data: { provider: "mercadolibre", type: "stock_status_sync", status: "RUNNING" } });
+  try {
+    const { plans, items } = await buildStockPlan();
+    const summary = summarize(plans, items);
+    await applyStockPlan(plans, me.id, job.id);
+    const stats = { ...summary, cambios: summary.cambios.length };
+    await db.syncJob.update({ where: { id: job.id }, data: { status: "DONE", stats, finishedAt: new Date() } });
+    await audit(me.id, "meli.stock_status_sync", "SyncJob", job.id, undefined, stats);
+    revalidatePath("/", "layout");
+    revalidatePath("/admin", "layout");
+    return { summary };
+  } catch (e) {
+    await db.syncJob.update({ where: { id: job.id }, data: { status: "ERROR", error: (e as Error).message, finishedAt: new Date() } });
+    return { error: (e as Error).message };
+  }
 }

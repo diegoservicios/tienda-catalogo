@@ -73,7 +73,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
         <ProductGallery product={product} />
 
         <div>
-          <p className="text-sm font-medium uppercase tracking-wide text-muted">{product.brand ?? "Refacción"}</p>
+          <p className="text-sm font-medium uppercase tracking-wide text-muted">{product.brands?.join(" · ") || product.brand || "Refacción"}</p>
           <h1 className="mt-1 animate-fade-up font-display text-4xl font-bold leading-tight text-navy-900">{product.title}</h1>
           {product.ratingCount > 0 && product.ratingAvg != null && (
             <a href="#resenas" className="mt-2 inline-flex items-center gap-2 text-sm hover:underline">
