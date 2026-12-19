@@ -14,6 +14,7 @@ interface ProductFormValues {
   origin?: string;
   status?: string;
   featured?: boolean;
+  inCatalog?: boolean;
   sku?: string;
   price?: number;
   compareAtPrice?: number | null;
@@ -100,6 +101,9 @@ export function ProductForm({ v, categories }: { v: ProductFormValues; categorie
           </label>
           <label className="flex items-center gap-2 text-sm font-medium">
             <input type="checkbox" name="featured" defaultChecked={v.featured} className="accent-brand-500" /> Producto destacado
+          </label>
+          <label className="flex items-center gap-2 text-sm font-medium">
+            <input type="checkbox" name="inCatalog" defaultChecked={v.inCatalog ?? true} className="accent-brand-500" /> Mostrar en el catálogo (libro y PDF)
           </label>
         </section>
         <Submit className="w-full">{v.id ? "Guardar cambios" : "Crear producto"}</Submit>

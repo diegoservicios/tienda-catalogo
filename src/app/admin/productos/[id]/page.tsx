@@ -76,6 +76,7 @@ export default async function EditarProducto({ params, searchParams }: { params:
           origin: p.origin,
           status: p.status,
           featured: p.featured,
+          inCatalog: p.inCatalog,
           sku: v?.sku,
           price: v ? Number(v.price) : undefined,
           compareAtPrice: v?.compareAtPrice ? Number(v.compareAtPrice) : null,
