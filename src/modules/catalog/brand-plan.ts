@@ -22,7 +22,7 @@ export async function planBrands(): Promise<{ total: number; changes: BrandChang
   const changes: BrandChange[] = [];
   for (const r of rows) {
     const before = r.brandNames.length ? r.brandNames : r.brand ? [r.brand.name] : [];
-    const after = classifyBrands(r.title, r.brand?.name);
+    const after = classifyBrands(r.title, before.join(" "));
     if (!same(before, after) || (r.brand?.name ?? null) !== (after[0] ?? null)) changes.push({ id: r.id, title: r.title, status: r.status, before, after });
   }
   return { total: rows.length, changes };
