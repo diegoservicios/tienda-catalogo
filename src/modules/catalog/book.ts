@@ -28,7 +28,8 @@ export type BookPage =
 
 export const OTHER_BRANDS = "Otras marcas";
 const OTHER_CHAPTER = { slug: "otras", name: "Otras refacciones", description: "Más piezas y refacciones que manejamos." };
-const GENERIC = new Set(["generica", "generico", "sin marca", "universal", "otra", "otros"]);
+// Incluye lo que los vendedores de Mercado Libre ponen en BRAND cuando no hay marca
+const GENERIC = new Set(["generica", "generico", "generic", "sin marca", "universal", "otra", "otros", "otra marca", "oem", "original", "compatible", "alternativo", "alternativa", "unbranded", "no brand", "s m"]);
 
 /** minúsculas, sin acentos, solo letras/números separados por un espacio */
 const key = (s: string) =>

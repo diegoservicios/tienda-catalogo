@@ -110,3 +110,13 @@ describe("prettyPhone", () => {
   it("quita la lada 52 y separa en grupos", () => expect(prettyPhone("529931234567")).toBe("993 123 4567"));
   it("deja tal cual otros formatos", () => expect(prettyPhone("+1 555 0100")).toBe("15550100"));
 });
+
+describe("marcas de relleno de Mercado Libre", () => {
+  it("OEM, Original, Compatible, Alternativo, Unbranded y No brand cuentan como sin marca", () => {
+    for (const b of ["OEM", "Original", "Compatible", "Alternativo", "Unbranded", "No brand", "Generic"]) expect(normalizeBrand(b)).toBeNull();
+  });
+  it("una marca de relleno no crea secciones por aparecer en el título", () => {
+    const [ch] = buildChapters([item({ title: "Empaque olla Magefesa, original", productBrand: "Magefesa" }), item({ productBrand: "Original" })]);
+    expect(ch.sections.map((s) => s.brand)).toEqual(["Magefesa", OTHER_BRANDS]);
+  });
+});

@@ -162,8 +162,8 @@ export async function renderCatalogPdf(pages: BookPage[], company: { whatsapp: s
 export async function regenerateCatalogPdf(): Promise<{ bytes: number; pages: number; items: number }> {
   const [items, company] = await Promise.all([loadBookItems(), getCompany()]);
   const { data, pages } = await renderCatalogPdf(paginate(buildChapters(items)), company);
-  const saved = await db.catalogPdf.create({ data: { data: new Uint8Array(data), bytes: data.length, pages, items: items.length }, select: { id: true } });
-  await db.catalogPdf.deleteMany({ where: { id: { not: saved.id } } });
+  const saved = await db.catalogPdf.create({ data: { data: new Uint8Array(data), bytes: data.length, pages, items: items.length }, select: { id: true, createdAt: true } });
+  await db.catalogPdf.deleteMany({ where: { createdAt: { lt: saved.createdAt } } });
   return { bytes: data.length, pages, items: items.length };
 }
 
