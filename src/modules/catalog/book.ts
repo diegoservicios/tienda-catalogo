@@ -118,3 +118,9 @@ export function compatLabel(models: string[], max = 4): string {
   const rest = models.length - max;
   return models.slice(0, max).join(", ") + (rest > 0 ? ` +${rest} más` : "");
 }
+
+/** "529931234567" → "993 123 4567" (para mostrar el WhatsApp en el libro y el PDF) */
+export function prettyPhone(n: string): string {
+  const d = n.replace(/\D/g, "").replace(/^52(?=\d{10}$)/, "");
+  return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : d;
+}

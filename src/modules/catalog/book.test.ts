@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildChapters, compatLabel, normalizeBrand, OTHER_BRANDS, paginate, type BookItem } from "./book";
+import { buildChapters, compatLabel, normalizeBrand, OTHER_BRANDS, paginate, prettyPhone, type BookItem } from "./book";
 
 let n = 0;
 const item = (over: Partial<BookItem> = {}): BookItem => ({
@@ -104,4 +104,9 @@ describe("paginate", () => {
 describe("compatLabel", () => {
   it("muestra hasta 4 modelos y cuenta el resto", () => expect(compatLabel(["a", "b", "c", "d", "e", "f"])).toBe("a, b, c, d +2 más"));
   it("vacío sin modelos", () => expect(compatLabel([])).toBe(""));
+});
+
+describe("prettyPhone", () => {
+  it("quita la lada 52 y separa en grupos", () => expect(prettyPhone("529931234567")).toBe("993 123 4567"));
+  it("deja tal cual otros formatos", () => expect(prettyPhone("+1 555 0100")).toBe("15550100"));
 });

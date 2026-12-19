@@ -3,14 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Download, List } from "lucide-react";
 import { whatsappUrl } from "@/modules/quotes/message";
-import type { BookEntry, BookPage } from "@/modules/catalog/book";
+import { prettyPhone, type BookEntry, type BookPage } from "@/modules/catalog/book";
 import { BookPageView, type BookContext } from "./BookPageView";
-
-/** "529931234567" → "993 123 4567" */
-const prettyPhone = (n: string) => {
-  const d = n.replace(/\D/g, "").replace(/^52(?=\d{10}$)/, "");
-  return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : d;
-};
 
 /** Vistas: en celular una página; en computadora la portada sola y luego de dos en dos */
 function buildViews(count: number, double: boolean): number[][] {
