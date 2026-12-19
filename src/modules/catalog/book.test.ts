@@ -120,3 +120,14 @@ describe("marcas de relleno de Mercado Libre", () => {
     expect(ch.sections.map((s) => s.brand)).toEqual(["Magefesa", OTHER_BRANDS]);
   });
 });
+
+describe("marcas guardadas del producto (brandNames)", () => {
+  it("usa las marcas ya clasificadas del producto antes que adivinar por el título", () => {
+    const [ch] = buildChapters([item({ title: "Perilla estufa Mabe", brandNames: ["Supra", "Avera"], productBrand: "Mabe" })]);
+    expect(ch.sections.map((s) => s.brand)).toEqual(["Avera", "Supra"]);
+  });
+  it("sin marcas guardadas sigue detectando por el título", () => {
+    const [ch] = buildChapters([item({ title: "Perilla estufa Mabe", brandNames: [] })]);
+    expect(ch.sections.map((s) => s.brand)).toEqual(["Mabe"]);
+  });
+});

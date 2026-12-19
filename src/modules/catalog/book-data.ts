@@ -12,6 +12,7 @@ export type CatalogRow = {
   partNumbers: string[];
   category: { slug: string; parent: { slug: string } | null } | null;
   brand: { name: string } | null;
+  brandNames?: string[];
   images: { url: string }[];
   compatible: { brand: string | null; model: string }[];
 };
@@ -27,6 +28,7 @@ export function toBookItem(row: CatalogRow): BookItem | null {
     partNumbers: row.partNumbers,
     categorySlug: row.category ? (row.category.parent?.slug ?? row.category.slug) : null,
     productBrand: row.brand?.name ?? null,
+    brandNames: row.brandNames ?? [],
     compatible: row.compatible.map((c) => ({ brand: c.brand, model: c.model })),
   };
 }
@@ -42,6 +44,7 @@ export async function loadBookItems(): Promise<BookItem[]> {
       partNumbers: true,
       category: { select: { slug: true, parent: { select: { slug: true } } } },
       brand: { select: { name: true } },
+      brandNames: true,
       images: { select: { url: true }, orderBy: { sortOrder: "asc" }, take: 1 },
       compatible: { select: { brand: true, model: true } },
     },

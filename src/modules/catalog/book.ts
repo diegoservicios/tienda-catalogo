@@ -14,6 +14,8 @@ export type BookItem = {
   partNumbers: string[];
   categorySlug: string | null;
   productBrand: string | null;
+  /** Marcas ya clasificadas del producto (Product.brandNames, las mismas que usa el filtro de la tienda) */
+  brandNames?: string[];
   compatible: { brand: string | null; model: string }[];
 };
 export type BookEntry = { id: string; slug: string; title: string; image: string; partNumbers: string[]; models: string[] };
@@ -61,6 +63,11 @@ function brandsOf(it: BookItem, dictionary: Map<string, string>): Map<string, st
   }
   if (out.size) return out;
   const loose = it.compatible.map((c) => c.model);
+  for (const b of it.brandNames ?? []) {
+    const name = normalizeBrand(b);
+    if (name) out.set(name, loose);
+  }
+  if (out.size) return out;
   const text = ` ${key(it.title)} `;
   for (const [k, name] of dictionary) if (text.includes(` ${k} `)) out.set(name, loose);
   const own = normalizeBrand(it.productBrand);

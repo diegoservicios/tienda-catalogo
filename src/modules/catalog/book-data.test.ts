@@ -35,3 +35,7 @@ describe("toBookItem", () => {
   it("copia marca, foto principal, números de parte y compatibles", () =>
     expect(toBookItem(row())).toMatchObject({ productBrand: "Mabe", image: "https://x/1.jpg", partNumbers: ["W10"], compatible: [{ brand: null, model: "RM1" }] }));
 });
+
+describe("toBookItem brandNames", () => {
+  it("pasa las marcas guardadas del producto", () => expect(toBookItem(row({ brandNames: ["Supra", "Avera"] }))?.brandNames).toEqual(["Supra", "Avera"]));
+});
