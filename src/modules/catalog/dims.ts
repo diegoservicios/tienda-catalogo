@@ -93,7 +93,17 @@ function toUnit(a: MeliAttr | undefined, kind: "g" | "cm"): number | null {
 }
 
 /** Peso y medidas del paquete según los atributos de la publicación (SELLER_PACKAGE_* o PACKAGE_*). */
-export function parseMeliDims(attrs: MeliAttr[]): Dims | null {
+export function parseMeliDims(attrs: MeliAttr[], shippingDims?: string | null): Dims | null {
+  const fromAttrs = parseMeliAttrs(attrs);
+  if (fromAttrs) return fromAttrs;
+  // Respaldo: shipping.dimensions de la publicación, formato "LxWxH,gramos" (cm y g)
+  const m = shippingDims?.match(/^\s*([\d.]+)x([\d.]+)x([\d.]+),(\d+)\s*$/);
+  if (!m) return null;
+  const [l, w, h, g] = m.slice(1).map(Number);
+  return g > 0 ? { weightG: g, lengthCm: l, widthCm: w, heightCm: h } : null;
+}
+
+function parseMeliAttrs(attrs: MeliAttr[]): Dims | null {
   const get = (k: string) => attrs.find((a) => a.id === `SELLER_PACKAGE_${k}`) ?? attrs.find((a) => a.id === `PACKAGE_${k}`);
   const weightG = toUnit(get("WEIGHT"), "g");
   if (!weightG) return null;
