@@ -28,7 +28,7 @@ npm run dev            # http://localhost:3000
    - **Nombre:** p. ej. "Tienda Servicios Especializados" · **Nombre corto** y **descripción**: lo que quieras.
    - **URI de redirect:** mientras no haya dominio, `https://www.mercadolibre.com.mx/` (forma que usa el ejemplo oficial de ML; con PKCE el código no sirve sin la clave que guarda la tienda). Ya publicada: `https://TU-DOMINIO/api/mercadolibre/callback`.
    - **PKCE:** actívalo.
-   - **Permisos / scopes:** solo **lectura** (Usuarios y Publicaciones/Items). No hace falta escritura.
+   - **Permisos / scopes:** solo **lectura** (Usuarios y Publicaciones/Items). No hace falta escritura. Activa también **offline_access** (acceso sin conexión): sin él Mercado Libre no entrega `refresh_token` y la conexión se cae a las 6 horas.
    - **Notificaciones:** déjalas vacías (no sincronizamos).
 3. Al guardar verás **App ID** y **Client Secret**. Pégalos en `.env.local`:
    ```

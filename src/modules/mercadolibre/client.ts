@@ -46,7 +46,8 @@ export function newAuthRequest() {
 
 interface TokenResponse {
   access_token: string;
-  refresh_token: string;
+  /** Solo llega si la app de ML tiene el permiso offline_access */
+  refresh_token?: string;
   expires_in: number;
   user_id: number;
   error?: string;
@@ -71,7 +72,7 @@ async function tokenRequest(body: Record<string, string>): Promise<TokenResponse
 async function saveTokens(t: TokenResponse) {
   const data = {
     accessTokenEnc: encrypt(t.access_token),
-    refreshTokenEnc: encrypt(t.refresh_token),
+    refreshTokenEnc: t.refresh_token ? encrypt(t.refresh_token) : null,
     expiresAt: new Date(Date.now() + (t.expires_in - 300) * 1000),
     status: "CONNECTED",
   };
@@ -112,8 +113,15 @@ let refreshing: Promise<string> | null = null;
 /** Token vigente; renueva si está por vencer (evitando renovar dos veces a la vez) */
 export async function accessToken(): Promise<string> {
   const acc = await getAccount();
-  if (!acc?.accessTokenEnc || !acc.refreshTokenEnc) throw new Error("Mercado Libre no está conectado");
+  if (!acc?.accessTokenEnc) throw new Error("Mercado Libre no está conectado");
   if (acc.expiresAt && acc.expiresAt > new Date()) return decrypt(acc.accessTokenEnc);
+  if (!acc.refreshTokenEnc) {
+    // Sin offline_access ML no entrega refresh_token: el acceso dura 6 h y hay que volver a conectar
+    await db.integrationAccount.update({ where: { id: acc.id }, data: { status: "EXPIRED" } });
+    throw new Error(
+      "La autorización de Mercado Libre venció (dura 6 horas). Vuelve a conectar. Para que se renueve sola, activa el permiso offline_access en tu aplicación de Mercado Libre.",
+    );
+  }
   refreshing ??= (async () => {
     const cfg = meliConfig();
     if (!cfg) throw new Error("Faltan credenciales de Mercado Libre");
