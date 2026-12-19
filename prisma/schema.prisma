@@ -131,6 +131,7 @@ model Product {
   brandNames   String[]           @default([])
   partNumbers  String[]
   featured     Boolean            @default(false)
+  inCatalog    Boolean            @default(true) // sale en el catálogo tipo libro (/catalogo y PDF)
   seoTitle     String?
   seoDesc      String?
   images       ProductImage[]
@@ -829,4 +830,14 @@ model Campaign {
   sentAt     DateTime?
   createdAt  DateTime  @default(now())
   createdBy  String?
+}
+
+/// PDF del catálogo tipo libro, prearmado (cron diario o botón del panel); se sirve en /catalogo/pdf
+model CatalogPdf {
+  id        String   @id @default(cuid())
+  data      Bytes
+  bytes     Int
+  pages     Int
+  items     Int
+  createdAt DateTime @default(now())
 }

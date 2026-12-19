@@ -417,3 +417,15 @@ header[data-scrolled="true"] {
   .glass, .glass-strong { background: rgb(255 255 255 / 0.95); }
   .glass-dark { background: rgb(14 34 65 / 0.85); }
 }
+
+/* Catálogo tipo libro: giro de hoja (se apaga solo con "reducir movimiento", ver arriba) */
+@keyframes page-turn-next {
+  from { transform: perspective(1600px) rotateY(-75deg); opacity: 0.4; }
+  to { transform: perspective(1600px) rotateY(0); opacity: 1; }
+}
+@keyframes page-turn-prev {
+  from { transform: perspective(1600px) rotateY(75deg); opacity: 0.4; }
+  to { transform: perspective(1600px) rotateY(0); opacity: 1; }
+}
+.book-turn-next { transform-origin: left center; animation: page-turn-next 0.55s var(--ease-out-soft) both; }
+.book-turn-prev { transform-origin: right center; animation: page-turn-prev 0.55s var(--ease-out-soft) both; }

@@ -42,6 +42,7 @@ const NAV = [
   { href: "/admin/mensajes", label: "Mensajes", icon: Mail, badge: "messages" },
   { href: "/admin/resenas", label: "Reseñas", icon: Star },
   { href: "/admin/guias", label: "Guías", icon: BookOpen },
+  { href: "/admin/catalogo", label: "Catálogo PDF", icon: BookOpen },
   { href: "/admin/mercadolibre", label: "Mercado Libre", icon: Download },
   { href: "/admin/aliexpress", label: "AliExpress", icon: Globe2 },
   { href: "/admin/integraciones", label: "Integraciones", icon: PlugZap },

@@ -50,6 +50,7 @@ export async function Header() {
                 {c.name}
               </Link>
             ))}
+            <Link href="/catalogo" className="mt-1 flex min-h-11 items-center border-t border-line px-3 py-2.5 font-medium text-navy-900">Catálogo de refacciones</Link>
             <Link href="/contacto" className="mt-1 flex min-h-11 items-center border-t border-line px-3 py-2.5 font-medium text-sky-brand">Contacto</Link>
           </nav>
         </details>
@@ -94,6 +95,11 @@ export async function Header() {
               </Link>
             </li>
           ))}
+          <li>
+            <Link href="/catalogo" className="nav-underline flex items-center whitespace-nowrap px-2 py-2.5 text-sm font-semibold text-sky-brand hover:text-brand-700">
+              Catálogo
+            </Link>
+          </li>
         </ul>
       </nav>
     </header>

@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: p.stock > 0 ? 0.7 : 0.4,
       ...(p.images.length ? { images: p.images.slice(0, 5).map((i) => (/^https?:/.test(i) ? i : `${base}${i}`)) } : {}),
     })),
+    { url: `${base}/catalogo`, changeFrequency: "daily", priority: 0.7 },
     { url: `${base}/guias`, changeFrequency: "weekly", priority: 0.6 },
     ...guides.map((g) => ({ url: `${base}/guias/${g.slug}`, lastModified: g.updatedAt, changeFrequency: "monthly" as const, priority: 0.6 })),
     { url: `${base}/contacto`, changeFrequency: "monthly", priority: 0.5 },
