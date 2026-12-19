@@ -55,4 +55,8 @@ describe("parseMeliDims", () => {
   it("sin peso devuelve null", () => {
     expect(parseMeliDims([{ id: "BRAND", value_name: "LG" }])).toBeNull();
   });
+  it("usa shipping.dimensions (LxWxH,gramos) si no hay atributos de paquete", () => {
+    expect(parseMeliDims([], "20x15x5,350")).toEqual({ weightG: 350, lengthCm: 20, widthCm: 15, heightCm: 5 });
+    expect(parseMeliDims([], "basura")).toBeNull();
+  });
 });
