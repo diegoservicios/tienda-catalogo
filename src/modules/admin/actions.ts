@@ -1,5 +1,6 @@
 "use server";
 
+import { detectBrands } from "@/modules/catalog/brand-detect";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -74,6 +75,8 @@ export async function saveProductAction(_: FormState, fd: FormData): Promise<For
     partNumbers: lines(d.partNumbers),
     categoryId: category?.id ?? null,
     brandId: brand?.id ?? null,
+    // La marca que escribes queda como principal; se suman las demás que nombre el título
+    brandNames: brand ? [brand.name, ...detectBrands(d.title).filter((b) => b !== brand.name)] : detectBrands(d.title),
   };
   const variantData = {
     sku: d.sku,

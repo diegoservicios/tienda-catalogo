@@ -41,6 +41,8 @@ export interface Product {
   description?: string;
   category: CategoryKey;
   brand?: string;
+  /** Todas las marcas del producto (la principal incluida); sirve para el filtro de marca */
+  brands?: string[];
   partNumbers: string[];
   compatibleModels: string[];
   price: number; // MXN, IVA incluido

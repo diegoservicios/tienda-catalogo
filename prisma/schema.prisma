@@ -127,6 +127,8 @@ model Product {
   category     Category?          @relation(fields: [categoryId], references: [id])
   brandId      String?
   brand        Brand?             @relation(fields: [brandId], references: [id])
+  /// Todas las marcas a las que sirve (por título); brand es la principal
+  brandNames   String[]           @default([])
   partNumbers  String[]
   featured     Boolean            @default(false)
   seoTitle     String?
