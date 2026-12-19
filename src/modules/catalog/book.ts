@@ -78,7 +78,7 @@ export function buildChapters(items: BookItem[]): BookChapter[] {
     const b = normalizeBrand(it.productBrand);
     if (b) dictionary.set(key(b), b);
   }
-  const known = new Set(CATEGORIES.map((c) => c.slug));
+  const known = new Set<string>(CATEGORIES.map((c) => c.slug));
   const groups = new Map<string, Map<string, BookEntry[]>>();
   for (const it of items) {
     const chapter = it.categorySlug && known.has(it.categorySlug) ? it.categorySlug : OTHER_CHAPTER.slug;
