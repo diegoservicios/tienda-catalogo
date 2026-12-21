@@ -2,10 +2,12 @@ import { db } from "@/lib/db";
 import { setMessageStatusAction } from "@/modules/admin/actions";
 import { customerWhatsapp } from "@/modules/quotes/message";
 import { PageTitle, Pill } from "../ui";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Mensajes" };
 
 export default async function MensajesPage() {
+  await requireStaff();
   const messages = await db.contactMessage.findMany({ orderBy: [{ status: "desc" }, { createdAt: "desc" }], take: 100 });
   return (
     <>

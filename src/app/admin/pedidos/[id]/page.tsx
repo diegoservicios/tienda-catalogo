@@ -17,11 +17,13 @@ import { customerMessage, firstName } from "@/modules/orders/notify";
 import { customerWhatsapp, whatsappUrl } from "@/modules/quotes/message";
 import { loadSaleRow } from "@/modules/reports/sales";
 import { ReturnsBox } from "./ReturnsBox";
+import { requireStaff } from "@/lib/auth";
 
 const PAY_TONE: Record<string, "brand" | "sky" | "alert" | "muted"> = { APPROVED: "brand", PENDING: "sky", REJECTED: "alert", CANCELLED: "muted", REFUNDED: "alert", CHARGED_BACK: "alert" };
 const btn = "rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-semibold hover:bg-surface";
 
 export default async function PedidoAdmin({ params }: { params: Promise<{ id: string }> }) {
+  await requireStaff();
   const { id } = await params;
   const o = await db.order.findUnique({
     where: { id },

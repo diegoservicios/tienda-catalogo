@@ -5,6 +5,7 @@ import { inputCls } from "@/components/input-class";
 import { couponLabel } from "@/modules/coupons/rules";
 import { createCouponAction, deleteCouponAction, toggleCouponAction } from "@/modules/coupons/actions";
 import { Card, PageTitle, Pill } from "../ui";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Cupones" };
 
@@ -12,6 +13,7 @@ const PAID = ["PAID", "PROCESSING", "PARTIALLY_SHIPPED", "SHIPPED", "DELIVERED",
 const fmtDate = (d: Date | null) => (d ? d.toLocaleDateString("es-MX", { dateStyle: "medium", timeZone: "America/Mexico_City" }) : null);
 
 export default async function CuponesPage() {
+  await requireStaff();
   const [coupons, usage] = await Promise.all([
     db.coupon.findMany({ orderBy: [{ isActive: "desc" }, { createdAt: "desc" }] }),
     db.order.groupBy({ by: ["couponId"], where: { couponId: { not: null }, status: { in: [...PAID] } }, _sum: { discount: true, total: true }, _count: true }),

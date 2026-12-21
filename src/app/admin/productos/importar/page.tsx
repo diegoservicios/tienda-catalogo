@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { CSV_COLUMNS } from "@/modules/catalog/csv";
 import { Card, PageTitle } from "../../ui";
 import { ImportForm } from "./ImportForm";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Importar productos" };
 
@@ -20,6 +21,7 @@ const HELP: Partial<Record<(typeof CSV_COLUMNS)[number], string>> = {
 };
 
 export default async function ImportarProductos() {
+  await requireStaff();
   const categories = await db.category.findMany({ orderBy: { sortOrder: "asc" }, select: { slug: true, name: true } });
   const btn = "inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold hover:bg-surface";
   return (

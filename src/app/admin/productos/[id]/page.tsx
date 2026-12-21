@@ -11,6 +11,7 @@ import { Card, PageTitle } from "../../ui";
 import { ProductForm } from "../ProductForm";
 import { ImageManager } from "./ImageManager";
 import { Variants } from "./Variants";
+import { requireStaff } from "@/lib/auth";
 
 const MOVE_LABEL: Record<string, string> = {
   SALE_WEB: "Venta web",
@@ -21,6 +22,7 @@ const MOVE_LABEL: Record<string, string> = {
 };
 
 export default async function EditarProducto({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string }> }) {
+  await requireStaff();
   const { id } = await params;
   const { ok } = await searchParams;
   const [p, categories] = await Promise.all([

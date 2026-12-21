@@ -8,6 +8,7 @@ import { cloudinaryReady } from "@/lib/storage";
 import type { ReviewSource } from "@/generated/prisma/client";
 import { Card, PageTitle, Pill } from "../ui";
 import { ImportAe } from "./ImportAe";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Reseñas" };
 
@@ -21,6 +22,7 @@ const FILTERS: { key: string; label: string; source?: ReviewSource; hidden?: boo
 ];
 
 export default async function ResenasPage({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
+  await requireStaff();
   const key = (await searchParams).f ?? "";
   const f = FILTERS.find((x) => x.key === key) ?? FILTERS[0];
   const [reviews, counts] = await Promise.all([

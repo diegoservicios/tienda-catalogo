@@ -4,12 +4,14 @@ import { db } from "@/lib/db";
 import { formatMXN } from "@/lib/format";
 import { ORIGIN_LABEL, PageTitle, Pill, STATUS_LABEL } from "../ui";
 import type { Prisma } from "@/generated/prisma/client";
+import { requireStaff } from "@/lib/auth";
 
 type SP = Promise<{ q?: string; origen?: string; estado?: string; categoria?: string }>;
 
 export const metadata = { title: "Productos" };
 
 export default async function AdminProductos({ searchParams }: { searchParams: SP }) {
+  await requireStaff();
   const sp = await searchParams;
   const where: Prisma.ProductWhereInput = {};
   if (sp.origen) where.origin = sp.origen as Prisma.ProductWhereInput["origin"];

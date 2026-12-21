@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { Card, PageTitle, Pill } from "../ui";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Inventario" };
 
 export default async function InventarioPage() {
+  await requireStaff();
   const [levels, movements] = await Promise.all([
     db.inventoryLevel.findMany({
       where: { variant: { product: { status: { in: ["ACTIVE", "DRAFT"] } } } },

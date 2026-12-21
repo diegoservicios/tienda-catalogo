@@ -10,6 +10,7 @@ import { getCompany } from "@/lib/settings";
 import { siteUrl } from "@/lib/site";
 import { customerMessage, firstName } from "@/modules/orders/notify";
 import { customerWhatsapp, whatsappUrl } from "@/modules/quotes/message";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Pedidos" };
 
@@ -24,6 +25,7 @@ const TABS: { key: string; label: string; statuses?: OrderStatus[] }[] = [
 ];
 
 export default async function PedidosPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  await requireStaff();
   const { tab = "todos" } = await searchParams;
   await releaseExpiredReservations().catch(() => 0);
   await sendPaymentReminders().catch(() => 0); // sin cron: los recordatorios salen al abrir Pedidos
