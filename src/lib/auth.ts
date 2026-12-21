@@ -76,14 +76,33 @@ export async function requireAdmin(): Promise<CurrentUser> {
 }
 
 /** true si la cuenta/IP superó los intentos fallidos permitidos */
-export async function isLockedOut(key: string): Promise<boolean> {
+export async function isLockedOut(key: string, maxFails = LOCK_MAX_FAILS): Promise<boolean> {
   const since = new Date(Date.now() - LOCK_WINDOW_MIN * 60_000);
   const fails = await db.loginAttempt.count({ where: { key, success: false, createdAt: { gte: since } } });
-  return fails >= LOCK_MAX_FAILS;
+  return fails >= maxFails;
 }
 
 export async function recordAttempt(key: string, success: boolean) {
   await db.loginAttempt.create({ data: { key, success } });
+}
+
+/** IP del visitante. En Vercel, x-real-ip / x-forwarded-for los pone la propia plataforma (no el navegador). */
+export async function clientIp(): Promise<string> {
+  const h = await headers();
+  return h.get("x-real-ip")?.trim() || h.get("x-forwarded-for")?.split(",")[0]?.trim() || "desconocida";
+}
+
+/**
+ * Límite de peticiones por IP para formularios públicos (registro, contacto, cotización, boletín).
+ * true = se pasó del límite. Cuenta y registra el intento en la misma tabla que los inicios de sesión.
+ */
+export async function overRateLimit(action: string, max: number, windowMin: number): Promise<boolean> {
+  const key = `ip:${action}:${await clientIp()}`;
+  const since = new Date(Date.now() - windowMin * 60_000);
+  const n = await db.loginAttempt.count({ where: { key, createdAt: { gte: since } } });
+  if (n >= max) return true;
+  await db.loginAttempt.create({ data: { key, success: false } });
+  return false;
 }
 
 export async function audit(userId: string | null, action: string, entity: string, entityId?: string, before?: unknown, after?: unknown) {

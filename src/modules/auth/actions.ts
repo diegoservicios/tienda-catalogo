@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
-import { audit, createSession, destroySession, isLockedOut, recordAttempt, requireUser } from "@/lib/auth";
+import { audit, clientIp, createSession, destroySession, isLockedOut, overRateLimit, recordAttempt, requireUser } from "@/lib/auth";
 
 import type { FormState } from "@/components/forms";
 
@@ -13,6 +13,9 @@ const safeNext = (v: FormDataEntryValue | null, fallback: string) => {
   const s = typeof v === "string" ? v : "";
   return s.startsWith("/") && !s.startsWith("//") ? s : fallback;
 };
+
+let _dummy: Promise<string> | null = null;
+const dummyHash = () => (_dummy ??= hashPassword("relleno-para-igualar-tiempos"));
 
 const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Correo no válido"),
@@ -24,12 +27,17 @@ export async function loginAction(_: FormState, fd: FormData): Promise<FormState
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { email, password } = parsed.data;
 
-  if (await isLockedOut(email)) {
+  // Por cuenta (5 fallos / 15 min) y por conexión (20 fallos / 15 min, contra quien prueba muchas cuentas)
+  const ipKey = `ip:login:${await clientIp()}`;
+  if ((await isLockedOut(email)) || (await isLockedOut(ipKey, 20))) {
     return { error: "Demasiados intentos. Espera 15 minutos e inténtalo de nuevo." };
   }
   const user = await db.user.findUnique({ where: { email } });
-  const ok = !!user && user.isActive && (await verifyPassword(password, user.passwordHash));
+  // Si la cuenta no existe se verifica igual contra un hash de relleno: tarda lo mismo y no delata qué correos existen
+  const valid = await verifyPassword(password, user?.passwordHash ?? (await dummyHash()));
+  const ok = !!user && user.isActive && valid;
   await recordAttempt(email, ok);
+  if (!ok) await recordAttempt(ipKey, false);
   if (!ok || !user) return { error: "Correo o contraseña incorrectos." };
 
   await createSession(user.id);
@@ -47,6 +55,7 @@ const registerSchema = z
   .refine((d) => d.password === d.confirm, { message: "Las contraseñas no coinciden", path: ["confirm"] });
 
 export async function registerAction(_: FormState, fd: FormData): Promise<FormState> {
+  if (await overRateLimit("register", 5, 60)) return { error: "Demasiados registros desde tu conexión. Inténtalo en una hora." };
   const parsed = registerSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { name, email, phone, password } = parsed.data;

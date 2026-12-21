@@ -1,12 +1,14 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { overRateLimit } from "@/lib/auth";
 import type { FormState } from "@/components/forms";
 import { contactSchema } from "./schema";
 
 export async function sendContactAction(_: FormState, fd: FormData): Promise<FormState> {
   // Campo trampa para bots: los humanos no lo ven
   if (fd.get("website")) return { ok: "Mensaje enviado." };
+  if (await overRateLimit("contact", 10, 60)) return { error: "Recibimos muchos mensajes desde tu conexión. Escríbenos por WhatsApp." };
   const parsed = contactSchema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   const { name, email, phone, model, message } = parsed.data;

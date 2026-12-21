@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { audit, requireAdmin } from "@/lib/auth";
+import { audit, overRateLimit, requireAdmin } from "@/lib/auth";
 import type { FormState } from "@/components/forms";
 import { EMAIL_RE, normalizeEmail } from "@/modules/sales/rules";
 import { sendCampaign, sendCampaignTest } from "./send";
@@ -11,6 +11,7 @@ import { sendCampaign, sendCampaignTest } from "./send";
 /** Suscripción al boletín desde el pie de página */
 export async function subscribeAction(_: FormState, fd: FormData): Promise<FormState> {
   if (fd.get("website")) return { ok: "¡Listo! Te avisaremos de ofertas y novedades." }; // campo trampa para bots
+  if (await overRateLimit("newsletter", 10, 60)) return { error: "Demasiados intentos desde tu conexión. Inténtalo en una hora." };
   const email = normalizeEmail(String(fd.get("email") ?? ""));
   if (!EMAIL_RE.test(email) || email.length > 254) return { error: "Escribe un correo válido." };
   if (fd.get("consent") !== "on") return { error: "Acepta recibir correos para suscribirte." };

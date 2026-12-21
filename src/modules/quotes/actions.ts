@@ -1,6 +1,7 @@
 "use server";
 
 import { db } from "@/lib/db";
+import { overRateLimit } from "@/lib/auth";
 import { getCompany } from "@/lib/settings";
 import { buildQuoteMessage, formatFolio, quoteTotal, whatsappUrl } from "./message";
 import { pickAvailableLines, quoteInputSchema, type QuoteInput } from "./schema";
@@ -14,6 +15,7 @@ export async function submitQuoteAction(input: QuoteInput & { website?: string }
   // Campo trampa para bots: los humanos no lo ven
   if (input.website) return { ok: false, error: "No se pudo enviar." };
 
+  if (await overRateLimit("quote", 15, 60)) return { ok: false, error: "Recibimos muchas cotizaciones desde tu conexión. Inténtalo en una hora." };
   const parsed = quoteInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   const q = parsed.data;
