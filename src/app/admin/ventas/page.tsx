@@ -6,6 +6,7 @@ import { loadSales } from "@/modules/reports/sales";
 import { PageTitle, Pill, Stat } from "../ui";
 import { ORDER_STATUS } from "../pedidos/labels";
 import { RankChart, TrendChart } from "./SalesCharts";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Ventas y reportes" };
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export const dynamic = "force-dynamic";
 type SP = Promise<{ dias?: string; desde?: string; hasta?: string }>;
 
 export default async function VentasPage({ searchParams }: { searchParams: SP }) {
+  await requireStaff();
   const sp = await searchParams;
   const period = parsePeriod(sp);
   const rows = await loadSales(period.from, period.to);

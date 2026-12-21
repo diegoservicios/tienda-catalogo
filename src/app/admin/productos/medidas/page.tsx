@@ -4,6 +4,7 @@ import { ActionForm, Submit } from "@/components/forms";
 import { inputCls } from "@/components/input-class";
 import { applyEstimatesAction, importMeliDimsAction, saveMeasuresAction } from "@/modules/catalog/dims-actions";
 import { Card, PageTitle, Pill } from "../../ui";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Pesos y medidas" };
 
@@ -14,6 +15,7 @@ const SOURCE = {
 } as const;
 
 export default async function MedidasPage() {
+  await requireStaff();
   const variants = await db.variant.findMany({
     where: { product: { origin: { not: "ALIEXPRESS" }, status: { in: ["ACTIVE", "DRAFT", "PAUSED"] } } },
     include: { product: { select: { id: true, title: true, status: true } } },

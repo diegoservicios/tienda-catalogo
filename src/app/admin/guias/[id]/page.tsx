@@ -4,10 +4,12 @@ import { db } from "@/lib/db";
 import { deleteGuideAction } from "@/modules/guides/actions";
 import { Card, PageTitle } from "../../ui";
 import { GuideForm } from "../GuideForm";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Editar guía" };
 
 export default async function EditGuide({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ guardada?: string }> }) {
+  await requireStaff();
   const g = await db.repairGuide.findUnique({ where: { id: (await params).id } });
   if (!g) notFound();
   const { guardada } = await searchParams;

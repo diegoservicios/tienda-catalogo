@@ -6,8 +6,10 @@ import { LOW_MARGIN_PERCENT, lowMargins } from "@/modules/admin/margins";
 import { buildReport, parsePeriod } from "@/modules/reports/aggregate";
 import { loadSales } from "@/modules/reports/sales";
 import { TrendChart } from "./ventas/SalesCharts";
+import { requireStaff } from "@/lib/auth";
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  await requireStaff();
   const { error } = await searchParams;
   const period = parsePeriod({ dias: "30" });
   const [sales30, alerts, openReturns] = await Promise.all([

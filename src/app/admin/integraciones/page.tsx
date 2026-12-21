@@ -1,5 +1,6 @@
 import { CheckCircle2, CircleDashed } from "lucide-react";
 import { PageTitle, Pill } from "../ui";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Integraciones" };
 
@@ -44,7 +45,8 @@ const INTEGRATIONS = [
   },
 ];
 
-export default function IntegracionesPage() {
+export default async function IntegracionesPage() {
+  await requireStaff();
   return (
     <>
       <PageTitle title="Integraciones" />

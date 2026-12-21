@@ -3,12 +3,14 @@ import { ActionForm, Submit } from "@/components/forms";
 import { applyBrandsAction } from "@/modules/catalog/brand-actions";
 import { planBrands } from "@/modules/catalog/brand-plan";
 import { Card, PageTitle, Pill } from "../../ui";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Marcas por título" };
 
 const STATUS = { ACTIVE: "Activo", DRAFT: "Borrador", PAUSED: "Pausado", ARCHIVED: "Archivado" } as Record<string, string>;
 
 export default async function MarcasPage() {
+  await requireStaff();
   const { total, changes } = await planBrands();
   const list = (b: string[]) => (b.length ? b.join(", ") : <span className="text-muted">Sin marca</span>);
   return (

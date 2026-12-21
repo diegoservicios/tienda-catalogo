@@ -6,12 +6,14 @@ import { customerWhatsapp, formatFolio, whatsappUrl } from "@/modules/quotes/mes
 import { adminQuoteQueries } from "@/modules/quotes/admin-list";
 import { QUOTE_STATUSES, QUOTE_STATUS_LABEL, parseQuoteStatus } from "@/modules/quotes/schema";
 import { PageTitle, Pill } from "../ui";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Cotizaciones" };
 
 const TONE = { NEW: "brand", ANSWERED: "sky", WON: "brand", LOST: "muted" } as const;
 
 export default async function CotizacionesPage() {
+  await requireStaff();
   // Todas las nuevas primero (sin límite), luego las 100 atendidas más recientes
   const { newQuotes, otherQuotes } = adminQuoteQueries(100);
   const [fresh, rest] = await Promise.all([

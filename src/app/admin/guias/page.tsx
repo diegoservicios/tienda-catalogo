@@ -2,10 +2,12 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { Card, PageTitle, Pill } from "../ui";
 import { GuideForm } from "./GuideForm";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Guías de reparación" };
 
 export default async function GuiasAdmin() {
+  await requireStaff();
   const guides = await db.repairGuide.findMany({ orderBy: { updatedAt: "desc" } });
   return (
     <>

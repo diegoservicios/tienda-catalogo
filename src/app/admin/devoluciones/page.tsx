@@ -5,10 +5,12 @@ import { RETURN_STATUS_ES } from "@/modules/email/templates";
 import { RETURN_REASON_ES } from "@/modules/returns/rules";
 import { PageTitle, Pill } from "../ui";
 import { RETURN_TONE } from "../pedidos/[id]/ReturnsBox";
+import { requireStaff } from "@/lib/auth";
 
 export const metadata = { title: "Devoluciones" };
 
 export default async function DevolucionesPage() {
+  await requireStaff();
   const returns = await db.return.findMany({
     orderBy: [{ createdAt: "desc" }],
     take: 200,
