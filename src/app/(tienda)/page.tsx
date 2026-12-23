@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, CreditCard, PackageSearch, Search, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CreditCard, Droplets, Flame, PackageSearch, Search, ShieldCheck, Snowflake, Truck, type LucideIcon } from "lucide-react";
 import { CATEGORIES } from "@/modules/catalog/categories";
 import { countByCategory, getFeatured, listBrands, listProducts } from "@/modules/catalog/repository";
 import { brandHref, brandsForHome } from "@/modules/catalog/brands";
-import { ApplianceArt, type ApplianceKind } from "@/components/ApplianceArt";
 import { DeviceFinder } from "@/components/DeviceFinder";
 import { ProductCard } from "@/components/ProductCard";
 import { SearchSuggest } from "@/components/SearchSuggest";
@@ -37,10 +36,11 @@ export default async function HomePage() {
   const topCategories = CATEGORIES.filter((c) => (counts[c.slug] ?? 0) > 0)
     .sort((a, b) => (counts[b.slug] ?? 0) - (counts[a.slug] ?? 0))
     .slice(0, 5);
-  const MAIN: { slug: string; title: string; kind: ApplianceKind; text: string }[] = [
-    { slug: "refrigeracion", title: "Refrigeradores", kind: "refrigerador", text: "Termostatos, ventiladores, sensores, empaques y tarjetas" },
-    { slug: "lavadoras", title: "Lavadoras", kind: "lavadora", text: "Bombas de desagüe, motores, transmisiones y tarjetas" },
-    { slug: "estufas-hornos", title: "Estufas", kind: "estufa", text: "Quemadores, perillas, válvulas, encendedores y termopares" },
+  // Símbolo de cada aparato: hielo (refrigerador), agua (lavadora) y fuego (estufa)
+  const MAIN: { slug: string; title: string; icon: LucideIcon; tone: string; text: string }[] = [
+    { slug: "refrigeracion", title: "Refrigeradores", icon: Snowflake, tone: "text-sky-brand-400", text: "Termostatos, ventiladores, sensores, empaques y tarjetas" },
+    { slug: "lavadoras", title: "Lavadoras", icon: Droplets, tone: "text-sky-brand", text: "Bombas de desagüe, motores, transmisiones y tarjetas" },
+    { slug: "estufas-hornos", title: "Estufas", icon: Flame, tone: "text-alert", text: "Quemadores, perillas, válvulas, encendedores y termopares" },
   ];
 
   return (
@@ -129,7 +129,7 @@ export default async function HomePage() {
               data-reveal={i}
               className="group relative flex min-h-80 w-[82%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-xl bg-surface p-6 md:w-auto md:p-8"
             >
-              <ApplianceArt kind={m.kind} className="absolute -bottom-6 -right-4 h-60 text-ink/[0.07] transition duration-700 group-hover:scale-[1.04] group-hover:text-brand-600/20" />
+              <m.icon aria-hidden strokeWidth={1} className={`absolute -bottom-8 -right-8 size-64 opacity-[0.13] transition duration-700 group-hover:-rotate-6 group-hover:scale-105 group-hover:opacity-25 ${m.tone}`} />
               <span className="relative text-sm tabular-nums text-muted">
                 {counts[m.slug] ? (counts[m.slug] === 1 ? "1 producto" : `${counts[m.slug]} productos`) : "Cotiza tu pieza"}
               </span>
