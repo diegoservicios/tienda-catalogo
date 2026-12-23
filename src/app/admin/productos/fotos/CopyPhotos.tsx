@@ -12,7 +12,7 @@ export function CopyPhotos({ total }: { total: number }) {
   const [count, setCount] = useState({ copied: 0, failed: 0 });
   const [result, setResult] = useState<{ ok?: string; error?: string } | null>(null);
 
-  async function run() {
+  async function run(onlyFirst = false) {
     setBusy(true);
     setResult(null);
     setGoal(total);
@@ -26,7 +26,7 @@ export function CopyPhotos({ total }: { total: number }) {
         failed += r.failed;
         setCount({ copied, failed });
         if (r.error) throw new Error(r.error);
-        after = r.next;
+        after = onlyFirst ? null : r.next;
       }
       setResult({ ok: `Listo: ${copied} foto(s) copiada(s).${failed ? ` ${failed} no se pudieron descargar y siguen enlazadas a Mercado Libre.` : ""}` });
     } catch (e) {
@@ -39,10 +39,15 @@ export function CopyPhotos({ total }: { total: number }) {
 
   return (
     <div className="space-y-3">
-      <button type="button" onClick={run} disabled={busy || total === 0} className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50">
+      <div className="flex flex-wrap gap-3">
+      <button type="button" onClick={() => run()} disabled={busy || total === 0} className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50">
         {busy && <Loader2 className="size-4 animate-spin" />}
         {busy ? "Copiando…" : "Copiar fotos a Cloudinary"}
       </button>
+      <button type="button" onClick={() => run(true)} disabled={busy || total === 0} className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold hover:bg-surface disabled:opacity-50">
+        Probar con 12
+      </button>
+      </div>
       {busy && <p role="status" className="text-sm text-muted">{count.copied + count.failed} de {goal}. No cierres esta página.</p>}
       {result?.ok && <p role="status" className="text-sm text-brand-700">{result.ok}</p>}
       {result?.error && <p role="alert" className="text-sm text-alert">{result.error}</p>}
