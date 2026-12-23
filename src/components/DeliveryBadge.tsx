@@ -1,4 +1,4 @@
-import { Globe2, PackageX, Zap } from "lucide-react";
+import { Globe2, PackageX } from "lucide-react";
 import type { Product } from "@/modules/catalog/types";
 import { deliveryInfo } from "@/modules/catalog/delivery";
 
@@ -34,15 +34,15 @@ export function DeliveryBadge({ product, size = "sm" }: { product: Product; size
   if (!lg) {
     // Tarjetas: dos renglones cortos para que no se amontone en columnas angostas
     return (
-      <p className="rounded-xl bg-brand-50 px-2 py-1 text-xs text-brand-800 ring-1 ring-brand-100">
-        <span className="flex items-center gap-1 font-semibold"><Zap className="size-3.5 text-brand-600" /> Envío inmediato</span>
-        <span className="block text-brand-800/80">{d.detail}</span>
+      <p className="text-xs text-brand-800">
+        <span className="flex items-center gap-1.5 font-medium"><span aria-hidden className="size-1.5 rounded-full bg-brand-500" /> Envío inmediato</span>
+        <span className="block pl-3 text-muted">{d.detail}</span>
       </p>
     );
   }
   return (
-    <p className="inline-flex items-center gap-1.5 rounded-xl bg-brand-50 p-3 text-sm font-medium text-brand-800 ring-1 ring-brand-100">
-      <Zap className="size-5 text-brand-600" /> <strong className="font-semibold">Envío inmediato</strong> · {d.detail}
+    <p className="inline-flex items-center gap-2 text-sm text-ink">
+      <span aria-hidden className="size-2 rounded-full bg-brand-500" /> <strong className="font-medium">Envío inmediato</strong> <span className="text-muted">· {d.detail}</span>
     </p>
   );
 }

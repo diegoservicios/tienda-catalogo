@@ -43,7 +43,7 @@ export default async function GuiaPage({ params }: { params: Params }) {
       <nav className="text-sm text-muted" aria-label="Ruta">
         <Link href="/guias" className="hover:underline">Guías</Link>{cat && <> / <span>{cat.name}</span></>}
       </nav>
-      <h1 className="mt-3 font-display text-4xl font-bold leading-tight text-navy-900">{g.title}</h1>
+      <h1 className="mt-3 font-display text-4xl font-medium leading-tight text-navy-900">{g.title}</h1>
       <p className="mt-3 text-lg text-muted">{g.summary}</p>
       <div className="mt-8"><GuideBody body={g.body} /></div>
 
@@ -53,7 +53,7 @@ export default async function GuiaPage({ params }: { params: Params }) {
 
       {products.length > 0 && (
         <section className="mt-12">
-          <h2 className="font-display text-2xl font-bold uppercase">Piezas para esta reparación</h2>
+          <h2 className="font-display text-2xl font-medium">Piezas para esta reparación</h2>
           <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3">
             {products.slice(0, 6).map((p) => <ProductCard key={p.id} product={p} />)}
           </div>

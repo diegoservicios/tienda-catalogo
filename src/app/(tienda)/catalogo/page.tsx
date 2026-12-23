@@ -21,7 +21,7 @@ export default async function CatalogoPage() {
   return (
     <div className="mx-auto max-w-7xl px-3 py-6 sm:px-4 sm:py-8">
       <header className="mb-5 text-center">
-        <h1 className="font-display text-2xl font-bold uppercase tracking-wide text-navy-900 sm:text-3xl">Catálogo de refacciones</h1>
+        <h1 className="font-display text-2xl font-medium text-navy-900 sm:text-3xl">Catálogo de refacciones</h1>
         <p className="mt-1 text-sm text-muted">Desliza o usa las flechas para pasar las páginas. {items.length} piezas.</p>
       </header>
       <BookViewer pages={pages} company={company.name} whatsapp={company.whatsapp} pdfHref="/catalogo/pdf" />

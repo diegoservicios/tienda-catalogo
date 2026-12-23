@@ -12,7 +12,7 @@ export default async function ContactoPage() {
   return (
     <div className="mx-auto grid max-w-5xl gap-10 px-4 py-12 md:grid-cols-[1fr_1.3fr]">
       <div>
-        <h1 className="font-display text-4xl font-bold uppercase">Contacto</h1>
+        <h1 className="font-display text-4xl font-medium">Contacto</h1>
         <p className="mt-3 text-muted">
           ¿Necesitas ayuda para identificar una refacción? Escríbenos con la marca y el modelo de tu aparato y te respondemos por WhatsApp.
         </p>
@@ -42,7 +42,7 @@ export default async function ContactoPage() {
       <div className="space-y-6">
       {c.whatsapp && <PhotoHelpForm whatsapp={c.whatsapp} />}
       <div className="rounded-2xl border border-line p-6">
-        <h2 className="mb-4 font-display text-xl font-bold uppercase">¿Otra consulta? Déjanos un mensaje</h2>
+        <h2 className="mb-4 font-display text-xl font-medium">¿Otra consulta? Déjanos un mensaje</h2>
         <ActionForm action={sendContactAction}>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-medium">Nombre<input required name="name" autoComplete="name" className={inputCls} /></label>

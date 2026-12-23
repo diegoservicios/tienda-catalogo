@@ -51,7 +51,7 @@ export default async function Aparatos() {
         return (
           <section key={a.id}>
             <header className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-display text-2xl font-bold uppercase">
+              <h3 className="font-display text-2xl font-medium">
                 {[cat?.short, a.brand].filter(Boolean).join(" ")} <span className="font-mono text-lg text-sky-brand">{a.model}</span>
               </h3>
               <form action={deleteApplianceAction}>

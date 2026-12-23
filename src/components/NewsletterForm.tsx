@@ -12,7 +12,7 @@ export function NewsletterForm() {
       <div className="flex gap-2">
         <label className="sr-only" htmlFor="nl-email">Correo</label>
         <input id="nl-email" name="email" type="email" required placeholder="tu@correo.com" autoComplete="email" className="min-w-0 flex-1 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-sm text-white placeholder:text-white/50 focus:border-brand-400 focus:outline-none" />
-        <Submit className="!px-3 !py-2 text-sm">Suscribirme</Submit>
+        <Submit className="!bg-white !px-4 !py-2 text-sm !text-ink hover:!bg-white/90">Suscribirme</Submit>
       </div>
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <label className="flex items-start gap-2 text-xs text-white/70">

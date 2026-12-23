@@ -41,8 +41,8 @@ export function BoughtTogether({ base, items }: { base: Product; items: Product[
   };
 
   return (
-    <section className="mt-14 rounded-3xl border border-line p-5">
-      <h2 className="font-display text-2xl font-bold uppercase">Se compran juntos</h2>
+    <section className="mt-14 rounded-xl border border-line p-5">
+      <h2 className="font-display text-2xl font-medium">Se compran juntos</h2>
       <p className="mt-1 text-sm text-muted">Otros clientes llevaron estas piezas en el mismo pedido.</p>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {all.map((p, i) => (

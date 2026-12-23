@@ -9,7 +9,7 @@ export default async function BajaPage({ searchParams }: { searchParams: Promise
   const { t } = await searchParams;
   return (
     <div className="mx-auto max-w-md px-4 py-20 text-center">
-      <h1 className="font-display text-3xl font-bold uppercase">Darme de baja</h1>
+      <h1 className="font-display text-3xl font-medium">Darme de baja</h1>
       <p className="mt-2 text-muted">Ya no recibirás promociones. Los correos de tus pedidos te seguirán llegando.</p>
       <ActionForm action={unsubscribeAction} className="mt-6 space-y-4">
         <input type="hidden" name="token" value={t ?? ""} />

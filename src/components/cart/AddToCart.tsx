@@ -54,7 +54,7 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
     return (
       <button
         onClick={onAdd}
-        className={`inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br px-3 py-2.5 text-sm font-semibold text-white shadow-md shadow-brand-700/25 transition hover:-translate-y-0.5 hover:shadow-lg ${added ? "from-brand-600 to-brand-700" : "from-brand-400 to-brand-600"}`}
+        className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-white transition ${added ? "bg-brand-700" : "bg-navy-900 hover:bg-navy-800"}`}
       >
         {added ? <LogoHand className="h-4 w-6 animate-pop" /> : <ShoppingCart className="size-4" />}
         {added ? "Agregado" : "Agregar"}
@@ -79,7 +79,7 @@ export function AddToCart({ product, variant, compact = false }: { product: Prod
       </div>
       <button
         onClick={onAdd}
-        className={`btn-shine inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-br px-5 py-3.5 text-lg font-semibold text-white shadow-lg shadow-brand-700/30 transition hover:-translate-y-0.5 hover:shadow-xl ${added ? "from-brand-600 to-brand-700" : "from-brand-400 to-brand-600"}`}
+        className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-5 py-4 text-base font-medium text-white transition ${added ? "bg-brand-700" : "bg-navy-900 hover:bg-navy-800"}`}
       >
         {added ? <LogoHand className="h-5 w-8 animate-pop" /> : <ShoppingCart className="size-5" />}
         {added ? "Agregado al carrito" : "Agregar al carrito"}

@@ -15,11 +15,10 @@ export async function Footer() {
   const c = await getCompany();
   const socials = Object.entries(c.social) as [string, string | null][];
   return (
-    <footer className="relative mt-16 bg-gradient-to-b from-navy-900 to-navy-950 text-navy-100">
-      <div aria-hidden className="h-1 bg-gradient-to-r from-brand-500 via-sky-brand-400 to-alert" />
+    <footer className="relative mt-16 bg-navy-950 text-navy-100">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:gap-10 sm:py-12 lg:grid-cols-4">
         <div className="space-y-4">
-          <div className="inline-block rounded-lg bg-white p-2 shadow-lg shadow-navy-950/40">
+          <div className="inline-block rounded-lg bg-white p-2 shadow-lg">
             <Image src="/logo.jpg" alt={c.name} width={1080} height={460} className="h-12 w-auto" />
           </div>
           <p className="text-sm leading-relaxed"><Field value={c.description} /></p>
@@ -27,7 +26,7 @@ export async function Footer() {
         </div>
 
         <div>
-          <h2 className="font-display text-lg font-bold uppercase tracking-wide text-white">Contacto</h2>
+          <h2 className="font-display text-lg font-medium text-white">Contacto</h2>
           <ul className="mt-4 space-y-3 text-sm">
             {c.address && <li className="flex gap-2"><MapPin className="size-4 shrink-0 text-brand-400" />{c.address}</li>}
             {c.phone && <li className="flex gap-2"><Phone className="size-4 shrink-0 text-brand-400" />{c.phone}</li>}
@@ -43,7 +42,7 @@ export async function Footer() {
         </div>
 
         <div>
-          <h2 className="font-display text-lg font-bold uppercase tracking-wide text-white">Categorías</h2>
+          <h2 className="font-display text-lg font-medium text-white">Categorías</h2>
           <ul className="mt-3 grid grid-cols-2 gap-x-4 text-sm sm:mt-4 sm:grid-cols-1 sm:gap-y-1.5">
             {CATEGORIES.slice(0, 7).map((cat) => (
               <li key={cat.slug}><Link className="inline-block py-1.5 hover:translate-x-0.5 hover:text-white sm:py-0.5" href={`/productos?categoria=${cat.slug}`}>{cat.name}</Link></li>
@@ -52,7 +51,7 @@ export async function Footer() {
         </div>
 
         <div>
-          <h2 className="font-display text-lg font-bold uppercase tracking-wide text-white">Información</h2>
+          <h2 className="font-display text-lg font-medium text-white">Información</h2>
           <ul className="mt-3 text-sm sm:mt-4 sm:space-y-1.5">
             {POLICY_PAGES.map((p) => (
               <li key={p.slug}><Link className="inline-block py-1.5 hover:translate-x-0.5 hover:text-white sm:py-0.5" href={`/politicas/${p.slug}`}>{p.title}</Link></li>

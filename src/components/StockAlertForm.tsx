@@ -38,7 +38,7 @@ export function StockAlertForm({ sku, signedIn }: { sku: string; signedIn: boole
             />
           </>
         )}
-        <button disabled={pending} className="rounded-lg bg-sky-brand px-4 py-2 text-sm font-semibold text-white hover:brightness-110 disabled:opacity-60">
+        <button disabled={pending} className="rounded-lg bg-sky-brand px-4 py-2 text-sm font-semibold text-white hover:bg-navy-800 disabled:opacity-60">
           {pending ? "Guardando…" : signedIn ? "Avisarme por correo" : "Avisarme"}
         </button>
       </div>

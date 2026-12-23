@@ -17,7 +17,7 @@ export default async function CheckoutPage() {
   ]);
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="font-display text-4xl font-bold uppercase">Finalizar compra</h1>
+      <h1 className="font-display text-4xl font-medium">Finalizar compra</h1>
       <CheckoutForm
         paymentsReady={mpConfigured()}
         skydropx={sky}

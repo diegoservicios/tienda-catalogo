@@ -2,7 +2,7 @@
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-barlow), var(--font-inter), ui-sans-serif, sans-serif;
+  --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, sans-serif;
 }
 
 @theme static {
@@ -12,9 +12,9 @@
   --color-brand-200: #a8e3bd;
   --color-brand-300: #7fd9a0;
   --color-brand-400: #3fc26c;
-  --color-brand-500: #1fa34a;
-  --color-brand-600: #18893d;
-  --color-brand-700: #136e31;
+  --color-brand-500: #1d8f45;
+  --color-brand-600: #17773a;
+  --color-brand-700: #125f2e;
   --color-brand-800: #0f5626;
 
   /* Azul técnico: color base de la tienda (encabezado, portada, títulos, pie) */
@@ -25,21 +25,21 @@
   --color-navy-400: #5480bd;
   --color-navy-500: #3463a5;
   --color-navy-600: #244e8a;
-  --color-navy-700: #1b3d6e;
-  --color-navy-800: #142e55;
-  --color-navy-900: #0e2241;
-  --color-navy-950: #08162c;
+  --color-navy-700: #1f2d44;
+  --color-navy-800: #172236;
+  --color-navy-900: #111a2b;
+  --color-navy-950: #0a101c;
 
   /* Azul del logotipo ("ESPECIALIZADOS"), un poco más oscuro para que se lea sobre blanco */
-  --color-sky-brand: #1479c2;
+  --color-sky-brand: #2a3d5c;
   --color-sky-brand-50: #e8f4fc;
   --color-sky-brand-400: #29a3e6;
   --color-alert: #e1251b;
   --color-alert-50: #fdeceb;
-  --color-ink: #0f1d33;
-  --color-muted: #5d687a;
-  --color-line: #e2e8f0;
-  --color-surface: #f3f6fb;
+  --color-ink: #141922;
+  --color-muted: #6b6f78;
+  --color-line: #e8e6e1;
+  --color-surface: #f5f4f0;
 
   /* Acentos: sólo los tres colores del logotipo (verde, azul y rojo de las flamas).
      Los nombres antiguos se conservan para no romper clases existentes. */
@@ -122,7 +122,7 @@ html {
 }
 body {
   @apply text-ink antialiased;
-  background-color: #f7f9fc;
+  background-color: #fcfbf9;
   -webkit-tap-highlight-color: transparent;
 }
 h1, h2, h3 {
@@ -145,7 +145,12 @@ a, button, summary, input, select, textarea {
 }
 button:not(:disabled):active,
 a.press:active {
-  transform: scale(0.97);
+  transform: scale(0.985);
+}
+/* Títulos: grotesca fina, sin mayúsculas forzadas */
+.font-display {
+  letter-spacing: -0.018em;
+  font-feature-settings: "ss01";
 }
 }
 
@@ -162,8 +167,7 @@ html.reveal-on [data-reveal].is-visible {
 
 /* Encabezado: sombra al bajar */
 header[data-scrolled="true"] {
-  box-shadow: 0 10px 30px -18px rgb(14 34 65 / 0.35);
-  background-color: rgb(255 255 255 / 0.92);
+  background-color: rgb(255 255 255 / 0.97);
 }
 
 /* ---------- Efecto vidrio (estilo iOS) ---------- */
@@ -429,3 +433,32 @@ header[data-scrolled="true"] {
 }
 .book-turn-next { transform-origin: left center; animation: page-turn-next 0.55s var(--ease-out-soft) both; }
 .book-turn-prev { transform-origin: right center; animation: page-turn-prev 0.55s var(--ease-out-soft) both; }
+
+/* ---------- Estilo sobrio (lujo): sin vidrio, brillos ni degradados decorativos ---------- */
+@layer components {
+  .glass, .glass-strong {
+    background: #fff;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid var(--color-line);
+    box-shadow: none;
+  }
+  .glass-dark {
+    background: rgb(255 255 255 / 0.08);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    box-shadow: none;
+  }
+  .aurora, .scroll-serpent, .ripple { display: none; }
+  [data-spotlight]::before, .ring-glow::after, .btn-shine::after { display: none; }
+  .scroll-progress { height: 2px; background: var(--color-ink); }
+  .nav-underline::after { height: 1px; background: currentColor; left: 0; right: 0; }
+  .text-gradient { background: none; color: inherit; }
+  .bg-grid { background-image: none; }
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-tilt]:hover { transform: none; }
+}
+/* Inicio: la banda final se une al pie, sin franja intermedia */
+main:has(.home-band) + footer { margin-top: 0; }

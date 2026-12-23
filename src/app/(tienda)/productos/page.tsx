@@ -103,7 +103,7 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
       </label>
       <input type="hidden" name="orden" value={filters.sort} />
       <div className="flex gap-2">
-        <button className="flex-1 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 px-4 py-2.5 font-semibold text-white shadow-md shadow-brand-700/30 hover:scale-[1.02]">Aplicar</button>
+        <button className="flex-1 rounded-xl bg-navy-900 px-4 py-2.5 font-semibold text-white shadow-md hover:scale-[1.02]">Aplicar</button>
         <Link href="/productos" className="rounded-xl border border-white/80 bg-white/60 px-4 py-2.5 font-medium hover:bg-white">Limpiar</Link>
       </div>
     </form>
@@ -120,7 +120,7 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
           {art && !filters.q && (
             <ApplianceArt kind={art} className="pointer-events-none absolute left-full top-1/2 ml-6 hidden h-28 -translate-y-1/2 text-brand-500/25 sm:block" />
           )}
-          <h1 className="animate-fade-up bg-gradient-to-r from-navy-900 via-navy-600 to-sky-brand bg-clip-text font-display text-4xl font-bold uppercase text-transparent">{title}</h1>
+          <h1 className="animate-fade-up font-display text-4xl font-medium text-navy-900 sm:text-5xl">{title}</h1>
           {cat && !filters.q && <p className="mt-1 text-muted">{cat.description}</p>}
           <p className="mt-1 text-sm text-muted">{products.length} producto{products.length === 1 ? "" : "s"}</p>
         </div>
@@ -165,7 +165,7 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[250px_1fr]">
         <aside className="hidden lg:block">
-          <div className="glass sticky top-40 rounded-3xl p-5">{FilterForm}</div>
+          <div className="glass sticky top-40 rounded-xl p-5">{FilterForm}</div>
         </aside>
         <details className="glass rounded-2xl p-4 lg:hidden">
           <summary className="flex cursor-pointer items-center gap-2 font-semibold"><SlidersHorizontal className="size-4" /> Filtros</summary>
