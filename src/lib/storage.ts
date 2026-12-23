@@ -25,9 +25,9 @@ export function detectImage(buf: Buffer) {
 }
 
 function cloudinaryConfig() {
-  const url = process.env.CLOUDINARY_URL;
+  const url = process.env.CLOUDINARY_URL?.trim();
   if (!url) return null;
-  const m = url.match(/^cloudinary:\/\/([^:]+):([^@]+)@(.+)$/);
+  const m = url.match(/^cloudinary:\/\/(\d+):([^@<>\s]+)@([\w-]+)$/);
   if (!m) throw new Error("CLOUDINARY_URL con formato inválido");
   return { apiKey: m[1], apiSecret: m[2], cloudName: m[3] };
 }

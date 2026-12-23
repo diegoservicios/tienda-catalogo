@@ -41,6 +41,9 @@ export default async function AdminProductos({ searchParams }: { searchParams: S
         <Link href="/admin/productos/marcas" className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold hover:bg-surface">
           Marcas por título
         </Link>
+        <Link href="/admin/productos/fotos" className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold hover:bg-surface">
+          Fotos
+        </Link>
         <Link href="/admin/productos/medidas" className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold hover:bg-surface">
           Pesos y medidas
         </Link>
