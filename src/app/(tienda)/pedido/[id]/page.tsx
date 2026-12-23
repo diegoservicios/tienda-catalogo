@@ -55,7 +55,7 @@ export default async function PedidoPage({ params, searchParams }: { params: Pro
       )}
       <div className="rounded-2xl border border-line p-6 text-center">
         {paid ? <CheckCircle2 className="mx-auto size-14 text-brand-600" /> : pending ? <Clock className="mx-auto size-14 text-sky-brand" /> : <XCircle className="mx-auto size-14 text-alert" />}
-        <h1 className="mt-3 font-display text-3xl font-bold uppercase">
+        <h1 className="mt-3 font-display text-3xl font-medium">
           {paid ? "¡Gracias por tu compra!" : pending ? (lastPay?.status === "PENDING" ? "Esperando tu pago" : "Pedido pendiente de pago") : o.status === "REFUNDED" ? "Pedido reembolsado" : "Pedido cancelado"}
         </h1>
         <p className="mt-1 font-mono text-sm">Pedido {o.number}</p>

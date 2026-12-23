@@ -18,7 +18,7 @@ export default async function WriteReviewPage({ params }: { params: Promise<{ sl
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">
       <Link href={`/producto/${slug}#resenas`} className="text-sm text-muted hover:underline">← {product.title}</Link>
-      <h1 className="mt-2 font-display text-3xl font-bold uppercase">Escribe tu reseña</h1>
+      <h1 className="mt-2 font-display text-3xl font-medium">Escribe tu reseña</h1>
       {items.length ? (
         <div className="mt-6 rounded-2xl border border-line p-5">
           <ReviewForm items={items.map((i) => ({ id: i.id, label: `Pedido ${i.order.number} · ${i.titleSnapshot}` }))} maxBody={MAX_BODY} maxVideoMb={MAX_VIDEO_MB} />

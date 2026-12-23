@@ -25,7 +25,7 @@ export function QuoteForm({ hasWhatsapp }: { hasWhatsapp: boolean }) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
         <MessageCircle className="mx-auto size-14 text-brand-500" />
-        <h1 className="mt-4 font-display text-3xl font-bold uppercase">Abriendo WhatsApp…</h1>
+        <h1 className="mt-4 font-display text-3xl font-medium">Abriendo WhatsApp…</h1>
         <p className="mt-2 text-muted">Solo toca enviar en WhatsApp. Te responderemos lo antes posible.</p>
       </div>
     );
@@ -35,7 +35,7 @@ export function QuoteForm({ hasWhatsapp }: { hasWhatsapp: boolean }) {
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
         <FileText className="mx-auto size-14 text-brand-500" />
-        <h1 className="mt-4 font-display text-3xl font-bold uppercase">Tu cotización está vacía</h1>
+        <h1 className="mt-4 font-display text-3xl font-medium">Tu cotización está vacía</h1>
         <p className="mt-2 text-muted">Agrega piezas con el botón “Cotizar” y te enviamos precio y existencia por WhatsApp.</p>
         <Link href="/productos" className="mt-6 inline-block rounded-lg bg-brand-500 px-6 py-3 font-semibold text-white hover:bg-brand-600">Ver productos</Link>
       </div>
@@ -71,7 +71,7 @@ export function QuoteForm({ hasWhatsapp }: { hasWhatsapp: boolean }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="font-display text-4xl font-bold uppercase">Cotización</h1>
+      <h1 className="font-display text-4xl font-medium">Cotización</h1>
       <p className="mt-2 text-muted">Revisa tus piezas, escribe tus datos y envíanos la lista por WhatsApp. Te confirmamos precio, existencia y envío.</p>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_400px]">
@@ -102,7 +102,7 @@ export function QuoteForm({ hasWhatsapp }: { hasWhatsapp: boolean }) {
         </section>
 
         <form onSubmit={onSubmit} className="h-fit space-y-4 rounded-2xl border border-line p-5 lg:sticky lg:top-40">
-          <h2 className="font-display text-2xl font-bold uppercase">Tus datos</h2>
+          <h2 className="font-display text-2xl font-medium">Tus datos</h2>
           <Notice state={state} />
           {!hasWhatsapp && (
             <p role="alert" className="rounded-lg bg-alert-50 px-3 py-2 text-sm text-alert">Por ahora no podemos recibir cotizaciones por WhatsApp.</p>

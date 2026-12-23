@@ -28,7 +28,7 @@ export function ProductGallery({ product }: { product: Product }) {
           if (e.key === "ArrowLeft") go(index - 1);
         }}
       >
-        <ProductImage key={index} product={product} index={index} className="aspect-square rounded-3xl bg-white" />
+        <ProductImage key={index} product={product} index={index} className="aspect-square rounded-xl bg-white" />
         {total > 1 && (
           <>
             <button

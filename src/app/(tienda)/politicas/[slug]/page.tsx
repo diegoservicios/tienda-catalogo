@@ -16,7 +16,7 @@ export default async function PoliticaPage({ params }: { params: Params }) {
   const body = await getPolicy(slug);
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
-      <h1 className="font-display text-4xl font-bold uppercase">{page.title}</h1>
+      <h1 className="font-display text-4xl font-medium">{page.title}</h1>
       {body ? (
         <div className="mt-6 whitespace-pre-line leading-relaxed text-ink/90">{body}</div>
       ) : (

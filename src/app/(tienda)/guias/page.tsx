@@ -15,7 +15,7 @@ export default async function GuiasPage() {
   const guides = await db.repairGuide.findMany({ where: { published: true }, orderBy: { updatedAt: "desc" } });
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="font-display text-4xl font-bold uppercase">Guías de reparación</h1>
+      <h1 className="font-display text-4xl font-medium">Guías de reparación</h1>
       <p className="mt-2 max-w-2xl text-muted">Encuentra qué pieza revisar según la falla de tu aparato. Si tienes dudas, escríbenos y te ayudamos a identificar tu refacción.</p>
       {guides.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-dashed border-line p-10 text-center text-muted">Muy pronto publicaremos guías aquí.</p>
@@ -23,7 +23,7 @@ export default async function GuiasPage() {
         <ul className="mt-8 grid gap-4 sm:grid-cols-2">
           {guides.map((g) => (
             <li key={g.id}>
-              <Link href={`/guias/${g.slug}`} className="glass block h-full rounded-2xl p-5 transition hover:-translate-y-0.5 hover:shadow-xl">
+              <Link href={`/guias/${g.slug}`} className="glass block h-full rounded-2xl p-5 transition hover:-translate-y-0.5 hover:shadow-md">
                 <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-sky-brand">
                   <Wrench className="size-4" aria-hidden /> {CATEGORIES.find((c) => c.slug === g.category)?.name ?? "Guía"}
                 </p>

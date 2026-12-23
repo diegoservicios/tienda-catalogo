@@ -73,8 +73,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
         <ProductGallery product={product} />
 
         <div>
-          <p className="text-sm font-medium uppercase tracking-wide text-muted">{product.brands?.join(" · ") || product.brand || "Refacción"}</p>
-          <h1 className="mt-1 animate-fade-up font-display text-4xl font-bold leading-tight text-navy-900">{product.title}</h1>
+          <p className="text-sm text-muted">{product.brands?.join(" · ") || product.brand || "Refacción"}</p>
+          <h1 className="mt-1 animate-fade-up font-display text-4xl font-medium leading-tight text-navy-900">{product.title}</h1>
           {product.ratingCount > 0 && product.ratingAvg != null && (
             <a href="#resenas" className="mt-2 inline-flex items-center gap-2 text-sm hover:underline">
               <Stars value={product.ratingAvg} /> <strong className="tabular-nums">{product.ratingAvg.toFixed(1)}</strong>
@@ -89,7 +89,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
             )}
           </dl>
 
-          <div className="glass ring-glow mt-6 rounded-3xl p-5">
+          <div className="glass mt-6 rounded-xl p-5">
             <PurchaseBox product={product} signedIn={!!me} msi={sales} />
 
             <ul className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
@@ -109,8 +109,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
             </ul>
           </div>
 
-          <div className="mt-6 rounded-3xl bg-gradient-to-br from-sky-brand-50/90 to-white/60 p-5 text-sm ring-1 ring-white backdrop-blur-xl">
-            <h2 className="flex items-center gap-2 font-semibold text-sky-brand"><PackageCheck className="size-5" /> ¿Le queda a mi aparato?</h2>
+          <div className="mt-6 rounded-xl bg-white p-5 text-sm ring-1 ring-line">
+            <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink"><PackageCheck aria-hidden className="size-5" strokeWidth={1.5} /> ¿Le queda a mi aparato?</h2>
             <CompatChecker models={product.compatibleModels} partNumbers={product.partNumbers} />
             {product.compatibleModels.length > 0 ? (
               <ul className="mt-2 flex flex-wrap gap-2">
@@ -124,9 +124,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
               href={askUrl}
               target={company.whatsapp ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 py-3 font-semibold text-white shadow-lg shadow-[#25D366]/30 hover:-translate-y-0.5 hover:brightness-105 sm:w-auto"
+              className="press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-line bg-white px-5 py-3 text-sm font-medium text-ink hover:border-ink sm:w-auto"
             >
-              <MessageCircle className="size-5" /> ¿Dudas? Pregúntanos por WhatsApp
+              <MessageCircle aria-hidden className="size-5 text-[#1f9d55]" strokeWidth={1.5} /> ¿Dudas? Pregúntanos por WhatsApp
             </a>
           </div>
           <div className="mt-6"><TrustBadges sold={sold._sum.quantity ?? 0} /></div>
@@ -135,7 +135,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
 
       <section className="mt-12 grid gap-8 lg:grid-cols-[2fr_1fr]">
         <div>
-          <h2 className="font-display text-2xl font-bold uppercase">Descripción</h2>
+          <h2 className="font-display text-2xl font-medium">Descripción</h2>
           {product.description ? (
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{decodeEntities(product.description)}</p>
           ) : (
@@ -156,7 +156,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
 
       {related.length > 0 && (
         <section className="mt-14">
-          <h2 className="font-display text-2xl font-bold uppercase">Te puede servir también</h2>
+          <h2 className="font-display text-2xl font-medium">Te puede servir también</h2>
           <p className="mt-1 text-sm text-muted">Piezas para el mismo aparato o de la misma línea.</p>
           <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
             {related.map((p) => <ProductCard key={p.slug} product={p} />)}

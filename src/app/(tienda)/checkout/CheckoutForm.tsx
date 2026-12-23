@@ -254,7 +254,7 @@ export function CheckoutForm({ paymentsReady, skydropx, addresses, shipping }: P
       </div>
 
       <aside className="h-fit space-y-4 rounded-2xl border border-line p-5 lg:sticky lg:top-40">
-        <h2 className="font-display text-2xl font-bold uppercase">Tu pedido</h2>
+        <h2 className="font-display text-2xl font-medium">Tu pedido</h2>
         <ul className="divide-y divide-line text-sm">
           {lines.map((l) => (
             <li key={l.sku} className="flex justify-between gap-3 py-2">

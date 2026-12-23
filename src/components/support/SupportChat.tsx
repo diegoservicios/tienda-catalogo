@@ -104,11 +104,11 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
         <div
           role="dialog"
           aria-label="Ayuda"
-          className="chat-panel fixed bottom-20 right-4 z-50 flex max-h-[min(36rem,75vh)] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-pop flex-col overflow-hidden rounded-3xl glass-strong"
+          className="chat-panel fixed bottom-20 right-4 z-50 flex max-h-[min(36rem,75vh)] w-[min(23rem,calc(100vw-2rem))] origin-bottom-right animate-pop flex-col overflow-hidden rounded-xl glass-strong"
         >
-          <div className="flex items-center justify-between bg-gradient-to-r from-navy-900 to-navy-700 px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-navy-900 px-4 py-3 text-white">
             <div>
-              <p className="font-display text-lg font-bold uppercase leading-tight">¿En qué te ayudamos?</p>
+              <p className="font-display text-lg font-medium leading-tight">¿En qué te ayudamos?</p>
               <p className="text-xs text-white/85">Respuestas al instante · Para lo demás, WhatsApp</p>
             </div>
             <button onClick={() => setOpen(false)} aria-label="Cerrar ayuda" className="rounded-full p-1 hover:bg-white/15">
@@ -134,7 +134,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
 
             {msgs.map((m, i) =>
               m.from === "user" ? (
-                <p key={i} className="ml-auto w-fit max-w-[85%] animate-pop rounded-2xl rounded-br-sm bg-gradient-to-br from-brand-400 to-brand-600 px-3 py-2 text-white shadow-md shadow-brand-700/25">
+                <p key={i} className="ml-auto w-fit max-w-[85%] animate-pop rounded-2xl rounded-br-sm bg-navy-900 px-3 py-2 text-white shadow-md">
                   {m.text}
                 </p>
               ) : (
@@ -193,7 +193,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
               placeholder="Escribe tu pregunta o número de parte"
               className="min-w-0 flex-1 rounded-full border border-white/80 bg-white/80 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
-            <button disabled={!text.trim()} aria-label="Enviar" className="grid size-10 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-md hover:scale-105 disabled:opacity-50">
+            <button disabled={!text.trim()} aria-label="Enviar" className="grid size-10 place-items-center rounded-full bg-navy-900 text-white shadow-md hover:scale-105 disabled:opacity-50">
               <Send className="size-4" />
             </button>
           </form>
@@ -204,7 +204,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? "Cerrar ayuda" : "Abrir ayuda"}
-        className="chat-fab fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-gradient-to-br from-brand-400 to-brand-700 px-4 py-3 font-semibold text-white shadow-xl shadow-brand-700/40 ring-4 ring-white/50 backdrop-blur hover:-translate-y-1 hover:shadow-2xl"
+        className="chat-fab fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-navy-900 px-4 py-3 font-semibold text-white shadow-md ring-4 ring-white/50 backdrop-blur hover:-translate-y-1 hover:shadow-md"
       >
         {open ? <X className="size-5" /> : <MessageCircle className="size-5" />}
         <span className="hidden sm:inline">{open ? "Cerrar" : "¿Ayuda?"}</span>

@@ -15,7 +15,7 @@ export default async function IngresarPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="mx-auto max-w-md px-4 py-14">
-      <h1 className="font-display text-4xl font-bold uppercase">Iniciar sesión</h1>
+      <h1 className="font-display text-4xl font-medium">Iniciar sesión</h1>
       <p className="mt-1 text-muted">Consulta tus pedidos, envíos y direcciones.</p>
       <div className="mt-6 rounded-2xl border border-line p-6">
         <ActionForm action={loginAction}>

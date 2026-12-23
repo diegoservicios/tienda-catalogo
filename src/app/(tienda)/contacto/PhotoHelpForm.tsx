@@ -33,7 +33,7 @@ export function PhotoHelpForm({ whatsapp }: { whatsapp: string }) {
 
   return (
     <section id="buscar-pieza" className="scroll-mt-40 rounded-2xl border-2 border-brand-500 bg-brand-50/40 p-6">
-      <h2 className="flex items-center gap-2 font-display text-2xl font-bold uppercase">
+      <h2 className="flex items-center gap-2 font-display text-2xl font-medium">
         <Camera className="size-6 text-brand-600" /> Busca tu pieza con foto
       </h2>
       <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-sm text-muted">

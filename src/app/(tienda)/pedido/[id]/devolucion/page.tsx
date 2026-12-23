@@ -23,7 +23,7 @@ export default async function DevolucionPage({ params }: { params: Promise<{ id:
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
       <Link href={`/pedido/${o.id}`} className="text-sm text-muted hover:underline">← Pedido {o.number}</Link>
-      <h1 className="mt-2 font-display text-4xl font-bold uppercase">Devolución o garantía</h1>
+      <h1 className="mt-2 font-display text-4xl font-medium">Devolución o garantía</h1>
       <p className="mt-2 text-sm text-muted">
         Cuéntanos qué pasó. Revisamos tu solicitud y te respondemos por correo con los siguientes pasos (cómo enviarnos la pieza o el cambio).
         Plazo: {RETURN_WINDOW_DAYS} días desde tu compra. Revisa la <Link href="/politicas/politica-de-devoluciones" className="text-sky-brand underline">política de devoluciones</Link>.

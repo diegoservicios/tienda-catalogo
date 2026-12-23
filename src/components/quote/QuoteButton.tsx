@@ -10,13 +10,13 @@ export function QuoteButton() {
     <Link
       href="/cotizacion"
       data-fly-target="quote"
-      className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 font-medium text-ink hover:bg-surface sm:px-3"
+      className="relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-2 text-sm text-ink hover:bg-surface sm:px-3"
       aria-label={`Cotización, ${count} piezas`}
     >
-      <FileText className="size-6" aria-hidden />
+      <FileText className="size-5" strokeWidth={1.5} aria-hidden />
       <span className="hidden lg:inline">Cotización</span>
       {ready && count > 0 && (
-        <span key={count} className="absolute -top-0.5 left-6 grid min-w-5 animate-bump place-items-center rounded-full bg-gradient-to-br from-sky-brand-400 to-sky-brand px-1 text-xs font-bold text-white shadow-md ring-2 ring-white">
+        <span key={count} className="absolute -top-0.5 left-6 grid min-w-5 animate-bump place-items-center rounded-full bg-navy-900 px-1 text-[11px] font-medium text-white ring-2 ring-white">
           {count}
         </span>
       )}

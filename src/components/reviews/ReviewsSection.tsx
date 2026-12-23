@@ -19,7 +19,7 @@ export async function ReviewsSection({ productId, slug, page, videoOnly, thanks 
   return (
     <section id="resenas" className="mt-14 scroll-mt-40">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="font-display text-2xl font-bold uppercase">Reseñas</h2>
+        <h2 className="font-display text-2xl font-medium">Reseñas</h2>
         {mine.length > 0 && (
           <Link href={`/producto/${slug}/resena`} className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600">
             <PenLine className="size-4" /> Escribir reseña

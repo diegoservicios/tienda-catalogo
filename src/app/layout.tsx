@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { QuoteProvider } from "@/components/quote/QuoteProvider";
@@ -7,10 +8,11 @@ import { DEFAULT_COMPANY } from "@/lib/settings-defaults";
 import { siteUrl } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const barlow = Barlow_Condensed({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-barlow",
+// Títulos: Familjen Grotesk (licencia OFL, ver fonts/familjen-grotesk-OFL.txt)
+const display = localFont({
+  src: "./fonts/familjen-grotesk.woff2",
+  weight: "400 700",
+  variable: "--font-display-face",
   display: "swap",
 });
 
@@ -27,11 +29,11 @@ export const metadata: Metadata = {
   description: `Refacciones para ${DEFAULT_COMPANY.tagline.toLowerCase()}. Busca por número de parte o modelo y recibe en todo México.`,
 };
 
-export const viewport: Viewport = { themeColor: "#0e2241" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-MX" data-scroll-behavior="smooth" className={`${inter.variable} ${barlow.variable}`}>
+    <html lang="es-MX" data-scroll-behavior="smooth" className={`${inter.variable} ${display.variable}`}>
       <body className="flex min-h-dvh flex-col font-sans">
         <CartProvider>
           <QuoteProvider>{children}</QuoteProvider>

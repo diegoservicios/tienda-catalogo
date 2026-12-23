@@ -18,9 +18,8 @@ export function DeviceFinder({ brands }: { brands: string[] }) {
   const years = Array.from({ length: thisYear - 1989 }, (_, i) => String(thisYear - i));
   return (
     <section className="mx-auto max-w-7xl px-4 pt-14" aria-labelledby="finder-title">
-      <div data-reveal className="glass relative overflow-hidden rounded-[2rem] p-6 md:p-8">
-        <div aria-hidden className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-brand-500 to-sky-brand" />
-        <h2 id="finder-title" className="relative font-display text-3xl font-bold uppercase text-navy-900">Busca por tu aparato</h2>
+      <div data-reveal className="glass relative overflow-hidden rounded-xl p-6 md:p-10">
+        <h2 id="finder-title" className="relative font-display text-3xl font-medium text-navy-900">Busca por tu aparato</h2>
         <p className="mt-1 text-muted">
           Con el modelo de la etiqueta o el número de parte impreso en la pieza encontramos la refacción exacta.
         </p>
@@ -61,8 +60,8 @@ export function DeviceFinder({ brands }: { brands: string[] }) {
             </select>
           </label>
           <div className="flex items-end lg:col-span-1">
-            <button className="btn-shine inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-brand-400 to-brand-600 px-4 py-2.5 font-semibold text-white shadow-lg shadow-brand-700/30 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-xl">
-              <Search className="size-4" /> Buscar pieza
+            <button className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-navy-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-navy-800">
+              <Search aria-hidden className="size-4" strokeWidth={1.5} /> Buscar pieza
             </button>
           </div>
         </form>

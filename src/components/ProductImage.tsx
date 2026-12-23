@@ -17,10 +17,10 @@ export function ProductImage({ product, className = "", index = 0 }: { product: 
     );
   }
   return (
-    <div data-fly-source className={`grid place-items-center bg-gradient-to-br from-surface to-navy-50 ${className}`}>
-      <div className="flex flex-col items-center gap-2 text-navy-400">
-        <CategoryIcon category={product.category} className="size-16" />
-        <span className="text-[11px] font-medium uppercase tracking-wider text-muted">Foto próximamente</span>
+    <div data-fly-source className={`grid place-items-center bg-surface ${className}`}>
+      <div className="flex flex-col items-center gap-2 text-navy-300">
+        <CategoryIcon category={product.category} className="size-12" />
+        <span className="text-xs text-muted">Foto próximamente</span>
       </div>
     </div>
   );

@@ -14,7 +14,7 @@ export default async function RegistroPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="mx-auto max-w-md px-4 py-14">
-      <h1 className="font-display text-4xl font-bold uppercase">Crear cuenta</h1>
+      <h1 className="font-display text-4xl font-medium">Crear cuenta</h1>
       <p className="mt-1 text-muted">Guarda tus direcciones y sigue todos tus pedidos en un solo lugar.</p>
       <div className="mt-6 rounded-2xl border border-line p-6">
         <ActionForm action={registerAction}>

@@ -15,7 +15,7 @@ export function CartView({ freeOver, msi }: { freeOver: number | null; msi: { ms
     return (
       <div className="mx-auto max-w-xl px-4 py-20 text-center">
         <ShoppingCart className="mx-auto size-14 text-brand-500" />
-        <h1 className="mt-4 font-display text-3xl font-bold uppercase">Tu carrito está vacío</h1>
+        <h1 className="mt-4 font-display text-3xl font-medium">Tu carrito está vacío</h1>
         <p className="mt-2 text-muted">Busca tu refacción por número de parte o por tipo de aparato.</p>
         <Link href="/productos" className="mt-6 inline-block rounded-lg bg-brand-500 px-6 py-3 font-semibold text-white hover:bg-brand-600">Ver productos</Link>
       </div>
@@ -34,7 +34,7 @@ export function CartView({ freeOver, msi }: { freeOver: number | null; msi: { ms
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="font-display text-4xl font-bold uppercase">Carrito</h1>
+      <h1 className="font-display text-4xl font-medium">Carrito</h1>
       {groups.length > 1 && (
         <p className="mt-2 rounded-lg bg-sky-brand-50 px-4 py-2 text-sm text-sky-brand">
           Tu compra llegará en {groups.length} paquetes, cada uno con su propio número de rastreo.
@@ -90,7 +90,7 @@ export function CartView({ freeOver, msi }: { freeOver: number | null; msi: { ms
         </div>
 
         <aside className="h-fit space-y-4 rounded-2xl border border-line p-5 lg:sticky lg:top-40">
-          <h2 className="font-display text-2xl font-bold uppercase">Resumen</h2>
+          <h2 className="font-display text-2xl font-medium">Resumen</h2>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatMXN(subtotal)}</dd></div>
             <div className="flex justify-between text-muted"><dt>IVA incluido</dt><dd className="tabular-nums">{formatMXN(ivaIncluido(subtotal))}</dd></div>
