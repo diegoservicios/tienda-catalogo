@@ -135,7 +135,7 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
             <option value="precio-desc">Precio: mayor a menor</option>
             <option value="nombre">Nombre</option>
           </select>
-          <button className="rounded-full border border-white/80 bg-white/60 px-3 py-2 font-medium hover:bg-white">OK</button>
+          <button className="rounded-full border border-white/80 bg-white/60 px-3 py-2 font-medium hover:bg-white">Aplicar</button>
         </form>
       </div>
 

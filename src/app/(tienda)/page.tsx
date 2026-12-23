@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BadgeCheck, CreditCard, PackageSearch, Search, ShieldCheck, Truck } from "lucide-react";
+import { ArrowRight, CreditCard, PackageSearch, Search, ShieldCheck, Truck } from "lucide-react";
 import { CATEGORIES } from "@/modules/catalog/categories";
 import { countByCategory, getFeatured, listBrands, listProducts } from "@/modules/catalog/repository";
 import { brandHref, brandsForHome } from "@/modules/catalog/brands";
@@ -26,6 +26,10 @@ export default async function HomePage() {
     listBrands(),
   ]);
   const brands = brandsForHome(stockedBrands);
+  // Atajos del inicio: las categorías con más piezas (nunca una vacía)
+  const topCategories = CATEGORIES.filter((c) => (counts[c.slug] ?? 0) > 0)
+    .sort((a, b) => (counts[b.slug] ?? 0) - (counts[a.slug] ?? 0))
+    .slice(0, 4);
   const MAIN: { slug: string; title: string; kind: ApplianceKind; text: string; tone: string }[] = [
     { slug: "refrigeracion", title: "Refrigeradores", kind: "refrigerador", text: "Termostatos, ventiladores, sensores, empaques y tarjetas", tone: "from-navy-700 via-navy-600 to-sky-brand" },
     { slug: "lavadoras", title: "Lavadoras", kind: "lavadora", text: "Bombas de desagüe, motores, transmisiones y tarjetas", tone: "from-brand-700 via-brand-600 to-brand-500" },
@@ -56,16 +60,13 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="relative mx-auto grid max-w-7xl gap-6 px-4 pb-14 pt-7 md:gap-10 md:py-16 lg:grid-cols-[1.2fr_1fr] lg:py-20">
-          <div>
-            <p className="inline-flex animate-fade-up items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-brand-700 shadow-sm ring-1 ring-brand-100">
-              <BadgeCheck className="size-4 text-brand-500" /> Especialistas en refacciones
-            </p>
-            <h1 className="mt-4 animate-fade-up font-display text-[2.6rem] font-extrabold uppercase leading-[0.95] text-navy-900 [animation-delay:60ms] sm:text-6xl">
+          <div className="self-center">
+            <h1 className="animate-fade-up text-balance font-display text-[2.6rem] font-extrabold uppercase leading-[0.95] text-navy-900 sm:text-6xl">
               La pieza exacta para tu{" "}
               <span className="text-gradient">refrigerador, lavadora y estufa</span>
             </h1>
-            <p className="mt-4 max-w-xl animate-fade-up text-base text-muted [animation-delay:120ms] sm:mt-5 sm:text-lg">
-              Busca por número de parte, modelo del aparato o tipo de pieza. Pagas en línea y te lo enviamos a todo México.
+            <p className="mt-4 max-w-xl animate-fade-up text-pretty text-base text-muted [animation-delay:60ms] sm:mt-5 sm:text-lg">
+              Escribe el número de parte o el modelo de tu aparato. Enviamos desde Villahermosa, Tabasco, a todo México.
             </p>
             <form action="/productos" className="relative z-20 mt-6 flex max-w-xl animate-fade-up gap-1.5 rounded-2xl bg-white p-1.5 shadow-xl shadow-navy-900/10 ring-1 ring-line transition focus-within:ring-4 focus-within:ring-brand-400/30 [animation-delay:180ms] sm:mt-7">
               <label htmlFor="hero-q" className="sr-only">Número de parte o modelo</label>
@@ -81,7 +82,7 @@ export default async function HomePage() {
             </form>
           </div>
           <div className="grid grid-cols-2 gap-2.5 self-center sm:gap-3">
-            {CATEGORIES.slice(0, 4).map((c, i) => (
+            {topCategories.map((c, i) => (
               <Link
                 key={c.slug}
                 href={`/productos?categoria=${c.slug}`}
@@ -93,7 +94,7 @@ export default async function HomePage() {
                   <CategoryIcon category={c.slug} className="size-5 sm:size-6" />
                 </span>
                 <span className="min-w-0">
-                  <span className="block font-display text-lg font-bold uppercase leading-tight sm:mt-3 sm:text-xl">{c.short}</span>
+                  <span className="block font-display text-base font-bold uppercase leading-tight min-[400px]:text-lg sm:mt-3 sm:text-xl">{c.short}</span>
                   <span className="block text-xs text-muted sm:text-sm">{productos(counts[c.slug] ?? 0)}</span>
                 </span>
               </Link>
@@ -124,12 +125,17 @@ export default async function HomePage() {
 
       {/* APARATOS PRINCIPALES */}
       <section className="mx-auto max-w-7xl px-4 pt-10 md:pt-14">
-        <h2 data-reveal className="font-display text-2xl font-bold uppercase text-navy-900 sm:text-3xl">Las refacciones más buscadas</h2>
+        <div className="flex items-end justify-between gap-4">
+          <h2 data-reveal className="font-display text-2xl font-bold uppercase text-navy-900 sm:text-3xl">Refacciones por aparato</h2>
+          <Link href="/productos" className="group inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-sky-brand hover:bg-white hover:text-navy-700">
+            Ver todas <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
+          </Link>
+        </div>
         <div className="no-scrollbar -mx-4 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:mt-6 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 md:pb-0">
           {MAIN.map((m, i) => (
             <Link
               key={m.slug}
-              href={`/productos?categoria=${m.slug}`}
+              href={counts[m.slug] ? `/productos?categoria=${m.slug}` : "/contacto#buscar-pieza"}
               data-reveal={i}
               data-spotlight
               data-tilt
@@ -140,36 +146,8 @@ export default async function HomePage() {
               <span className="relative font-display text-3xl font-bold uppercase">{m.title}</span>
               <span className="relative mt-1 max-w-[16rem] text-sm text-white/85">{m.text}</span>
               <span className="glass-dark relative mt-3 inline-flex w-fit items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold">
-                {productos(counts[m.slug] ?? 0)} <ArrowRight className="size-4 transition duration-300 group-hover:translate-x-1.5" />
+                {counts[m.slug] ? productos(counts[m.slug]) : "Cotiza tu pieza"} <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1.5" />
               </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* CATEGORÍAS */}
-      <section className="mx-auto max-w-7xl px-4 py-10 md:py-14">
-        <div className="flex items-end justify-between gap-4">
-          <h2 data-reveal className="font-display text-2xl font-bold uppercase text-navy-900 sm:text-3xl">Compra por aparato</h2>
-          <Link href="/productos" className="glass group inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-sm font-semibold text-sky-brand hover:text-navy-700">
-            Ver todo <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-          </Link>
-        </div>
-        <div className="mt-5 grid grid-cols-3 gap-2.5 sm:mt-6 sm:gap-3 lg:grid-cols-5">
-          {CATEGORIES.map((c, i) => (
-            <Link
-              key={c.slug}
-              href={`/productos?categoria=${c.slug}`}
-              data-reveal={i % 5}
-              data-spotlight
-              data-tilt
-              className="group flex flex-col items-center rounded-2xl bg-white p-3 text-center shadow-sm ring-1 ring-line hover:shadow-xl hover:shadow-navy-900/10 hover:ring-brand-300 sm:rounded-3xl sm:p-5"
-            >
-              <span className={`grid size-12 place-items-center rounded-2xl bg-gradient-to-br ${TONES[i % TONES.length]} text-white shadow-md transition duration-300 group-hover:scale-110 sm:size-16`}>
-                <CategoryIcon category={c.slug} className="size-6 sm:size-8" />
-              </span>
-              <span className="mt-2 text-sm font-semibold leading-tight text-navy-900 sm:mt-3 sm:text-base">{c.name}</span>
-              <span className="text-xs text-muted">{productos(counts[c.slug] ?? 0)}</span>
             </Link>
           ))}
         </div>
@@ -209,6 +187,21 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* DISPONIBLES */}
+      {inStock.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-6">
+          <div className="flex items-end justify-between gap-4">
+            <h2 data-reveal className="font-display text-2xl font-bold uppercase text-navy-900 sm:text-3xl">Disponibles para envío inmediato</h2>
+            <Link href="/productos?inmediato=1" className="group inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-sky-brand hover:bg-white hover:text-navy-700">
+              Ver todos <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
+            </Link>
+          </div>
+          {/* En celular sólo 4 (los demás están en "Ver todos") */}
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 max-md:[&>*:nth-child(n+5)]:hidden">
+            {inStock.slice(0, 8).map((p) => <ProductCard key={p.slug} product={p} />)}
+          </div>
+        </section>
+      )}
       {/* BANNER AYUDA */}
       <section className="mx-auto max-w-7xl px-4 py-10 md:py-14">
         <div data-reveal>
@@ -228,16 +221,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* DISPONIBLES */}
-      {inStock.length > 0 && (
-        <section className="mx-auto max-w-7xl px-4 pb-6">
-          <h2 data-reveal className="font-display text-2xl font-bold uppercase text-navy-900 sm:text-3xl">Disponibles para envío inmediato</h2>
-          {/* En celular sólo 4 (los demás están en "Ver todo") */}
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 max-md:[&>*:nth-child(n+5)]:hidden">
-            {inStock.slice(0, 8).map((p) => <ProductCard key={p.slug} product={p} />)}
-          </div>
-        </section>
-      )}
     </>
   );
 }

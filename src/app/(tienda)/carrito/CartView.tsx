@@ -52,7 +52,7 @@ export function CartView({ freeOver, msi }: { freeOver: number | null; msi: { ms
             )}
           </p>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={free.percent}>
-            <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${free.percent}%` }} />
+            <div className="h-full rounded-full bg-brand-500 transition-[width] duration-300" style={{ width: `${free.percent}%` }} />
           </div>
           {!free.reached && <Link href="/productos" className="mt-2 inline-block text-sm text-sky-brand hover:underline">Agregar más piezas</Link>}
         </div>
