@@ -15,9 +15,9 @@ function SearchBox({ className = "", id }: { className?: string; id: string }) {
       <SearchSuggest
         id={id}
         placeholder="Busca pieza, no. de parte o modelo"
-        className="w-full rounded-full border border-line bg-white py-2.5 pl-5 pr-12 text-base placeholder:text-muted focus:border-navy-900 focus:outline-none md:text-sm"
+        className="w-full rounded-full border border-line bg-white py-2.5 pl-5 pr-12 text-base placeholder:text-muted focus:border-brand-400 focus:shadow-[0_0_0_4px_rgb(31_163_74/0.15)] focus:outline-none md:text-sm"
       />
-      <button type="submit" aria-label="Buscar" className="absolute inset-y-1 right-1 grid w-11 place-items-center rounded-full bg-navy-900 text-white hover:bg-navy-800">
+      <button type="submit" aria-label="Buscar" className="absolute inset-y-1 right-1 grid w-11 place-items-center rounded-full bg-brand-500 text-white hover:bg-brand-600">
         <Search className="size-4" />
       </button>
     </form>
@@ -31,8 +31,8 @@ export async function Header() {
       {/* Franja de confianza */}
       <div className="bg-navy-900 text-white">
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-6 px-4 py-2 text-xs tracking-wide text-white/80 sm:justify-between">
-          <span className="inline-flex items-center gap-1.5"><Truck aria-hidden className="size-3.5" /> Envíos a todo México desde Villahermosa, Tabasco</span>
-          <span className="hidden items-center gap-1.5 sm:inline-flex"><ShieldCheck aria-hidden className="size-3.5" /> Pago seguro con Mercado Pago</span>
+          <span className="inline-flex items-center gap-1.5"><Truck aria-hidden className="size-3.5 text-brand-300" /> Envíos a todo México desde Villahermosa, Tabasco</span>
+          <span className="hidden items-center gap-1.5 sm:inline-flex"><ShieldCheck aria-hidden className="size-3.5 text-brand-300" /> Pago seguro con Mercado Pago</span>
         </div>
       </div>
 
@@ -44,7 +44,7 @@ export async function Header() {
           </summary>
           <nav className="absolute left-0 top-12 z-50 max-h-[75dvh] w-[min(18rem,calc(100vw-1.5rem))] origin-top-left animate-pop overflow-y-auto rounded-2xl bg-white p-2 shadow-lg ring-1 ring-line">
             {CATEGORIES.map((c) => (
-              <Link key={c.slug} href={`/productos?categoria=${c.slug}`} className="flex min-h-11 items-center rounded-lg px-3 py-2.5 hover:bg-surface">
+              <Link key={c.slug} href={`/productos?categoria=${c.slug}`} className="flex min-h-11 items-center rounded-lg px-3 py-2.5 hover:bg-brand-50 hover:text-brand-700">
                 {c.name}
               </Link>
             ))}
@@ -86,14 +86,14 @@ export async function Header() {
             <li key={c.slug}>
               <Link
                 href={`/productos?categoria=${c.slug}`}
-                className="nav-underline flex items-center whitespace-nowrap py-3 text-[0.8125rem] text-ink/75 hover:text-ink"
+                className="nav-underline flex items-center whitespace-nowrap py-3 text-[0.8125rem] text-navy-900/80 hover:text-brand-700"
               >
                 {c.short}
               </Link>
             </li>
           ))}
           <li>
-            <Link href="/catalogo" className="nav-underline flex items-center whitespace-nowrap py-3 text-[0.8125rem] font-medium text-ink">
+            <Link href="/catalogo" className="nav-underline flex items-center whitespace-nowrap py-3 text-[0.8125rem] font-semibold text-sky-brand hover:text-brand-700">
               Catálogo
             </Link>
           </li>

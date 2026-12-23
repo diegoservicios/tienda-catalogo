@@ -103,7 +103,7 @@ export default async function ProductosPage({ searchParams }: { searchParams: Pr
       </label>
       <input type="hidden" name="orden" value={filters.sort} />
       <div className="flex gap-2">
-        <button className="flex-1 rounded-xl bg-navy-900 px-4 py-2.5 font-semibold text-white shadow-md hover:scale-[1.02]">Aplicar</button>
+        <button className="flex-1 rounded-xl bg-brand-500 px-4 py-2.5 font-semibold text-white shadow-md hover:scale-[1.02]">Aplicar</button>
         <Link href="/productos" className="rounded-xl border border-white/80 bg-white/60 px-4 py-2.5 font-medium hover:bg-white">Limpiar</Link>
       </div>
     </form>

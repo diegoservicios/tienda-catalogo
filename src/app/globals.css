@@ -12,9 +12,9 @@
   --color-brand-200: #a8e3bd;
   --color-brand-300: #7fd9a0;
   --color-brand-400: #3fc26c;
-  --color-brand-500: #1d8f45;
-  --color-brand-600: #17773a;
-  --color-brand-700: #125f2e;
+  --color-brand-500: #1fa34a;
+  --color-brand-600: #18893d;
+  --color-brand-700: #136e31;
   --color-brand-800: #0f5626;
 
   /* Azul técnico: color base de la tienda (encabezado, portada, títulos, pie) */
@@ -25,21 +25,21 @@
   --color-navy-400: #5480bd;
   --color-navy-500: #3463a5;
   --color-navy-600: #244e8a;
-  --color-navy-700: #1f2d44;
-  --color-navy-800: #172236;
-  --color-navy-900: #111a2b;
-  --color-navy-950: #0a101c;
+  --color-navy-700: #1b3d6e;
+  --color-navy-800: #142e55;
+  --color-navy-900: #0e2241;
+  --color-navy-950: #08162c;
 
   /* Azul del logotipo ("ESPECIALIZADOS"), un poco más oscuro para que se lea sobre blanco */
-  --color-sky-brand: #2a3d5c;
+  --color-sky-brand: #1479c2;
   --color-sky-brand-50: #e8f4fc;
   --color-sky-brand-400: #29a3e6;
   --color-alert: #e1251b;
   --color-alert-50: #fdeceb;
-  --color-ink: #141922;
-  --color-muted: #6b6f78;
-  --color-line: #e8e6e1;
-  --color-surface: #f5f4f0;
+  --color-ink: #0f1d33;
+  --color-muted: #5d687a;
+  --color-line: #e2e8f0;
+  --color-surface: #f3f6fb;
 
   /* Acentos: sólo los tres colores del logotipo (verde, azul y rojo de las flamas).
      Los nombres antiguos se conservan para no romper clases existentes. */
@@ -122,7 +122,7 @@ html {
 }
 body {
   @apply text-ink antialiased;
-  background-color: #fcfbf9;
+  background-color: #f7f9fc;
   -webkit-tap-highlight-color: transparent;
 }
 h1, h2, h3 {
@@ -452,9 +452,8 @@ header[data-scrolled="true"] {
   }
   .aurora, .scroll-serpent, .ripple { display: none; }
   [data-spotlight]::before, .ring-glow::after, .btn-shine::after { display: none; }
-  .scroll-progress { height: 2px; background: var(--color-ink); }
+  .scroll-progress { height: 2px; background: var(--color-brand-500); }
   .nav-underline::after { height: 1px; background: currentColor; left: 0; right: 0; }
-  .text-gradient { background: none; color: inherit; }
   .bg-grid { background-image: none; }
 }
 @media (hover: hover) and (pointer: fine) {

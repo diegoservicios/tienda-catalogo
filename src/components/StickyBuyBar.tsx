@@ -70,7 +70,7 @@ export function StickyBuyBar({ product, variant: v, watch }: { product: Product;
           type="button"
           tabIndex={show ? 0 : -1}
           onClick={onAdd}
-          className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-navy-900 px-4 font-semibold text-white shadow-lg"
+          className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-500 px-4 font-semibold text-white shadow-lg"
         >
           <ShoppingCart className="size-5" /> {added ? "¡Agregado!" : "Agregar"}
         </button>

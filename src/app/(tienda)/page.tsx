@@ -13,11 +13,11 @@ function SectionHead({ title, text, href, link }: { title: string; text?: string
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3 border-b border-line pb-5">
       <div className="max-w-2xl">
-        <h2 data-reveal className="font-display text-3xl font-normal text-ink sm:text-[2.6rem] sm:leading-[1.05]">{title}</h2>
+        <h2 data-reveal className="font-display text-3xl font-normal text-navy-900 sm:text-[2.6rem] sm:leading-[1.05]">{title}</h2>
         {text && <p className="mt-3 text-pretty text-muted">{text}</p>}
       </div>
       {href && link && (
-        <Link href={href} className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">
+        <Link href={href} className="group inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-sky-brand underline-offset-4 hover:text-navy-700 hover:underline">
           {link} <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-0.5" strokeWidth={1.5} />
         </Link>
       )}
@@ -49,8 +49,9 @@ export default async function HomePage() {
       <section className="border-b border-line bg-white">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.7fr_1fr] lg:gap-16 xl:gap-24 lg:pb-24 lg:pt-24">
           <div className="flex flex-col justify-center">
-            <h1 className="animate-fade-up text-balance font-display text-[2.6rem] font-normal leading-[1.03] text-ink sm:text-6xl xl:text-7xl">
-              La pieza exacta para tu refrigerador, lavadora y estufa.
+            <h1 className="animate-fade-up text-balance font-display text-[2.6rem] font-normal leading-[1.03] text-navy-900 sm:text-6xl xl:text-7xl">
+              La pieza exacta para tu{" "}
+              <span className="text-gradient">refrigerador, lavadora y estufa.</span>
             </h1>
             <p className="mt-6 max-w-xl animate-fade-up text-pretty text-lg leading-relaxed text-muted [animation-delay:60ms]">
               Escribe el número de parte o el modelo de tu aparato. Enviamos desde Villahermosa, Tabasco, a todo México.
@@ -64,7 +65,7 @@ export default async function HomePage() {
                 placeholder="Ej. EAU63103301, quemador Mabe…"
                 className="w-full min-w-0 bg-transparent py-3 text-base text-ink placeholder:text-muted focus:outline-none"
               />
-              <button className="inline-flex shrink-0 items-center justify-center rounded-full bg-navy-900 px-6 py-3 text-sm font-medium text-white hover:bg-navy-800">
+              <button className="inline-flex shrink-0 items-center justify-center rounded-full bg-brand-500 px-6 py-3 text-sm font-medium text-white hover:bg-brand-600">
                 Buscar
               </button>
             </form>
@@ -78,15 +79,15 @@ export default async function HomePage() {
                 {topCategories.map((c) => (
                   <li key={c.slug}>
                     <Link href={`/productos?categoria=${c.slug}`} className="group flex items-baseline justify-between gap-4 py-4">
-                      <span className="font-display text-2xl text-ink transition-transform duration-300 group-hover:translate-x-1">{c.name}</span>
+                      <span className="font-display text-2xl text-navy-900 transition duration-300 group-hover:translate-x-1 group-hover:text-brand-700">{c.name}</span>
                       <span className="flex items-center gap-2 text-sm tabular-nums text-muted">
-                        {counts[c.slug]} <ArrowUpRight aria-hidden className="size-4 opacity-40 transition-opacity group-hover:opacity-100" strokeWidth={1.5} />
+                        {counts[c.slug]} <ArrowUpRight aria-hidden className="size-4 text-brand-600 opacity-50 transition-opacity group-hover:opacity-100" strokeWidth={1.5} />
                       </span>
                     </Link>
                   </li>
                 ))}
               </ul>
-              <Link href="/productos" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 hover:underline">
+              <Link href="/productos" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-sky-brand underline-offset-4 hover:text-navy-700 hover:underline">
                 Ver todo el catálogo <ArrowRight aria-hidden className="size-4" strokeWidth={1.5} />
               </Link>
             </nav>
@@ -104,7 +105,7 @@ export default async function HomePage() {
             { icon: PackageSearch, t: "Rastrea tu pedido", d: "Todos tus envíos en un solo lugar" },
           ].map(({ icon: Icon, t, d }, i) => (
             <li key={t} data-reveal={i} className="flex items-start gap-3 py-6 lg:px-8 lg:first:pl-0">
-              <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-ink" strokeWidth={1.25} />
+              <Icon aria-hidden className="mt-0.5 size-5 shrink-0 text-brand-600" strokeWidth={1.5} />
               <span className="min-w-0">
                 <strong className="block text-sm font-medium text-ink">{t}</strong>
                 <span className="text-sm text-muted">{d}</span>
@@ -128,14 +129,14 @@ export default async function HomePage() {
               data-reveal={i}
               className="group relative flex min-h-80 w-[82%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-xl bg-surface p-6 md:w-auto md:p-8"
             >
-              <ApplianceArt kind={m.kind} className="absolute -bottom-6 -right-4 h-60 text-ink/[0.07] transition duration-700 group-hover:scale-[1.04] group-hover:text-ink/[0.12]" />
+              <ApplianceArt kind={m.kind} className="absolute -bottom-6 -right-4 h-60 text-ink/[0.07] transition duration-700 group-hover:scale-[1.04] group-hover:text-brand-600/20" />
               <span className="relative text-sm tabular-nums text-muted">
                 {counts[m.slug] ? (counts[m.slug] === 1 ? "1 producto" : `${counts[m.slug]} productos`) : "Cotiza tu pieza"}
               </span>
               <span className="relative">
-                <span className="block font-display text-4xl text-ink">{m.title}</span>
+                <span className="block font-display text-4xl text-navy-900">{m.title}</span>
                 <span className="mt-2 block max-w-[17rem] text-sm leading-relaxed text-muted">{m.text}</span>
-                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-ink">
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-sky-brand group-hover:text-brand-700">
                   {counts[m.slug] ? "Explorar" : "Escríbenos"} <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={1.5} />
                 </span>
               </span>
@@ -163,7 +164,7 @@ export default async function HomePage() {
               <li key={b} data-reveal={i % 6} className="border-b border-r border-line">
                 <Link
                   href={brandHref(b, stockedBrands)}
-                  className="flex h-20 items-center justify-center px-4 text-center font-display text-lg text-ink/55 transition-colors hover:bg-surface hover:text-ink sm:h-24"
+                  className="flex h-20 items-center justify-center px-4 text-center font-display text-lg text-navy-900/60 transition-colors hover:bg-brand-50 hover:text-brand-700 sm:h-24"
                 >
                   {b}
                 </Link>
@@ -185,16 +186,16 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* AYUDA: cierre en banda clara */}
-      <section className="home-band mt-20 border-t border-line bg-surface md:mt-28">
+      {/* AYUDA: cierre en banda azul marino */}
+      <section className="home-band mt-20 bg-navy-900 text-white md:mt-28">
         <div data-reveal className="mx-auto grid max-w-7xl items-end gap-8 px-4 py-16 md:grid-cols-[1fr_auto] md:gap-12 md:py-24">
           <div>
-            <h2 className="max-w-2xl text-balance font-display text-4xl font-normal leading-[1.05] text-ink sm:text-5xl">¿No encuentras tu refacción?</h2>
-            <p className="mt-4 max-w-xl text-pretty leading-relaxed text-muted">
+            <h2 className="max-w-2xl text-balance font-display text-4xl font-normal leading-[1.05] sm:text-5xl">¿No encuentras tu refacción?</h2>
+            <p className="mt-4 max-w-xl text-pretty leading-relaxed text-white/75">
               Mándanos por WhatsApp la marca, el modelo de tu aparato y una foto de la etiqueta o de la pieza. Te ayudamos a identificar la correcta.
             </p>
           </div>
-          <Link href="/contacto#buscar-pieza" className="press group inline-flex items-center justify-center gap-2 rounded-full bg-navy-900 px-7 py-4 text-sm font-medium text-white hover:bg-navy-800">
+          <Link href="/contacto#buscar-pieza" className="press group inline-flex items-center justify-center gap-2 rounded-full bg-brand-500 px-7 py-4 text-sm font-medium text-white hover:bg-brand-600">
             Enviar foto por WhatsApp <ArrowRight aria-hidden className="size-4 transition-transform group-hover:translate-x-1" strokeWidth={1.5} />
           </Link>
         </div>
