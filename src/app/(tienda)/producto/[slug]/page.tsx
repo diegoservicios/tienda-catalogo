@@ -110,7 +110,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
           </div>
 
           <div className="mt-6 rounded-xl bg-white p-5 text-sm ring-1 ring-line">
-            <h2 className="flex items-center gap-2 font-display text-lg font-medium text-ink"><PackageCheck aria-hidden className="size-5" strokeWidth={1.5} /> ¿Le queda a mi aparato?</h2>
+            <h2 className="flex items-center gap-2 font-display text-lg font-medium text-sky-brand"><PackageCheck aria-hidden className="size-5" strokeWidth={1.5} /> ¿Le queda a mi aparato?</h2>
             <CompatChecker models={product.compatibleModels} partNumbers={product.partNumbers} />
             {product.compatibleModels.length > 0 ? (
               <ul className="mt-2 flex flex-wrap gap-2">
@@ -124,9 +124,9 @@ export default async function ProductPage({ params, searchParams }: { params: Pa
               href={askUrl}
               target={company.whatsapp ? "_blank" : undefined}
               rel="noopener noreferrer"
-              className="press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full border border-line bg-white px-5 py-3 text-sm font-medium text-ink hover:border-ink sm:w-auto"
+              className="press mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1ebe5a] sm:w-auto"
             >
-              <MessageCircle aria-hidden className="size-5 text-[#1f9d55]" strokeWidth={1.5} /> ¿Dudas? Pregúntanos por WhatsApp
+              <MessageCircle aria-hidden className="size-5" /> ¿Dudas? Pregúntanos por WhatsApp
             </a>
           </div>
           <div className="mt-6"><TrustBadges sold={sold._sum.quantity ?? 0} /></div>

@@ -31,7 +31,7 @@ export function CompatChecker({ models, partNumbers }: { models: string[]; partN
           maxLength={40}
           className="min-w-0 flex-1 rounded-xl border border-line bg-white px-3 py-2 font-mono text-sm focus:border-brand-500 focus:outline-none"
         />
-        <button className="inline-flex items-center gap-1 rounded-full bg-navy-900 px-4 py-2 text-sm font-medium text-white hover:bg-navy-800">
+        <button className="inline-flex items-center gap-1 rounded-full bg-sky-brand px-4 py-2 text-sm font-medium text-white hover:bg-navy-700">
           <Search className="size-4" aria-hidden /> Revisar
         </button>
       </form>

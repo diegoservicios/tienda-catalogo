@@ -134,7 +134,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
 
             {msgs.map((m, i) =>
               m.from === "user" ? (
-                <p key={i} className="ml-auto w-fit max-w-[85%] animate-pop rounded-2xl rounded-br-sm bg-navy-900 px-3 py-2 text-white shadow-md">
+                <p key={i} className="ml-auto w-fit max-w-[85%] animate-pop rounded-2xl rounded-br-sm bg-brand-500 px-3 py-2 text-white shadow-md">
                   {m.text}
                 </p>
               ) : (
@@ -193,7 +193,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
               placeholder="Escribe tu pregunta o número de parte"
               className="min-w-0 flex-1 rounded-full border border-white/80 bg-white/80 px-4 py-2 text-sm focus:border-brand-500 focus:outline-none"
             />
-            <button disabled={!text.trim()} aria-label="Enviar" className="grid size-10 place-items-center rounded-full bg-navy-900 text-white shadow-md hover:scale-105 disabled:opacity-50">
+            <button disabled={!text.trim()} aria-label="Enviar" className="grid size-10 place-items-center rounded-full bg-brand-500 text-white shadow-md hover:scale-105 disabled:opacity-50">
               <Send className="size-4" />
             </button>
           </form>
@@ -204,7 +204,7 @@ export function SupportChat({ info, whatsapp }: { info: SupportInfo; whatsapp: s
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-label={open ? "Cerrar ayuda" : "Abrir ayuda"}
-        className="chat-fab fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-navy-900 px-4 py-3 font-semibold text-white shadow-md ring-4 ring-white/50 backdrop-blur hover:-translate-y-1 hover:shadow-md"
+        className="chat-fab fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-3 font-semibold text-white shadow-md ring-4 ring-white/50 backdrop-blur hover:-translate-y-1 hover:shadow-md"
       >
         {open ? <X className="size-5" /> : <MessageCircle className="size-5" />}
         <span className="hidden sm:inline">{open ? "Cerrar" : "¿Ayuda?"}</span>

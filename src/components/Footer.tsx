@@ -16,6 +16,7 @@ export async function Footer() {
   const socials = Object.entries(c.social) as [string, string | null][];
   return (
     <footer className="relative mt-16 bg-navy-950 text-navy-100">
+      <div aria-hidden className="h-1 bg-gradient-to-r from-brand-500 via-sky-brand-400 to-alert" />
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:gap-10 sm:py-12 lg:grid-cols-4">
         <div className="space-y-4">
           <div className="inline-block rounded-lg bg-white p-2 shadow-lg">

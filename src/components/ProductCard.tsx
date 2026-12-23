@@ -26,7 +26,7 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="truncate text-xs text-muted">
           {product.brand ?? "Refacción"} · SKU {product.sku}
         </p>
-        <Link href={`/producto/${product.slug}`} className="line-clamp-2 min-h-10 text-sm font-medium leading-5 text-ink hover:underline hover:underline-offset-4">
+        <Link href={`/producto/${product.slug}`} className="line-clamp-2 min-h-10 text-sm font-medium leading-5 text-navy-900 group-hover:text-brand-700">
           {product.title}
         </Link>
         {product.ratingCount > 0 && product.ratingAvg != null && (
@@ -36,7 +36,7 @@ export function ProductCard({ product }: { product: Product }) {
         )}
         <div className="mt-auto space-y-2">
           <div className="flex items-baseline gap-2">
-            <span className="font-display text-lg font-medium tabular-nums text-ink sm:text-xl">
+            <span className="font-display text-lg font-semibold tabular-nums text-navy-900 sm:text-xl">
               {product.variants.length > 1 && <span className="text-xs font-normal text-muted">desde </span>}
               {formatMXN(Math.min(...product.variants.map((v) => v.price)))}
             </span>
