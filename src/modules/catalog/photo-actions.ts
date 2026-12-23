@@ -38,7 +38,8 @@ export async function copyMeliPhotosAction(after: string): Promise<PhotoBatch> {
     take: BATCH,
     select: { url: true },
   });
-  let copied = 0, failed = 0;
+  let failed = 0;
+  const changed: { from: string; to: string }[] = [];
   let error: string | undefined;
 
   for (let i = 0; i < rows.length && !error; i += PARALLEL) {
@@ -48,7 +49,7 @@ export async function copyMeliPhotosAction(after: string): Promise<PhotoBatch> {
       try {
         const copy = await saveImage(buf, "productos");
         await db.productImage.updateMany({ where: { url }, data: { url: copy } });
-        copied++;
+        changed.push({ from: url, to: copy });
       } catch (e) {
         error = (e as Error).message;
       }
@@ -56,7 +57,8 @@ export async function copyMeliPhotosAction(after: string): Promise<PhotoBatch> {
   }
 
   const next = !error && rows.length === BATCH ? rows[rows.length - 1].url : null;
-  if (copied) await audit(me.id, "product.images.copy_meli", "ProductImage", undefined, undefined, { copied, failed });
+  // Queda anotada la dirección original de cada foto, por si hay que regresarla
+  if (changed.length) await audit(me.id, "product.images.copy_meli", "ProductImage", undefined, undefined, { changed, failed });
   if (!next) revalidatePath("/", "layout");
-  return { copied, failed, next, error };
+  return { copied: changed.length, failed, next, error };
 }
